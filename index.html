@@ -147,7 +147,7 @@
 
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
     }
 
@@ -166,6 +166,21 @@
 
     .card h2 { font-size: 1.02rem; margin-bottom: 10px; }
     .card h3 { font-size: 0.9rem; margin-bottom: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .field-lbl {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .field-hint {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
 
     .setup-pills {
       display: flex;
@@ -483,17 +498,17 @@
           </div>
 
           <div class="grid-3" style="margin-bottom:12px;">
-            <label style="font-size:0.82rem; font-weight:700;">
-              Waiter Name:
-              <input id="waiterInput" type="text" placeholder="e.g. Bilal" style="width:100%; margin-top:4px;" />
+            <label class="field-lbl">
+              Waiter Name
+              <input id="waiterInput" type="text" placeholder="Waiter ka naam (e.g. Bilal)" />
             </label>
-            <label style="font-size:0.82rem; font-weight:700;">
-              Table (1–15):
-              <select id="tableSelect" style="width:100%; margin-top:4px;"></select>
+            <label class="field-lbl">
+              Table (1–15)
+              <select id="tableSelect"></select>
             </label>
-            <label style="font-size:0.82rem; font-weight:700;">
-              Note:
-              <input id="orderNoteInput" type="text" placeholder="e.g. Kam mirch..." style="width:100%; margin-top:4px;" />
+            <label class="field-lbl">
+              Order Note
+              <input id="orderNoteInput" type="text" placeholder="Instruction (e.g. Kam mirch)" />
             </label>
           </div>
 
@@ -549,36 +564,103 @@
       </div>
     </section>
 
-    <!-- TAB 2: INVENTORY -->
+    <!-- TAB 2: INVENTORY (AAYA MAAL, GAYA MAAL, BACHA BALANCE & UDHAAR) -->
     <section id="inventoryTab" class="tab-panel role-view hidden">
       <div class="kpi-grid">
         <div class="kpi"><div class="lbl">Total Aaya Maal (Stock In)</div><div class="val" id="kpiInvIn">0</div></div>
-        <div class="kpi"><div class="lbl">Total Gaya Maal (Stock Out)</div><div class="val" id="kpiInvOut">0</div></div>
-        <div class="kpi"><div class="lbl">Total Udhaar (Credit)</div><div class="val" id="kpiInvUdhaar">Rs. 0</div></div>
-        <div class="kpi"><div class="lbl">Bacha Stock (Net Balance)</div><div class="val" id="kpiInvBal">0</div></div>
+        <div class="kpi"><div class="lbl">Total Gaya / Use (Stock Out)</div><div class="val" id="kpiInvOut">0</div></div>
+        <div class="kpi"><div class="lbl">Bacha Maal (Net Balance)</div><div class="val" id="kpiInvBal">0</div></div>
+        <div class="kpi"><div class="lbl">Total Udhaar (Rs.)</div><div class="val" id="kpiInvUdhaar">Rs. 0</div></div>
       </div>
 
       <div class="card">
-        <h2>Inventory Entry (Aaya Maal, Gaya Maal, Udhaar)</h2>
+        <h2>Inventory Entry — Har Box Mein Kya Aayega</h2>
         <form id="invForm" class="grid-3" style="margin-top:8px;">
-          <input id="invItemName" type="text" placeholder="Item / Stock (e.g. Chicken, Mayo, Bun)" required />
-          <select id="invCategory">
-            <option value="Chicken">Chicken</option>
-            <option value="Bun & Bread">Bun & Bread</option>
-            <option value="Sauces & Mayo">Sauces & Mayo</option>
-            <option value="Oil & Spices">Oil & Spices</option>
-            <option value="Drinks & Packaging">Drinks & Packaging</option>
-          </select>
-          <input id="invAaya" type="number" step="any" placeholder="Aaya Maal (Qty / Grams)" value="0" />
-          <input id="invGaya" type="number" step="any" placeholder="Gaya Maal (Qty / Grams)" value="0" />
-          <input id="invUdhaar" type="number" step="any" placeholder="Udhaar Amount (Rs.)" value="0" />
-          <input id="invPartyNote" type="text" placeholder="Supplier / Udhaar Note" />
-          <button class="btn-primary" type="submit">+ Save Inventory Entry</button>
+          <label class="field-lbl">
+            1. Item / Maal Ka Naam
+            <input id="invItemName" type="text" placeholder="Maal ka naam (e.g. Chicken, Mayo)" required />
+            <span class="field-hint">Yahan maal ka naam likhein</span>
+          </label>
+
+          <label class="field-lbl">
+            2. Category
+            <select id="invCategory">
+              <option value="Chicken">Chicken</option>
+              <option value="Bun & Bread">Bun & Bread</option>
+              <option value="Sauces & Mayo">Sauces & Mayo</option>
+              <option value="Oil & Spices">Oil & Spices</option>
+              <option value="Drinks & Packaging">Drinks & Packaging</option>
+            </select>
+            <span class="field-hint">Maal ki qisam chunein</span>
+          </label>
+
+          <label class="field-lbl">
+            3. Aaya Maal (Stock Aaya)
+            <input id="invAaya" type="number" step="any" placeholder="Kitna aaya (e.g. 5000g chicken)" value="0" />
+            <span class="field-hint">Jo maal andar aaya (g / pcs)</span>
+          </label>
+
+          <label class="field-lbl">
+            4. Gaya / Use Maal (Nikla / Laga)
+            <input id="invGaya" type="number" step="any" placeholder="Kitna use hua (e.g. 2500g use)" value="0" />
+            <span class="field-hint">Jo maal use ya bahar gaya (g / pcs)</span>
+          </label>
+
+          <label class="field-lbl">
+            5. Udhaar Maal (Qty / Grams)
+            <input id="invUdhaarQty" type="number" step="any" placeholder="Udhaar maal qty (e.g. 1000g udhaar)" value="0" />
+            <span class="field-hint">Kitna maal udhaar diya ya liya (g / pcs)</span>
+          </label>
+
+          <label class="field-lbl">
+            6. Udhaar Raqam (Rs.)
+            <input id="invUdhaar" type="number" step="any" placeholder="Udhaar paise (e.g. 2500 Rs.)" value="0" />
+            <span class="field-hint">Udhaar ki kul raqam rupees mein</span>
+          </label>
+
+          <label class="field-lbl">
+            7. Udhaar Type (Liya / Diya)
+            <select id="invUdhaarType">
+              <option value="NONE">Koi Udhaar Nahi</option>
+              <option value="UDHAAR_LIYA">Udhaar Liya (Supplier Se)</option>
+              <option value="UDHAAR_DIYA">Udhaar Diya (Kisi Ko Diya)</option>
+            </select>
+            <span class="field-hint">Maal udhaar liya ya diya?</span>
+          </label>
+
+          <label class="field-lbl" style="grid-column: span 2;">
+            8. Party / Supplier Note
+            <input id="invPartyNote" type="text" placeholder="Naam / detail (e.g. 5000g aayi, 2500g use, 1000g udhaar di)" />
+            <span class="field-hint">Jis ko diya ya jis se liya uska naam aur tafseel</span>
+          </label>
+
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn-primary" style="width:100%;" type="submit">+ Save Entry</button>
+          </div>
         </form>
       </div>
 
       <div class="card">
-        <h3>Inventory Register Ledger</h3>
+        <h3>Item-Wise Balance Summary (Aaya, Use/Gaya, Bacha Balance & Udhaar)</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Aaya Maal</th>
+                <th>Gaya / Use</th>
+                <th>Bacha Balance</th>
+                <th>Udhaar Maal (Qty)</th>
+                <th>Udhaar (Rs.)</th>
+              </tr>
+            </thead>
+            <tbody id="invItemSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Inventory Register Ledger (Har Entry Ki Tafseel)</h3>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -587,9 +669,11 @@
                 <th>Item</th>
                 <th>Category</th>
                 <th>Aaya</th>
-                <th>Gaya</th>
+                <th>Gaya / Use</th>
+                <th>Row Balance</th>
+                <th>Udhaar Qty</th>
                 <th>Udhaar (Rs.)</th>
-                <th>Note</th>
+                <th>Type & Note</th>
               </tr>
             </thead>
             <tbody id="invLedgerBody"></tbody>
@@ -604,7 +688,7 @@
         <div class="kpi"><div class="lbl">Kitna Bika (Today Sale)</div><div class="val" id="kpiBika">Rs. 0</div></div>
         <div class="kpi"><div class="lbl">Kitna Gaya (Gaya Maal)</div><div class="val" id="kpiGaya">0</div></div>
         <div class="kpi"><div class="lbl">Kitna Bacha (Bacha Stock)</div><div class="val" id="kpiBacha">0</div></div>
-        <div class="kpi"><div class="lbl">Udhaar Baqi</div><div class="val" id="kpiUdhaarReport">Rs. 0</div></div>
+        <div class="kpi"><div class="lbl">Udhaar Baqi (Rs.)</div><div class="val" id="kpiUdhaarReport">Rs. 0</div></div>
       </div>
 
       <div class="card">
@@ -690,15 +774,32 @@
       <div class="card">
         <h2>Add Client Subscription</h2>
         <form id="addClientForm" class="grid-3">
-          <input id="newClientName" type="text" placeholder="Client Restaurant Name" required />
-          <input id="newClientPlan" type="text" placeholder="Plan" value="Monthly Pro" required />
-          <input id="newClientFee" type="number" placeholder="Fee (Rs.)" value="6000" required />
-          <input id="newClientExpiry" type="date" required />
-          <select id="newClientStatus">
-            <option value="ACTIVE">ACTIVE</option>
-            <option value="LOCKED">LOCKED</option>
-          </select>
-          <button class="btn-primary" type="submit">+ Add Client</button>
+          <label class="field-lbl">
+            Client Restaurant Name
+            <input id="newClientName" type="text" placeholder="Restaurant ka naam" required />
+          </label>
+          <label class="field-lbl">
+            Subscription Plan
+            <input id="newClientPlan" type="text" placeholder="e.g. Monthly Pro" value="Monthly Pro" required />
+          </label>
+          <label class="field-lbl">
+            Monthly Fee (Rs.)
+            <input id="newClientFee" type="number" placeholder="Fee rupees mein (e.g. 6000)" value="6000" required />
+          </label>
+          <label class="field-lbl">
+            Expiry Date
+            <input id="newClientExpiry" type="date" required />
+          </label>
+          <label class="field-lbl">
+            Initial Status
+            <select id="newClientStatus">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="LOCKED">LOCKED</option>
+            </select>
+          </label>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn-primary" style="width:100%;" type="submit">+ Add Client</button>
+          </div>
         </form>
       </div>
 
@@ -1343,35 +1444,88 @@
         `).join("");
       }
 
+      function computeInventorySummary(inv) {
+        let aayaSum = 0, gayaSum = 0, udhaarRsSum = 0;
+        const byItem = {};
+
+        inv.forEach((r) => {
+          const a = Number(r.aaya || 0);
+          const g = Number(r.gaya || 0);
+          const uQty = Number(r.udhaarQty || 0);
+          const uRs = Number(r.udhaar || 0);
+
+          aayaSum += a;
+          gayaSum += g;
+          udhaarRsSum += uRs;
+
+          const key = (r.item || "Item").trim();
+          if (!byItem[key]) {
+            byItem[key] = { name: key, aaya: 0, gaya: 0, udhaarQty: 0, udhaarRs: 0 };
+          }
+          byItem[key].aaya += a;
+          byItem[key].gaya += g;
+          byItem[key].udhaarQty += uQty;
+          byItem[key].udhaarRs += uRs;
+        });
+
+        return {
+          aayaSum,
+          gayaSum,
+          balSum: aayaSum - gayaSum,
+          udhaarRsSum,
+          byItemList: Object.values(byItem)
+        };
+      }
+
       function renderInventory() {
         const inv = getInv();
-        let aayaSum = 0, gayaSum = 0, udhaarSum = 0;
-        inv.forEach((r) => {
-          aayaSum += Number(r.aaya || 0);
-          gayaSum += Number(r.gaya || 0);
-          udhaarSum += Number(r.udhaar || 0);
-        });
-        document.getElementById("kpiInvIn").textContent = String(aayaSum);
-        document.getElementById("kpiInvOut").textContent = String(gayaSum);
-        document.getElementById("kpiInvUdhaar").textContent = formatRs(udhaarSum);
-        document.getElementById("kpiInvBal").textContent = String(aayaSum - gayaSum);
+        const s = computeInventorySummary(inv);
+
+        document.getElementById("kpiInvIn").textContent = String(s.aayaSum);
+        document.getElementById("kpiInvOut").textContent = String(s.gayaSum);
+        document.getElementById("kpiInvBal").textContent = String(s.balSum);
+        document.getElementById("kpiInvUdhaar").textContent = formatRs(s.udhaarRsSum);
+
+        const sumBody = document.getElementById("invItemSummaryBody");
+        if (!s.byItemList.length) {
+          sumBody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Abhi koi item balance nahi hai.</td></tr>';
+        } else {
+          sumBody.innerHTML = s.byItemList.map((it) => `
+            <tr>
+              <td><strong>${it.name}</strong></td>
+              <td>${it.aaya}</td>
+              <td>${it.gaya}</td>
+              <td><strong>${it.aaya - it.gaya}</strong></td>
+              <td>${it.udhaarQty || 0}</td>
+              <td><strong>${formatRs(it.udhaarRs)}</strong></td>
+            </tr>
+          `).join("");
+        }
 
         const body = document.getElementById("invLedgerBody");
         if (!inv.length) {
-          body.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Abhi koi inventory entry nahi hai.</td></tr>';
+          body.innerHTML = '<tr><td colspan="9" style="color:var(--muted);">Abhi koi inventory entry nahi hai.</td></tr>';
           return;
         }
-        body.innerHTML = inv.map((r) => `
-          <tr>
-            <td>${r.date}</td>
-            <td><strong>${r.item}</strong></td>
-            <td>${r.cat}</td>
-            <td>${r.aaya}</td>
-            <td>${r.gaya}</td>
-            <td>${formatRs(r.udhaar)}</td>
-            <td>${r.note || "-"}</td>
-          </tr>
-        `).join("");
+        body.innerHTML = inv.map((r) => {
+          const rowBal = Number(r.aaya || 0) - Number(r.gaya || 0);
+          const typeLabel = r.udhaarType === "UDHAAR_LIYA"
+            ? "[Udhaar Liya]"
+            : (r.udhaarType === "UDHAAR_DIYA" ? "[Udhaar Diya]" : "");
+          return `
+            <tr>
+              <td>${r.date}</td>
+              <td><strong>${r.item}</strong></td>
+              <td>${r.cat}</td>
+              <td>${r.aaya}</td>
+              <td>${r.gaya}</td>
+              <td><strong>${rowBal}</strong></td>
+              <td>${r.udhaarQty || 0}</td>
+              <td>${formatRs(r.udhaar)}</td>
+              <td>${[typeLabel, r.note].filter(Boolean).join(" ") || "-"}</td>
+            </tr>
+          `;
+        }).join("");
       }
 
       function renderBuyerReport() {
@@ -1402,18 +1556,13 @@
           });
         });
 
-        let aayaSum = 0, gayaSum = 0, udhaarSum = 0;
-        inv.forEach((r) => {
-          aayaSum += Number(r.aaya || 0);
-          gayaSum += Number(r.gaya || 0);
-          udhaarSum += Number(r.udhaar || 0);
-        });
-
+        const invSum = computeInventorySummary(inv);
         const grand = fam + onl + cash;
+
         document.getElementById("kpiBika").textContent = formatRs(grand);
-        document.getElementById("kpiGaya").textContent = String(gayaSum);
-        document.getElementById("kpiBacha").textContent = String(aayaSum - gayaSum);
-        document.getElementById("kpiUdhaarReport").textContent = formatRs(udhaarSum);
+        document.getElementById("kpiGaya").textContent = String(invSum.gayaSum);
+        document.getElementById("kpiBacha").textContent = String(invSum.balSum);
+        document.getElementById("kpiUdhaarReport").textContent = formatRs(invSum.udhaarRsSum);
 
         document.getElementById("repFamily").textContent = formatRs(fam);
         document.getElementById("repOnline").textContent = formatRs(onl);
@@ -1642,14 +1791,18 @@
           cat: document.getElementById("invCategory").value,
           aaya: Number(document.getElementById("invAaya").value || 0),
           gaya: Number(document.getElementById("invGaya").value || 0),
+          udhaarQty: Number(document.getElementById("invUdhaarQty").value || 0),
           udhaar: Number(document.getElementById("invUdhaar").value || 0),
+          udhaarType: document.getElementById("invUdhaarType").value,
           note: document.getElementById("invPartyNote").value.trim()
         });
         setInv(list);
         e.target.reset();
         document.getElementById("invAaya").value = "0";
         document.getElementById("invGaya").value = "0";
+        document.getElementById("invUdhaarQty").value = "0";
         document.getElementById("invUdhaar").value = "0";
+        document.getElementById("invUdhaarType").value = "NONE";
         renderInventory();
       });
 
