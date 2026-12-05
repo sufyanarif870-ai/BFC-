@@ -32,6 +32,11 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -41,6 +46,7 @@
     }
 
     header {
+      width: 100%;
       background: linear-gradient(135deg, var(--brand-dark), var(--brand));
       color: #fff;
       padding: 14px 16px;
@@ -51,23 +57,40 @@
     }
 
     .top-bar {
+      width: 100%;
       max-width: 1280px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .brand h1 { font-size: 1.15rem; font-weight: 800; }
-    .brand p { font-size: 0.78rem; opacity: 0.92; }
+    .brand {
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .brand p {
+      font-size: 0.8rem;
+      opacity: 0.95;
+      margin-top: 3px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
 
     .controls-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      flex: 0 1 auto;
     }
 
     select, input, textarea, button {
@@ -81,13 +104,14 @@
       padding: 8px 10px;
       background: #fff;
       color: #0f172a;
+      max-width: 100%;
     }
 
     header select {
       background: #fff;
       color: #0f172a;
       font-weight: 700;
-      min-width: 170px;
+      min-width: 155px;
     }
 
     button {
@@ -100,13 +124,24 @@
     button:active { transform: scale(0.98); }
 
     .btn-light { background: #fff; color: var(--brand-dark); }
-    .btn-ghost { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
     .btn-primary { background: var(--brand); color: #fff; }
     .btn-primary:hover { background: var(--brand-dark); }
     .btn-ok { background: var(--ok); color: #fff; }
     .btn-warn { background: var(--warn); color: #fff; }
     .btn-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
     .btn-soft { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
+
+    @media (max-width: 640px) {
+      header { padding: 12px; }
+      .top-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+      .brand { flex: none; width: 100%; }
+      .brand h1 { font-size: 1.08rem; }
+      .brand p { font-size: 0.76rem; }
+      .controls-top { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+      header select { grid-column: 1 / -1; width: 100%; min-width: 0; }
+      .controls-top button { width: 100%; padding: 8px 8px; font-size: 0.82rem; }
+    }
 
     .tabs {
       max-width: 1280px;
@@ -115,6 +150,7 @@
       display: flex;
       gap: 8px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .tab-btn {
@@ -125,6 +161,7 @@
       border-radius: 10px;
       white-space: nowrap;
       font-weight: 700;
+      flex-shrink: 0;
     }
 
     .tab-btn.active {
@@ -185,12 +222,20 @@
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--ink);
+      min-width: 0;
     }
 
     .field-hint {
       font-size: 0.72rem;
       font-weight: 500;
       color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .span-2-mobile { grid-column: 1 / -1 !important; }
+    }
+    @media (min-width: 641px) {
+      .span-2-desktop { grid-column: span 2; }
     }
 
     .setup-pills {
@@ -231,6 +276,7 @@
       color: var(--ink);
       font-size: 0.8rem;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .cat-btn.active {
@@ -242,6 +288,15 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
       gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .menu-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .item-card { padding: 8px; }
+      .item-name { font-size: 0.84rem; }
+      .item-sub { font-size: 0.7rem; }
+      .item-price { font-size: 0.84rem; }
+      .add-item-btn { padding: 6px 8px; font-size: 0.76rem; }
     }
 
     .item-card {
@@ -281,9 +336,10 @@
       font-weight: 800;
     }
     .rm-btn {
-      padding: 4px 8px;
+      padding: 5px 9px;
       font-size: 0.75rem;
       border-radius: 6px;
+      white-space: nowrap;
     }
 
     .summary-line { display: flex; justify-content: space-between; font-size: 0.9rem; margin-top: 8px; }
@@ -677,7 +733,7 @@
             <span class="field-hint">Udhaar diya ya liya?</span>
           </label>
 
-          <label class="field-lbl" style="grid-column: span 2;">
+          <label class="field-lbl span-2-desktop span-2-mobile">
             8. Party / Supplier Note
             <input id="invPartyNote" type="text" placeholder="Naam / detail (e.g. 5000g aayi, 2500g use, 1000g udhaar di)" />
             <span class="field-hint">Jis ko diya ya jis se liya uska naam aur tafseel</span>
@@ -701,6 +757,7 @@
                 <th>Udhaar Qty</th>
                 <th>Balance</th>
                 <th>Udhaar Rs.</th>
+                <th>Delete</th>
               </tr>
             </thead>
             <tbody id="invItemSummaryBody"></tbody>
@@ -710,7 +767,7 @@
 
       <div class="card">
         <div class="card-head-flex">
-          <h3>Inventory Register Ledger (Sirf Ghalat Entry Par Del Dabayein)</h3>
+          <h3>Inventory Register Ledger (Jo Entry Clear Ho Us Par Delete Dabayein)</h3>
         </div>
         <div class="table-wrap">
           <table>
@@ -725,7 +782,7 @@
                 <th>Balance</th>
                 <th>Udhaar Rs.</th>
                 <th>Note</th>
-                <th>Del</th>
+                <th>Delete</th>
               </tr>
             </thead>
             <tbody id="invLedgerBody"></tbody>
@@ -810,7 +867,7 @@
                 <th>Sold Items (Broken)</th>
                 <th>Recipe Used</th>
                 <th>Day Sale</th>
-                <th>Del</th>
+                <th>Delete</th>
               </tr>
             </thead>
             <tbody id="monthHistoryBody"></tbody>
@@ -1575,7 +1632,7 @@
 
         const sumBody = document.getElementById("invItemSummaryBody");
         if (!s.byItemList.length) {
-          sumBody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Abhi koi item balance nahi hai.</td></tr>';
+          sumBody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Abhi koi item balance nahi hai.</td></tr>';
         } else {
           sumBody.innerHTML = s.byItemList.map((it) => `
             <tr>
@@ -1585,6 +1642,7 @@
               <td>${it.udhaarDiyaQty}</td>
               <td><strong>${it.bal}</strong></td>
               <td><strong>${formatRs(it.udhaarRs)}</strong></td>
+              <td><button type="button" class="btn-del rm-btn del-inv-item-btn" data-item="${encodeURIComponent(it.name)}">Delete</button></td>
             </tr>
           `).join("");
         }
@@ -1610,7 +1668,7 @@
               <td><strong>${rowNetBalance(r)}</strong></td>
               <td>${formatRs(r.udhaar)}</td>
               <td>${noteStr}</td>
-              <td><button type="button" class="btn-del rm-btn del-inv-btn" data-id="${r.id}">Del</button></td>
+              <td><button type="button" class="btn-del rm-btn del-inv-btn" data-id="${r.id}">Delete</button></td>
             </tr>
           `;
         }).join("");
@@ -1736,7 +1794,7 @@
                 <td>${r.soldSummary || "-"}</td>
                 <td>${r.recipeSummary || "-"}</td>
                 <td><strong>${formatRs(r.daySale)}</strong></td>
-                <td><button type="button" class="btn-del rm-btn del-arch-btn" data-id="${r.id}">Del</button></td>
+                <td><button type="button" class="btn-del rm-btn del-arch-btn" data-id="${r.id}">Delete</button></td>
               </tr>
             `).join("")
           : '<tr><td colspan="5" style="color:var(--muted);">Is month ka koi saved day record nahi hai.</td></tr>';
@@ -1832,6 +1890,15 @@
         if (delInvBtn) {
           const id = delInvBtn.getAttribute("data-id");
           setInv(getInv().filter((r) => String(r.id) !== String(id)));
+          renderInventory();
+          return;
+        }
+
+        const delInvItemBtn = e.target.closest(".del-inv-item-btn");
+        if (delInvItemBtn) {
+          const itemName = decodeURIComponent(delInvItemBtn.getAttribute("data-item") || "");
+          if (!confirm(`Kya aap "${itemName}" ki inventory entries delete karna chahte hain?`)) return;
+          setInv(getInv().filter((r) => (r.item || "").trim() !== itemName));
           renderInventory();
           return;
         }
