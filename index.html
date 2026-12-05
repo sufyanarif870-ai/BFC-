@@ -105,6 +105,7 @@
     .btn-primary:hover { background: var(--brand-dark); }
     .btn-ok { background: var(--ok); color: #fff; }
     .btn-warn { background: var(--warn); color: #fff; }
+    .btn-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
     .btn-soft { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
 
     .tabs {
@@ -164,7 +165,17 @@
       margin-bottom: 14px;
     }
 
+    .card-head-flex {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     .card h2 { font-size: 1.02rem; margin-bottom: 10px; }
+    .card-head-flex h2, .card-head-flex h3 { margin-bottom: 0; }
     .card h3 { font-size: 0.9rem; margin-bottom: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
 
     .field-lbl {
@@ -259,7 +270,7 @@
       font-size: 0.86rem;
     }
 
-    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-box { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .qty-btn {
       width: 26px;
       height: 26px;
@@ -268,6 +279,11 @@
       background: #e2e8f0;
       color: var(--ink);
       font-weight: 800;
+    }
+    .rm-btn {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      border-radius: 6px;
     }
 
     .summary-line { display: flex; justify-content: space-between; font-size: 0.9rem; margin-top: 8px; }
@@ -526,7 +542,7 @@
           </label>
           <div style="margin-top:12px; display:flex; gap:8px;">
             <button class="btn-primary" id="btnPlaceOrder" style="flex:1;" type="button">Place Order & Print</button>
-            <button class="btn-soft" id="btnClearCart" type="button">Clear</button>
+            <button class="btn-soft" id="btnClearCart" type="button">Clear All</button>
           </div>
           <p id="orderFeedback" style="margin-top:8px; font-size:0.82rem; color:var(--ok); font-weight:700;"></p>
         </div>
@@ -559,7 +575,10 @@
       </div>
 
       <div class="card">
-        <h3>Recent Orders (Deal Breakdown Applied)</h3>
+        <div class="card-head-flex">
+          <h3>Recent Orders (Deal Breakdown Applied)</h3>
+          <button type="button" class="btn-del" id="btnClearAllOrders">Delete All Orders</button>
+        </div>
         <div id="ordersList"></div>
       </div>
     </section>
@@ -609,7 +628,7 @@
           <label class="field-lbl">
             5. Udhaar Maal (Qty / Grams)
             <input id="invUdhaarQty" type="number" step="any" placeholder="Udhaar maal qty (e.g. 1000g udhaar)" value="0" />
-            <span class="field-hint">Kitna maal udhaar diya ya liya (g / pcs)</span>
+            <span class="field-hint">Udhaar diya to bacha balance se minus hoga</span>
           </label>
 
           <label class="field-lbl">
@@ -622,10 +641,10 @@
             7. Udhaar Type (Liya / Diya)
             <select id="invUdhaarType">
               <option value="NONE">Koi Udhaar Nahi</option>
+              <option value="UDHAAR_DIYA">Udhaar Diya (Bacha Maal Se Minus)</option>
               <option value="UDHAAR_LIYA">Udhaar Liya (Supplier Se)</option>
-              <option value="UDHAAR_DIYA">Udhaar Diya (Kisi Ko Diya)</option>
             </select>
-            <span class="field-hint">Maal udhaar liya ya diya?</span>
+            <span class="field-hint">Udhaar diya ya liya?</span>
           </label>
 
           <label class="field-lbl" style="grid-column: span 2;">
@@ -649,8 +668,8 @@
                 <th>Item</th>
                 <th>Aaya Maal</th>
                 <th>Gaya / Use</th>
+                <th>Udhaar Diya (Qty)</th>
                 <th>Bacha Balance</th>
-                <th>Udhaar Maal (Qty)</th>
                 <th>Udhaar (Rs.)</th>
               </tr>
             </thead>
@@ -660,7 +679,10 @@
       </div>
 
       <div class="card">
-        <h3>Inventory Register Ledger (Har Entry Ki Tafseel)</h3>
+        <div class="card-head-flex">
+          <h3>Inventory Register Ledger (Har Entry Ki Tafseel)</h3>
+          <button type="button" class="btn-del" id="btnClearAllInv">Delete All Inventory</button>
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -670,10 +692,11 @@
                 <th>Category</th>
                 <th>Aaya</th>
                 <th>Gaya / Use</th>
-                <th>Row Balance</th>
                 <th>Udhaar Qty</th>
+                <th>Bacha Balance</th>
                 <th>Udhaar (Rs.)</th>
                 <th>Type & Note</th>
+                <th>Delete</th>
               </tr>
             </thead>
             <tbody id="invLedgerBody"></tbody>
@@ -739,9 +762,12 @@
       </div>
 
       <div class="card" style="margin-top:14px;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <div class="card-head-flex">
           <h2>Month-End Saved Daily History</h2>
-          <input id="monthFilterInput" type="month" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input id="monthFilterInput" type="month" />
+            <button type="button" class="btn-del" id="btnClearAllArch">Delete All Month History</button>
+          </div>
         </div>
         <div class="kpi-grid">
           <div class="kpi"><div class="lbl">Month Total Bika</div><div class="val" id="kpiMonthBika">Rs. 0</div></div>
@@ -755,6 +781,7 @@
                 <th>Sold Items (Broken)</th>
                 <th>Recipe Used</th>
                 <th>Day Sale</th>
+                <th>Delete</th>
               </tr>
             </thead>
             <tbody id="monthHistoryBody"></tbody>
@@ -804,7 +831,10 @@
       </div>
 
       <div class="card">
-        <h3>Clients Subscription Control</h3>
+        <div class="card-head-flex">
+          <h3>Clients Subscription Control</h3>
+          <button type="button" class="btn-del" id="btnWipeActiveBranchData">Delete Current Branch Orders, Inv & History</button>
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -1198,6 +1228,11 @@
         renderCart();
       }
 
+      function removeCartItem(id) {
+        cart = cart.filter((c) => c.id !== Number(id));
+        renderCart();
+      }
+
       function renderCart() {
         const wrap = document.getElementById("cartItems");
         if (!cart.length) {
@@ -1217,6 +1252,7 @@
               <button type="button" class="qty-btn" data-qty="-1" data-id="${c.id}">-</button>
               <strong>${c.qty}</strong>
               <button type="button" class="qty-btn" data-qty="1" data-id="${c.id}">+</button>
+              <button type="button" class="btn-del rm-btn remove-cart-btn" data-id="${c.id}">Remove</button>
             </div>
           `;
           wrap.appendChild(row);
@@ -1362,6 +1398,12 @@
 
       function updateAllPreviews(order) {
         latestOrder = order;
+        if (!order) {
+          document.getElementById("fastFoodKotBox").textContent = "Koi Fast Food item nahi.";
+          document.getElementById("bbqKotBox").textContent = "Koi BBQ item nahi.";
+          document.getElementById("fullBillBox").textContent = "Koi order nahi.";
+          return;
+        }
         document.getElementById("fastFoodKotBox").textContent = buildSlipData(order, "FAST_FOOD").textPreview;
         document.getElementById("bbqKotBox").textContent = buildSlipData(order, "BBQ").textPreview;
         document.getElementById("fullBillBox").textContent = buildSlipData(order, "FULL").textPreview;
@@ -1439,39 +1481,55 @@
               <button type="button" class="btn-soft load-kot-btn" data-id="${o.id}">Load Slips</button>
               <button type="button" class="btn-primary quick-print-btn" data-id="${o.id}">Print With Amount</button>
               <button type="button" class="btn-ok done-ord-btn" data-id="${o.id}">Mark Done</button>
+              <button type="button" class="btn-del del-ord-btn" data-id="${o.id}">Delete Order</button>
             </div>
           </div>
         `).join("");
       }
 
+      // Udhaar Diya qty reduces remaining balance ("Bacha Balance")
+      function rowNetBalance(r) {
+        const a = Number(r.aaya || 0);
+        const g = Number(r.gaya || 0);
+        const uQty = Number(r.udhaarQty || 0);
+        const diyaDeduct = r.udhaarType === "UDHAAR_DIYA" ? uQty : 0;
+        return a - g - diyaDeduct;
+      }
+
       function computeInventorySummary(inv) {
-        let aayaSum = 0, gayaSum = 0, udhaarRsSum = 0;
+        let aayaSum = 0, gayaSum = 0, udhaarDiyaQtySum = 0, balSum = 0, udhaarRsSum = 0;
         const byItem = {};
 
         inv.forEach((r) => {
           const a = Number(r.aaya || 0);
           const g = Number(r.gaya || 0);
           const uQty = Number(r.udhaarQty || 0);
+          const diyaQty = r.udhaarType === "UDHAAR_DIYA" ? uQty : 0;
           const uRs = Number(r.udhaar || 0);
+          const net = a - g - diyaQty;
 
           aayaSum += a;
           gayaSum += g;
+          udhaarDiyaQtySum += diyaQty;
+          balSum += net;
           udhaarRsSum += uRs;
 
           const key = (r.item || "Item").trim();
           if (!byItem[key]) {
-            byItem[key] = { name: key, aaya: 0, gaya: 0, udhaarQty: 0, udhaarRs: 0 };
+            byItem[key] = { name: key, aaya: 0, gaya: 0, udhaarDiyaQty: 0, bal: 0, udhaarRs: 0 };
           }
           byItem[key].aaya += a;
           byItem[key].gaya += g;
-          byItem[key].udhaarQty += uQty;
+          byItem[key].udhaarDiyaQty += diyaQty;
+          byItem[key].bal += net;
           byItem[key].udhaarRs += uRs;
         });
 
         return {
           aayaSum,
           gayaSum,
-          balSum: aayaSum - gayaSum,
+          udhaarDiyaQtySum,
+          balSum,
           udhaarRsSum,
           byItemList: Object.values(byItem)
         };
@@ -1495,8 +1553,8 @@
               <td><strong>${it.name}</strong></td>
               <td>${it.aaya}</td>
               <td>${it.gaya}</td>
-              <td><strong>${it.aaya - it.gaya}</strong></td>
-              <td>${it.udhaarQty || 0}</td>
+              <td>${it.udhaarDiyaQty}</td>
+              <td><strong>${it.bal}</strong></td>
               <td><strong>${formatRs(it.udhaarRs)}</strong></td>
             </tr>
           `).join("");
@@ -1504,11 +1562,10 @@
 
         const body = document.getElementById("invLedgerBody");
         if (!inv.length) {
-          body.innerHTML = '<tr><td colspan="9" style="color:var(--muted);">Abhi koi inventory entry nahi hai.</td></tr>';
+          body.innerHTML = '<tr><td colspan="10" style="color:var(--muted);">Abhi koi inventory entry nahi hai.</td></tr>';
           return;
         }
         body.innerHTML = inv.map((r) => {
-          const rowBal = Number(r.aaya || 0) - Number(r.gaya || 0);
           const typeLabel = r.udhaarType === "UDHAAR_LIYA"
             ? "[Udhaar Liya]"
             : (r.udhaarType === "UDHAAR_DIYA" ? "[Udhaar Diya]" : "");
@@ -1519,10 +1576,11 @@
               <td>${r.cat}</td>
               <td>${r.aaya}</td>
               <td>${r.gaya}</td>
-              <td><strong>${rowBal}</strong></td>
               <td>${r.udhaarQty || 0}</td>
+              <td><strong>${rowNetBalance(r)}</strong></td>
               <td>${formatRs(r.udhaar)}</td>
               <td>${[typeLabel, r.note].filter(Boolean).join(" ") || "-"}</td>
+              <td><button type="button" class="btn-del rm-btn del-inv-btn" data-id="${r.id}">Delete</button></td>
             </tr>
           `;
         }).join("");
@@ -1560,7 +1618,7 @@
         const grand = fam + onl + cash;
 
         document.getElementById("kpiBika").textContent = formatRs(grand);
-        document.getElementById("kpiGaya").textContent = String(invSum.gayaSum);
+        document.getElementById("kpiGaya").textContent = String(invSum.gayaSum + invSum.udhaarDiyaQtySum);
         document.getElementById("kpiBacha").textContent = String(invSum.balSum);
         document.getElementById("kpiUdhaarReport").textContent = formatRs(invSum.udhaarRsSum);
 
@@ -1624,6 +1682,7 @@
         });
         setArch(arch);
         setOrders([]);
+        updateAllPreviews(null);
         renderOrders();
         renderBuyerReport();
         renderMonthHistory();
@@ -1647,9 +1706,10 @@
                 <td>${r.soldSummary || "-"}</td>
                 <td>${r.recipeSummary || "-"}</td>
                 <td><strong>${formatRs(r.daySale)}</strong></td>
+                <td><button type="button" class="btn-del rm-btn del-arch-btn" data-id="${r.id}">Delete</button></td>
               </tr>
             `).join("")
-          : '<tr><td colspan="4" style="color:var(--muted);">Is month ka koi saved day record nahi hai.</td></tr>';
+          : '<tr><td colspan="5" style="color:var(--muted);">Is month ka koi saved day record nahi hai.</td></tr>';
       }
 
       function renderSellerAdmin() {
@@ -1673,6 +1733,7 @@
               <td>
                 <button type="button" class="btn-ok toggle-sub-btn" data-id="${c.id}">${blk ? "Unlock" : "Lock"}</button>
                 <button type="button" class="btn-soft add-30-btn" data-id="${c.id}">+30d</button>
+                ${clients.length > 1 ? `<button type="button" class="btn-del del-client-btn" data-id="${c.id}">Delete</button>` : ""}
               </td>
             </tr>
           `;
@@ -1696,6 +1757,9 @@
 
         const qtyBtn = e.target.closest(".qty-btn");
         if (qtyBtn) { changeQty(qtyBtn.getAttribute("data-id"), Number(qtyBtn.getAttribute("data-qty"))); return; }
+
+        const rmCartBtn = e.target.closest(".remove-cart-btn");
+        if (rmCartBtn) { removeCartItem(rmCartBtn.getAttribute("data-id")); return; }
 
         const loadKotBtn = e.target.closest(".load-kot-btn");
         if (loadKotBtn) {
@@ -1722,6 +1786,34 @@
           return;
         }
 
+        const delOrdBtn = e.target.closest(".del-ord-btn");
+        if (delOrdBtn) {
+          const id = delOrdBtn.getAttribute("data-id");
+          const updated = getOrders().filter((o) => String(o.id) !== String(id));
+          setOrders(updated);
+          if (latestOrder && String(latestOrder.id) === String(id)) {
+            updateAllPreviews(updated[0] || null);
+          }
+          renderOrders();
+          return;
+        }
+
+        const delInvBtn = e.target.closest(".del-inv-btn");
+        if (delInvBtn) {
+          const id = delInvBtn.getAttribute("data-id");
+          setInv(getInv().filter((r) => String(r.id) !== String(id)));
+          renderInventory();
+          return;
+        }
+
+        const delArchBtn = e.target.closest(".del-arch-btn");
+        if (delArchBtn) {
+          const id = delArchBtn.getAttribute("data-id");
+          setArch(getArch().filter((r) => String(r.id) !== String(id)));
+          renderMonthHistory();
+          return;
+        }
+
         const subBtn = e.target.closest(".toggle-sub-btn");
         if (subBtn) {
           const c = clients.find((x) => x.id === subBtn.getAttribute("data-id"));
@@ -1745,7 +1837,51 @@
             c.status = "ACTIVE";
             saveClients(); renderClientSelect(); renderSellerAdmin();
           }
+          return;
         }
+
+        const delClientBtn = e.target.closest(".del-client-btn");
+        if (delClientBtn) {
+          const id = delClientBtn.getAttribute("data-id");
+          if (clients.length <= 1) return;
+          if (!confirm("Kya aap is client ko delete karna chahte hain?")) return;
+          clients = clients.filter((x) => x.id !== id);
+          if (activeClientId === id) activeClientId = clients[0].id;
+          saveClients();
+          renderClientSelect();
+          renderSellerAdmin();
+          applyRoleAndAccess();
+        }
+      });
+
+      document.getElementById("btnClearAllOrders").addEventListener("click", () => {
+        if (!confirm("Kya aap saare orders delete karna chahte hain?")) return;
+        setOrders([]);
+        updateAllPreviews(null);
+        renderOrders();
+      });
+
+      document.getElementById("btnClearAllInv").addEventListener("click", () => {
+        if (!confirm("Kya aap saari inventory entries delete karna chahte hain?")) return;
+        setInv([]);
+        renderInventory();
+      });
+
+      document.getElementById("btnClearAllArch").addEventListener("click", () => {
+        if (!confirm("Kya aap saari Month-End history delete karna chahte hain?")) return;
+        setArch([]);
+        renderMonthHistory();
+      });
+
+      document.getElementById("btnWipeActiveBranchData").addEventListener("click", () => {
+        const branch = getActiveClient();
+        if (!confirm(`Kya aap "${branch.name}" ka saara data (Orders, Inventory, Month History) delete karna chahte hain?`)) return;
+        setOrders([]);
+        setInv([]);
+        setArch([]);
+        updateAllPreviews(null);
+        renderSellerAdmin();
+        alert("Current branch ka saara data delete ho gaya.");
       });
 
       document.getElementById("btnRoleLoginOpen").addEventListener("click", () => {
@@ -1786,6 +1922,7 @@
         if (!item) return;
         const list = getInv();
         list.unshift({
+          id: Date.now() + "-" + Math.floor(Math.random() * 1000),
           date: todayIso(),
           item,
           cat: document.getElementById("invCategory").value,
