@@ -51,7 +51,7 @@
     }
 
     .top-bar {
-      max-width: 1260px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -108,7 +108,7 @@
     .btn-soft { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
 
     .tabs {
-      max-width: 1260px;
+      max-width: 1280px;
       margin: 14px auto 0;
       padding: 0 14px;
       display: flex;
@@ -133,7 +133,7 @@
     }
 
     .container {
-      max-width: 1260px;
+      max-width: 1280px;
       margin: 14px auto 0;
       padding: 0 14px;
     }
@@ -471,7 +471,7 @@
       <p id="roleLoginMsg" style="margin-top:8px; font-size:0.84rem; color:var(--bad); font-weight:700;"></p>
     </section>
 
-    <!-- TAB 1: ENTRY OPERATOR — WAITER ORDER + SPLIT KOT (FAST FOOD vs BBQ) + AMOUNT PRINT -->
+    <!-- TAB 1: ENTRY OPERATOR -->
     <section id="orderTab" class="tab-panel role-view">
       <div class="grid-2">
         <div class="card">
@@ -549,7 +549,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: ENTRY OPERATOR — INVENTORY (AAYA MAAL, GAYA MAAL, UDHAAR) -->
+    <!-- TAB 2: INVENTORY -->
     <section id="inventoryTab" class="tab-panel role-view hidden">
       <div class="kpi-grid">
         <div class="kpi"><div class="lbl">Total Aaya Maal (Stock In)</div><div class="val" id="kpiInvIn">0</div></div>
@@ -598,7 +598,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: BUYER / OWNER REPORTS — KITNA BIKA, KITNA GAYA, KITNA BACHA + RECIPE GRAMS + MONTH-END -->
+    <!-- TAB 3: BUYER / OWNER REPORTS -->
     <section id="buyerTab" class="tab-panel role-view hidden">
       <div class="kpi-grid">
         <div class="kpi"><div class="lbl">Kitna Bika (Today Sale)</div><div class="val" id="kpiBika">Rs. 0</div></div>
@@ -608,7 +608,7 @@
       </div>
 
       <div class="card">
-        <h2>Deal-Broken Item Sold Report (Deals Tut Kar Asal Items Mein)</h2>
+        <h2>Deal-Broken Item Sold Report + Chicken / Mayo Columns</h2>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -617,6 +617,9 @@
                 <th>Station</th>
                 <th>Total Qty Sold (Deals + Direct)</th>
                 <th>Revenue Share</th>
+                <th>Chicken</th>
+                <th>Mayo</th>
+                <th>Other Recipe</th>
               </tr>
             </thead>
             <tbody id="brokenItemsBody"></tbody>
@@ -625,7 +628,7 @@
       </div>
 
       <div class="card">
-        <h2>Recipe Grams Consumption (Item Qty × Recipe Grams)</h2>
+        <h2>Total Recipe Grams Consumption Summary</h2>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -1120,6 +1123,36 @@
         document.getElementById("cartTotalLbl").textContent = formatRs(total);
       }
 
+      function addRecipeToMap(targetMap, recipeObj, multiplier) {
+        Object.entries(recipeObj || {}).forEach(([ing, val]) => {
+          targetMap[ing] = (targetMap[ing] || 0) + Number(val || 0) * multiplier;
+        });
+      }
+
+      function formatRecipeBuckets(recMap) {
+        let chicken = 0;
+        let mayo = 0;
+        const others = [];
+
+        Object.entries(recMap || {}).forEach(([ing, amt]) => {
+          if (!amt) return;
+          const lower = ing.toLowerCase();
+          if (lower.includes("chicken")) {
+            chicken += amt;
+          } else if (lower.includes("mayo")) {
+            mayo += amt;
+          } else {
+            others.push(`${ing.replace(" (g)", "g").replace(" / Paratha (pcs)", "")}: ${amt}`);
+          }
+        });
+
+        return {
+          chickenText: chicken ? `${chicken}g` : "-",
+          mayoText: mayo ? `${mayo}g` : "-",
+          otherText: others.length ? others.join(", ") : "-"
+        };
+      }
+
       function explodeOrderItems(items) {
         const broken = {};
         const recipeTotals = {};
@@ -1128,33 +1161,57 @@
           const menuObj = MENU_ITEMS.find((m) => m.id === it.id) || it;
           const q = Number(it.qty || 1);
 
-          Object.entries(menuObj.recipe || {}).forEach(([ing, grams]) => {
-            recipeTotals[ing] = (recipeTotals[ing] || 0) + Number(grams || 0) * q;
-          });
+          addRecipeToMap(recipeTotals, menuObj.recipe, q);
 
           if (Array.isArray(menuObj.breakdown) && menuObj.breakdown.length) {
             const perSubShare = (Number(menuObj.price || 0) * q) / menuObj.breakdown.length;
+            const totalSubUnits = menuObj.breakdown.reduce((sum, s) => sum + Number(s.qty || 1), 0) || 1;
+
             menuObj.breakdown.forEach((sub) => {
               const subQty = Number(sub.qty || 1) * q;
+              const subMenu = MENU_ITEMS.find((m) => m.name.toLowerCase() === String(sub.name).toLowerCase());
+              const subRecipe = {};
+              if (subMenu && subMenu.recipe) {
+                addRecipeToMap(subRecipe, subMenu.recipe, subQty);
+              } else {
+                const ratio = (Number(sub.qty || 1) * q) / (totalSubUnits * q);
+                Object.entries(menuObj.recipe || {}).forEach(([ing, v]) => {
+                  subRecipe[ing] = Math.round(Number(v || 0) * q * ratio);
+                });
+              }
+
               if (!broken[sub.name]) {
-                broken[sub.name] = { name: sub.name, station: menuObj.station || "FAST_FOOD", qty: 0, revenue: 0 };
+                broken[sub.name] = {
+                  name: sub.name,
+                  station: subMenu ? subMenu.station : (menuObj.station || "FAST_FOOD"),
+                  qty: 0,
+                  revenue: 0,
+                  recMap: {}
+                };
               }
               broken[sub.name].qty += subQty;
               broken[sub.name].revenue += perSubShare;
+              addRecipeToMap(broken[sub.name].recMap, subRecipe, 1);
             });
           } else {
             if (!broken[menuObj.name]) {
-              broken[menuObj.name] = { name: menuObj.name, station: menuObj.station || "FAST_FOOD", qty: 0, revenue: 0 };
+              broken[menuObj.name] = {
+                name: menuObj.name,
+                station: menuObj.station || "FAST_FOOD",
+                qty: 0,
+                revenue: 0,
+                recMap: {}
+              };
             }
             broken[menuObj.name].qty += q;
             broken[menuObj.name].revenue += Number(menuObj.price || 0) * q;
+            addRecipeToMap(broken[menuObj.name].recMap, menuObj.recipe, q);
           }
         });
 
         return { broken, recipeTotals };
       }
 
-      // Build station or full slip WITH item amounts and total amount
       function buildSlipData(order, mode) {
         const client = getActiveClient();
         let rows = [];
@@ -1332,10 +1389,12 @@
 
           const exp = explodeOrderItems(o.items);
           Object.values(exp.broken).forEach((b) => {
-            if (!allBroken[b.name]) allBroken[b.name] = { ...b };
-            else {
+            if (!allBroken[b.name]) {
+              allBroken[b.name] = { ...b, recMap: { ...(b.recMap || {}) } };
+            } else {
               allBroken[b.name].qty += b.qty;
               allBroken[b.name].revenue += b.revenue;
+              addRecipeToMap(allBroken[b.name].recMap, b.recMap, 1);
             }
           });
           Object.entries(exp.recipeTotals).forEach(([k, v]) => {
@@ -1363,8 +1422,21 @@
 
         const bRows = Object.values(allBroken);
         document.getElementById("brokenItemsBody").innerHTML = bRows.length
-          ? bRows.map((x) => `<tr><td><strong>${x.name}</strong></td><td>${x.station}</td><td>${x.qty}</td><td>${formatRs(Math.round(x.revenue))}</td></tr>`).join("")
-          : '<tr><td colspan="4" style="color:var(--muted);">Aaj koi sale nahi hui.</td></tr>';
+          ? bRows.map((x) => {
+              const buckets = formatRecipeBuckets(x.recMap);
+              return `
+                <tr>
+                  <td><strong>${x.name}</strong></td>
+                  <td>${x.station}</td>
+                  <td>${x.qty}</td>
+                  <td>${formatRs(Math.round(x.revenue))}</td>
+                  <td><strong>${buckets.chickenText}</strong></td>
+                  <td><strong>${buckets.mayoText}</strong></td>
+                  <td>${buckets.otherText}</td>
+                </tr>
+              `;
+            }).join("")
+          : '<tr><td colspan="7" style="color:var(--muted);">Aaj koi sale nahi hui.</td></tr>';
 
         const rRows = Object.entries(allRecipe);
         document.getElementById("recipeUsageBody").innerHTML = rRows.length
