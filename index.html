@@ -382,7 +382,7 @@
         z-index: 99999;
       }
       .receipt-box {
-        max-width: 320px;
+        max-width: 340px;
         margin: 0 auto;
         border: 1px dashed #000;
         padding: 10px;
@@ -471,7 +471,7 @@
       <p id="roleLoginMsg" style="margin-top:8px; font-size:0.84rem; color:var(--bad); font-weight:700;"></p>
     </section>
 
-    <!-- TAB 1: ENTRY OPERATOR — WAITER ORDER + SPLIT KOT (FAST FOOD vs BBQ) + DEAL BREAKDOWN -->
+    <!-- TAB 1: ENTRY OPERATOR — WAITER ORDER + SPLIT KOT (FAST FOOD vs BBQ) + AMOUNT PRINT -->
     <section id="orderTab" class="tab-panel role-view">
       <div class="grid-2">
         <div class="card">
@@ -502,33 +502,44 @@
         </div>
 
         <div class="card">
-          <h2>Order Cart & Split KOT Print</h2>
+          <h2>Order Cart & Auto Print With Amount</h2>
           <div id="cartItems"><p style="color:var(--muted); font-size:0.88rem;">Abhi koi item add nahi hua.</p></div>
           <div class="summary-line"><span>Setup / Waiter:</span><strong id="cartMetaLbl">FAMILY • Table 1</strong></div>
           <div class="summary-total"><span>Total Bill:</span><span id="cartTotalLbl">Rs. 0</span></div>
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; margin-top:10px;">
+            <input type="checkbox" id="autoPrintOnOrder" checked /> Place Order karte hi Amount ke saath Print open karein
+          </label>
           <div style="margin-top:12px; display:flex; gap:8px;">
-            <button class="btn-primary" id="btnPlaceOrder" style="flex:1;" type="button">Place Order</button>
+            <button class="btn-primary" id="btnPlaceOrder" style="flex:1;" type="button">Place Order & Print</button>
             <button class="btn-soft" id="btnClearCart" type="button">Clear</button>
           </div>
           <p id="orderFeedback" style="margin-top:8px; font-size:0.82rem; color:var(--ok); font-weight:700;"></p>
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-3">
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <h3>Fast Food Printer Slip (KOT 1)</h3>
-            <button class="btn-primary" id="btnPrintFastFoodKot" type="button">Print Fast Food KOT</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+            <h3>Fast Food Slip</h3>
+            <button class="btn-primary" id="btnPrintFastFoodKot" type="button">Print Fast Food</button>
           </div>
-          <pre id="fastFoodKotBox" style="white-space:pre-wrap; font-family:monospace; font-size:0.82rem; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--line);">Koi Fast Food item nahi.</pre>
+          <pre id="fastFoodKotBox" style="white-space:pre-wrap; font-family:monospace; font-size:0.8rem; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--line);">Koi Fast Food item nahi.</pre>
         </div>
 
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <h3>BBQ Printer Slip (KOT 2)</h3>
-            <button class="btn-warn" id="btnPrintBbqKot" type="button">Print BBQ KOT</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+            <h3>BBQ Slip</h3>
+            <button class="btn-warn" id="btnPrintBbqKot" type="button">Print BBQ</button>
           </div>
-          <pre id="bbqKotBox" style="white-space:pre-wrap; font-family:monospace; font-size:0.82rem; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--line);">Koi BBQ item nahi.</pre>
+          <pre id="bbqKotBox" style="white-space:pre-wrap; font-family:monospace; font-size:0.8rem; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--line);">Koi BBQ item nahi.</pre>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+            <h3>Full Bill (Amount)</h3>
+            <button class="btn-ok" id="btnPrintFullBill" type="button">Print Full Bill</button>
+          </div>
+          <pre id="fullBillBox" style="white-space:pre-wrap; font-family:monospace; font-size:0.8rem; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--line);">Koi order nahi.</pre>
         </div>
       </div>
 
@@ -711,10 +722,10 @@
 
   <div id="order-receipt">
     <div class="receipt-box">
-      <div class="receipt-header"><strong id="rcptTitle">KOT SLIP</strong></div>
+      <div class="receipt-header"><strong id="rcptTitle">RECEIPT</strong></div>
       <div class="receipt-row"><span id="rcptLeft"></span><span id="rcptRight"></span></div>
       <div class="receipt-items" id="rcptItems"></div>
-      <div class="receipt-total"><span id="rcptFootLbl">STATION</span><span id="rcptFootVal"></span></div>
+      <div class="receipt-total"><span id="rcptFootLbl">TOTAL AMOUNT</span><span id="rcptFootVal">Rs. 0</span></div>
     </div>
   </div>
 
@@ -726,10 +737,7 @@
         ENTRY:  { email: "entry@bfcpos.pk",  pass: "Entry@123",  label: "ENTRY OPERATOR" }
       };
 
-      // All Zinger items (Chicken & Beef) grouped under category "Zinger"
-      // All BBQ items (Tikka, Boti, Kabab, BBQ Sandwich/Roll/Platter) grouped under category "BBQ"
       const MENU_ITEMS = [
-        // DEALS (Deal 01 to Deal 18)
         {
           id: 1, name: "Deal 01 (Zinger Burger + Chicken Mayo Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450,
           breakdown: [{ name: "Zinger Burger", qty: 1 }, { name: "Chicken Mayo Roll", qty: 1 }],
@@ -821,7 +829,7 @@
           recipe: { "Chicken (g)": 240, "Beef Patty (g)": 320, "Mayo / Cream (g)": 25, "Bun / Paratha (pcs)": 3 }
         },
 
-        // ALL ZINGER ITEMS (CHICKEN & BEEF TOGETHER IN ONE CATEGORY: "Zinger")
+        // ZINGER (CHICKEN & BEEF TOGETHER)
         { id: 101, name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 320, recipe: { "Chicken (g)": 120, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
         { id: 102, name: "Zinger Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 370, recipe: { "Chicken (g)": 120, "Mayo (g)": 20, "Cheese (g)": 25, "Bun / Paratha (pcs)": 1 } },
         { id: 103, name: "Zinger Double Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 420, recipe: { "Chicken (g)": 140, "Mayo (g)": 25, "Cheese (g)": 45, "Bun / Paratha (pcs)": 1 } },
@@ -840,7 +848,7 @@
         { id: 116, name: "Masala Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 460, recipe: { "Chicken (g)": 180, "Mayo (g)": 20 } },
         { id: 117, name: "Mayo Masala Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 480, recipe: { "Chicken (g)": 180, "Mayo (g)": 30 } },
 
-        // ALL BBQ ITEMS (TIKKA, BOTI, KABAB, BBQ SANDWICH/ROLL/PLATTER IN ONE CATEGORY: "BBQ")
+        // BBQ
         { id: 201, name: "Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 450, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 20 } },
         { id: 202, name: "Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 400, recipe: { "Chicken (g)": 220, "Oil / Ghee (g)": 20 } },
         { id: 203, name: "Tawa Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 550, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 30 } },
@@ -866,7 +874,7 @@
         { id: 223, name: "BBQ Platter Large", cat: "BBQ", station: "BBQ", price: 2800, recipe: { "Chicken (g)": 800, "Beef Patty (g)": 500, "Mayo / Cream (g)": 60 } },
         { id: 224, name: "Special Chapli Kabab (250g)", cat: "BBQ", station: "BBQ", price: 400, recipe: { "Beef Patty (g)": 250, "Oil / Ghee (g)": 30 } },
 
-        // BURGERS & STEAKS (NON-ZINGER)
+        // OTHER CATEGORIES
         { id: 301, name: "Chicken Burger", cat: "Burgers", station: "FAST_FOOD", price: 250, recipe: { "Chicken (g)": 100, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
         { id: 302, name: "Chicken Cheese Burger", cat: "Burgers", station: "FAST_FOOD", price: 300, recipe: { "Chicken (g)": 100, "Mayo (g)": 15, "Cheese (g)": 20, "Bun / Paratha (pcs)": 1 } },
         { id: 303, name: "Chicken Double Decker Burger", cat: "Burgers", station: "FAST_FOOD", price: 400, recipe: { "Chicken (g)": 190, "Mayo (g)": 25, "Bun / Paratha (pcs)": 1 } },
@@ -875,8 +883,6 @@
         { id: 306, name: "Chicken Steak Burger", cat: "Burgers", station: "FAST_FOOD", price: 380, recipe: { "Chicken (g)": 150, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
         { id: 307, name: "Chicken Fajita Burger", cat: "Burgers", station: "FAST_FOOD", price: 430, recipe: { "Chicken (g)": 150, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
         { id: 308, name: "Crispy Steak", cat: "Burgers", station: "FAST_FOOD", price: 420, recipe: { "Chicken (g)": 180, "Mayo (g)": 20 } },
-
-        // ROLLS
         { id: 401, name: "Chicken Roll", cat: "Rolls", station: "FAST_FOOD", price: 170, recipe: { "Chicken (g)": 85, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
         { id: 402, name: "Chicken Mayo Roll", cat: "Rolls", station: "FAST_FOOD", price: 210, recipe: { "Chicken (g)": 90, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
         { id: 403, name: "Chicken Cheese Roll", cat: "Rolls", station: "FAST_FOOD", price: 220, recipe: { "Chicken (g)": 90, "Mayo (g)": 15, "Cheese (g)": 20, "Bun / Paratha (pcs)": 1 } },
@@ -885,8 +891,6 @@
         { id: 406, name: "Beef Seekh Kabab Mayo Roll", cat: "Rolls", station: "FAST_FOOD", price: 200, recipe: { "Beef Patty (g)": 100, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
         { id: 407, name: "Chicken Fajita Roll", cat: "Rolls", station: "FAST_FOOD", price: 300, recipe: { "Chicken (g)": 110, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
         { id: 408, name: "Novita Roll", cat: "Rolls", station: "FAST_FOOD", price: 420, recipe: { "Chicken (g)": 130, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
-
-        // SANDWICHES & BROAST
         { id: 501, name: "Club Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 320, recipe: { "Chicken (g)": 120, "Mayo (g)": 25 } },
         { id: 502, name: "Crispy Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 370, recipe: { "Chicken (g)": 130, "Mayo (g)": 20 } },
         { id: 503, name: "Creamy Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 500, recipe: { "Chicken (g)": 140, "Mayo / Cream (g)": 35 } },
@@ -894,8 +898,6 @@
         { id: 505, name: "Quarter Leg Broast", cat: "Broast", station: "FAST_FOOD", price: 330, recipe: { "Chicken (g)": 240, "Oil / Ghee (g)": 25 } },
         { id: 506, name: "Half Broast", cat: "Broast", station: "FAST_FOOD", price: 700, recipe: { "Chicken (g)": 500, "Oil / Ghee (g)": 45 } },
         { id: 507, name: "Full Broast", cat: "Broast", station: "FAST_FOOD", price: 1350, recipe: { "Chicken (g)": 1000, "Oil / Ghee (g)": 80 } },
-
-        // PIZZA, FRIES, KARAHI & RICE
         { id: 601, name: "Chicken Fajita Pizza (Regular)", cat: "Pizza & Fries", station: "FAST_FOOD", price: 700, recipe: { "Chicken (g)": 140, "Cheese (g)": 90 } },
         { id: 602, name: "Pizza Fries (Regular)", cat: "Pizza & Fries", station: "FAST_FOOD", price: 300, recipe: { "Fries (g)": 180, "Cheese (g)": 40 } },
         { id: 603, name: "Loaded Fries", cat: "Pizza & Fries", station: "FAST_FOOD", price: 400, recipe: { "Fries (g)": 200, "Chicken (g)": 80, "Mayo (g)": 30 } },
@@ -916,6 +918,7 @@
       let currentSetup = "FAMILY";
       let currentCategory = "All";
       let cart = [];
+      let latestOrder = null;
       let deferredPrompt = null;
 
       function saveClients() {
@@ -1061,7 +1064,7 @@
           card.className = "item-card";
           card.innerHTML = `
             <div>
-              <div class="item-cat">${item.cat} • ${item.station === "BBQ" ? "BBQ KOT" : "FAST FOOD KOT"}</div>
+              <div class="item-cat">${item.cat} • ${item.station === "BBQ" ? "BBQ" : "FAST FOOD"}</div>
               <div class="item-name">${item.name}</div>
               <div class="item-sub">${recText}</div>
             </div>
@@ -1105,7 +1108,7 @@
           const row = document.createElement("div");
           row.className = "cart-row";
           row.innerHTML = `
-            <div><strong>${c.name}</strong><br /><span style="color:var(--muted); font-size:0.78rem;">${formatRs(c.price)} x ${c.qty}</span></div>
+            <div><strong>${c.name}</strong><br /><span style="color:var(--muted); font-size:0.78rem;">${formatRs(c.price)} x ${c.qty} = ${formatRs(c.price * c.qty)}</span></div>
             <div class="qty-box">
               <button type="button" class="qty-btn" data-qty="-1" data-id="${c.id}">-</button>
               <strong>${c.qty}</strong>
@@ -1151,42 +1154,76 @@
         return { broken, recipeTotals };
       }
 
-      function updateSplitKotPreviews(order) {
-        const ffLines = [];
-        const bbqLines = [];
+      // Build station or full slip WITH item amounts and total amount
+      function buildSlipData(order, mode) {
+        const client = getActiveClient();
+        let rows = [];
+        let slipTotal = 0;
 
-        order.items.forEach((it) => {
-          const menuObj = MENU_ITEMS.find((m) => m.id === it.id) || it;
-          if (Array.isArray(menuObj.breakdown) && menuObj.breakdown.length) {
-            menuObj.breakdown.forEach((sub) => {
-              const line = `[ ] ${sub.qty * it.qty}x ${sub.name} (from ${menuObj.name})`;
-              if (menuObj.station === "BBQ") bbqLines.push(line);
-              else ffLines.push(line);
-            });
-          } else {
-            const line = `[ ] ${it.qty}x ${menuObj.name}`;
-            if (menuObj.station === "BBQ") bbqLines.push(line);
-            else ffLines.push(line);
-          }
-        });
+        if (mode === "FAST_FOOD" || mode === "BBQ") {
+          const filteredItems = order.items.filter((it) => {
+            const m = MENU_ITEMS.find((x) => x.id === it.id) || it;
+            return (m.station || "FAST_FOOD") === mode;
+          });
+          rows = filteredItems.map((it) => {
+            const lineAmt = Number(it.price || 0) * Number(it.qty || 1);
+            slipTotal += lineAmt;
+            return {
+              label: `${it.qty}x ${it.name} (@${it.price})`,
+              amtText: formatRs(lineAmt)
+            };
+          });
+        } else {
+          rows = order.items.map((it) => {
+            const lineAmt = Number(it.price || 0) * Number(it.qty || 1);
+            slipTotal += lineAmt;
+            return {
+              label: `${it.qty}x ${it.name} (@${it.price})`,
+              amtText: formatRs(lineAmt)
+            };
+          });
+        }
 
-        const header = `Order #${order.id} | ${order.meta} | ${order.time}\n------------------------\n`;
-        document.getElementById("fastFoodKotBox").textContent =
-          ffLines.length ? ("FAST FOOD KITCHEN KOT\n" + header + ffLines.join("\n")) : "Is order mein Fast Food item nahi hai.";
-        document.getElementById("bbqKotBox").textContent =
-          bbqLines.length ? ("BBQ KITCHEN KOT\n" + header + bbqLines.join("\n")) : "Is order mein BBQ item nahi hai.";
+        const title = mode === "FAST_FOOD"
+          ? `${client.name} — FAST FOOD SLIP`
+          : (mode === "BBQ" ? `${client.name} — BBQ SLIP` : `${client.name} — FULL BILL`);
+
+        const textLines = rows.length
+          ? rows.map((r) => `${r.label}  ->  ${r.amtText}`).join("\n") + `\n------------------------\nTOTAL AMOUNT: ${formatRs(slipTotal)}`
+          : "Is section mein koi item nahi.";
+
+        return {
+          title,
+          metaLeft: `Order #${order.id} • ${order.meta}`,
+          metaRight: order.time,
+          rows,
+          slipTotal,
+          textPreview: `${title}\n${order.meta} | ${order.time}\n------------------------\n${textLines}`
+        };
       }
 
-      function printStationKot(station) {
-        const boxText = station === "BBQ"
-          ? document.getElementById("bbqKotBox").textContent
-          : document.getElementById("fastFoodKotBox").textContent;
-        document.getElementById("rcptTitle").textContent = station === "BBQ" ? "BBQ PRINTER KOT" : "FAST FOOD PRINTER KOT";
-        document.getElementById("rcptLeft").textContent = getActiveClient().name;
-        document.getElementById("rcptRight").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        document.getElementById("rcptItems").innerHTML = `<pre style="white-space:pre-wrap; font-size:12px;">${boxText}</pre>`;
-        document.getElementById("rcptFootLbl").textContent = "STATION";
-        document.getElementById("rcptFootVal").textContent = station;
+      function updateAllPreviews(order) {
+        latestOrder = order;
+        document.getElementById("fastFoodKotBox").textContent = buildSlipData(order, "FAST_FOOD").textPreview;
+        document.getElementById("bbqKotBox").textContent = buildSlipData(order, "BBQ").textPreview;
+        document.getElementById("fullBillBox").textContent = buildSlipData(order, "FULL").textPreview;
+      }
+
+      function printSlip(mode) {
+        const order = latestOrder || getOrders()[0];
+        if (!order) {
+          alert("Pehle koi order place karein.");
+          return;
+        }
+        const slip = buildSlipData(order, mode);
+        document.getElementById("rcptTitle").textContent = slip.title;
+        document.getElementById("rcptLeft").textContent = slip.metaLeft;
+        document.getElementById("rcptRight").textContent = slip.metaRight;
+        document.getElementById("rcptItems").innerHTML = slip.rows.length
+          ? slip.rows.map((r) => `<div class="receipt-row"><span>${r.label}</span><strong>${r.amtText}</strong></div>`).join("")
+          : `<div class="receipt-row"><span>Koi item nahi</span><strong>Rs. 0</strong></div>`;
+        document.getElementById("rcptFootLbl").textContent = "TOTAL AMOUNT";
+        document.getElementById("rcptFootVal").textContent = formatRs(slip.slipTotal);
         window.print();
       }
 
@@ -1215,9 +1252,13 @@
         document.getElementById("orderNoteInput").value = "";
         renderCart();
         updateCartMeta();
-        updateSplitKotPreviews(order);
+        updateAllPreviews(order);
         renderOrders();
-        document.getElementById("orderFeedback").textContent = `Order #${order.id} save ho gaya. Fast Food aur BBQ KOT neeche tayar hain.`;
+        document.getElementById("orderFeedback").textContent = `Order #${order.id} (${formatRs(total)}) save ho gaya!`;
+
+        if (document.getElementById("autoPrintOnOrder").checked) {
+          printSlip("FULL");
+        }
       }
 
       function renderOrders() {
@@ -1234,10 +1275,11 @@
               <div><span class="badge ${o.status === "DONE" ? "b-done" : "b-new"}">${o.status}</span> • <strong>${formatRs(o.total)}</strong></div>
             </div>
             <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
-              ${o.items.map((i) => `${i.name} (x${i.qty})`).join(", ")} • ${o.time}
+              ${o.items.map((i) => `${i.name} (x${i.qty} = ${formatRs(i.price * i.qty)})`).join(", ")} • ${o.time}
             </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn-soft load-kot-btn" data-id="${o.id}">Load Split KOT</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-soft load-kot-btn" data-id="${o.id}">Load Slips</button>
+              <button type="button" class="btn-primary quick-print-btn" data-id="${o.id}">Print With Amount</button>
               <button type="button" class="btn-ok done-ord-btn" data-id="${o.id}">Mark Done</button>
             </div>
           </div>
@@ -1437,7 +1479,17 @@
         const loadKotBtn = e.target.closest(".load-kot-btn");
         if (loadKotBtn) {
           const found = getOrders().find((o) => String(o.id) === String(loadKotBtn.getAttribute("data-id")));
-          if (found) updateSplitKotPreviews(found);
+          if (found) updateAllPreviews(found);
+          return;
+        }
+
+        const quickPrintBtn = e.target.closest(".quick-print-btn");
+        if (quickPrintBtn) {
+          const found = getOrders().find((o) => String(o.id) === String(quickPrintBtn.getAttribute("data-id")));
+          if (found) {
+            updateAllPreviews(found);
+            printSlip("FULL");
+          }
           return;
         }
 
@@ -1562,8 +1614,9 @@
       document.getElementById("btnClearCart").addEventListener("click", () => { cart = []; renderCart(); });
       document.getElementById("waiterInput").addEventListener("input", updateCartMeta);
       document.getElementById("orderNoteInput").addEventListener("input", updateCartMeta);
-      document.getElementById("btnPrintFastFoodKot").addEventListener("click", () => printStationKot("FAST_FOOD"));
-      document.getElementById("btnPrintBbqKot").addEventListener("click", () => printStationKot("BBQ"));
+      document.getElementById("btnPrintFastFoodKot").addEventListener("click", () => printSlip("FAST_FOOD"));
+      document.getElementById("btnPrintBbqKot").addEventListener("click", () => printSlip("BBQ"));
+      document.getElementById("btnPrintFullBill").addEventListener("click", () => printSlip("FULL"));
       document.getElementById("btnPrintPage").addEventListener("click", () => window.print());
       document.getElementById("btnPrintBuyerReport").addEventListener("click", () => window.print());
       document.getElementById("btnSaveDayArchive").addEventListener("click", saveDayToMonthHistory);
@@ -1586,6 +1639,7 @@
       renderCart();
       updateCartMeta();
       applyRoleAndAccess();
+      if (getOrders().length) updateAllPreviews(getOrders()[0]);
     })();
   </script>
 </body>
