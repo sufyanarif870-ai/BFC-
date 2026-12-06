@@ -216,6 +216,36 @@
       color: var(--brand-dark);
     }
 
+    .online-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .repeat-alert {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+
+    .new-num-alert {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0c4a6e;
+      border: 1px solid #7dd3fc;
+    }
+
     .cat-bar {
       display: flex;
       gap: 6px;
@@ -589,6 +619,32 @@
             </label>
           </div>
 
+          <!-- ONLINE NUMBER & EXACT LOCATION PORTAL INPUTS -->
+          <div id="onlineCustomerBox" class="online-box hidden">
+            <div class="card-head-flex" style="margin-bottom:6px;">
+              <h3>Online Number & Exact Location Setup</h3>
+              <button type="button" class="btn-soft rm-btn" id="btnUseGpsLoc">Use Current GPS</button>
+            </div>
+            <div class="grid-3">
+              <label class="field-lbl">
+                Online Customer Phone
+                <input id="onlinePhoneInput" type="tel" placeholder="e.g. 03001234567" />
+                <span class="field-hint">Number auto-save hota hai; dobara aaye to location show hogi</span>
+              </label>
+              <label class="field-lbl">
+                Exact Delivery Address / Landmark
+                <input id="onlineAddressInput" type="text" placeholder="House/Street/Block/Landmark" />
+                <span class="field-hint">Exact location jahan rider/delivery jani hai</span>
+              </label>
+              <label class="field-lbl">
+                Google Maps / Pin Link (Optional)
+                <input id="onlineMapLinkInput" type="text" placeholder="Maps link ya lat,lng" />
+                <span class="field-hint">Direct map link ya coordinates</span>
+              </label>
+            </div>
+            <div id="onlineLookupBanner" class="hidden"></div>
+          </div>
+
           <div class="cat-bar" id="catBar"></div>
           <div class="menu-grid" id="menuGrid"></div>
         </div>
@@ -606,6 +662,35 @@
             <button class="btn-soft" id="btnClearCart" type="button">Clear All</button>
           </div>
           <p id="orderFeedback" style="margin-top:8px; font-size:0.82rem; color:var(--ok); font-weight:700;"></p>
+        </div>
+      </div>
+
+      <!-- ONLINE REPEAT CUSTOMER LOCATION PORTAL -->
+      <div class="card">
+        <div class="card-head-flex">
+          <h3>Online Customer Number & Exact Location Portal</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input id="onlinePortalSearch" type="text" placeholder="Number ya location search karein..." />
+            <button type="button" class="btn-del" id="btnClearAllOnlineCust">Delete All Numbers</button>
+          </div>
+        </div>
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+          Jab online order accept hota hai to number yahan save ho jata hai. Agar usi number se next day ya kisi bhi din dobara order aaye to uski exact location yahan se set/edit/open ki ja sakti hai.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Phone Number</th>
+                <th>Orders Count</th>
+                <th>Order Dates</th>
+                <th>Exact Location / Address</th>
+                <th>Map / Pin</th>
+                <th>Update / Action</th>
+              </tr>
+            </thead>
+            <tbody id="onlineCustomersBody"></tbody>
+          </table>
         </div>
       </div>
 
@@ -1127,6 +1212,7 @@
       function ordersKey() { return "bfc_3r_orders_" + getActiveClient().id; }
       function invKey() { return "bfc_3r_inv_" + getActiveClient().id; }
       function archKey() { return "bfc_3r_arch_" + getActiveClient().id; }
+      function onlineCustKey() { return "bfc_3r_online_cust_" + getActiveClient().id; }
 
       function getOrders() { return JSON.parse(localStorage.getItem(ordersKey()) || "[]"); }
       function setOrders(v) { localStorage.setItem(ordersKey(), JSON.stringify(v)); }
@@ -1134,9 +1220,138 @@
       function setInv(v) { localStorage.setItem(invKey(), JSON.stringify(v)); }
       function getArch() { return JSON.parse(localStorage.getItem(archKey()) || "[]"); }
       function setArch(v) { localStorage.setItem(archKey(), JSON.stringify(v)); }
+      function getOnlineCust() { return JSON.parse(localStorage.getItem(onlineCustKey()) || "[]"); }
+      function setOnlineCust(v) { localStorage.setItem(onlineCustKey(), JSON.stringify(v)); }
 
       function todayIso() { return new Date().toISOString().slice(0, 10); }
       function formatRs(n) { return "Rs. " + Number(n || 0).toLocaleString(); }
+      function normalizePhone(raw) { return String(raw || "").replace(/[^0-9+]/g, "").trim(); }
+
+      function buildMapHref(mapLink, address) {
+        const clean = String(mapLink || "").trim();
+        if (clean) {
+          if (/^https?:\/\//i.test(clean)) return clean;
+          return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(clean);
+        }
+        const addr = String(address || "").trim();
+        if (addr) {
+          return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr);
+        }
+        return "";
+      }
+
+      function syncOnlineSetupVisibility() {
+        const isOnline = currentSetup === "ONLINE";
+        document.getElementById("onlineCustomerBox").classList.toggle("hidden", !isOnline);
+        if (isOnline) handleOnlinePhoneLookup(false);
+      }
+
+      function handleOnlinePhoneLookup(autoFillLocation) {
+        const banner = document.getElementById("onlineLookupBanner");
+        const phone = normalizePhone(document.getElementById("onlinePhoneInput").value);
+        if (!phone) {
+          banner.classList.add("hidden");
+          banner.innerHTML = "";
+          return;
+        }
+        const list = getOnlineCust();
+        const found = list.find((c) => normalizePhone(c.phone) === phone);
+        banner.classList.remove("hidden");
+
+        if (found) {
+          banner.className = "repeat-alert";
+          banner.innerHTML = `REPEAT NUMBER (${found.phone}) — Total Orders: ${found.orderCount} | Dates: ${(found.dates || []).join(", ")} | Saved Location: ${found.address || "Not set yet"}`;
+          if (autoFillLocation) {
+            if (found.address && !document.getElementById("onlineAddressInput").value.trim()) {
+              document.getElementById("onlineAddressInput").value = found.address;
+            }
+            if (found.mapLink && !document.getElementById("onlineMapLinkInput").value.trim()) {
+              document.getElementById("onlineMapLinkInput").value = found.mapLink;
+            }
+          }
+        } else {
+          banner.className = "new-num-alert";
+          banner.innerHTML = `NEW NUMBER (${phone}) — Order place karte hi number aur location automatic save ho jayegi.`;
+        }
+      }
+
+      function recordOnlineCustomerOrder(rawPhone, rawAddress, rawMapLink) {
+        const phone = normalizePhone(rawPhone);
+        const address = String(rawAddress || "").trim();
+        const mapLink = String(rawMapLink || "").trim();
+        if (!phone) return null;
+
+        const list = getOnlineCust();
+        const dStr = todayIso();
+        const idx = list.findIndex((c) => normalizePhone(c.phone) === phone);
+
+        if (idx !== -1) {
+          const prev = list[idx];
+          const dates = Array.isArray(prev.dates) ? [...prev.dates] : [];
+          if (!dates.includes(dStr)) dates.push(dStr);
+          list[idx] = {
+            ...prev,
+            phone,
+            orderCount: Number(prev.orderCount || 1) + 1,
+            dates,
+            lastOrderDate: dStr,
+            address: address || prev.address || "",
+            mapLink: mapLink || prev.mapLink || ""
+          };
+        } else {
+          list.unshift({
+            phone,
+            orderCount: 1,
+            dates: [dStr],
+            lastOrderDate: dStr,
+            address,
+            mapLink
+          });
+        }
+        setOnlineCust(list);
+        renderOnlineCustomersPortal();
+        return list.find((c) => normalizePhone(c.phone) === phone);
+      }
+
+      function renderOnlineCustomersPortal() {
+        const body = document.getElementById("onlineCustomersBody");
+        if (!body) return;
+        const q = String(document.getElementById("onlinePortalSearch").value || "").trim().toLowerCase();
+        const list = getOnlineCust().filter((c) => {
+          if (!q) return true;
+          return (
+            String(c.phone || "").toLowerCase().includes(q) ||
+            String(c.address || "").toLowerCase().includes(q) ||
+            String(c.mapLink || "").toLowerCase().includes(q) ||
+            (c.dates || []).join(",").toLowerCase().includes(q)
+          );
+        });
+
+        if (!list.length) {
+          body.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Abhi koi online customer number save nahi hua.</td></tr>';
+          return;
+        }
+
+        body.innerHTML = list.map((c) => {
+          const href = buildMapHref(c.mapLink, c.address);
+          const mapCell = href
+            ? `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--brand); font-weight:700;">Open Map</a>`
+            : `<span style="color:var(--muted);">-</span>`;
+          return `
+            <tr>
+              <td><strong>${c.phone}</strong></td>
+              <td><span class="badge ${c.orderCount > 1 ? "b-done" : "b-new"}">${c.orderCount} Order${c.orderCount > 1 ? "s" : ""}</span></td>
+              <td>${(c.dates || []).join(", ") || "-"}</td>
+              <td><input type="text" class="online-addr-edit" data-phone="${c.phone}" value="${(c.address || "").replace(/"/g, "&quot;")}" placeholder="Exact location likhein..." style="min-width:210px;" /></td>
+              <td>${mapCell}</td>
+              <td>
+                <button type="button" class="btn-ok rm-btn save-loc-btn" data-phone="${c.phone}">Save Location</button>
+                <button type="button" class="btn-del rm-btn del-online-cust-btn" data-phone="${c.phone}">Del</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
 
       function isBlocked(c) {
         if (!c) return false;
@@ -1191,6 +1406,7 @@
         localStorage.removeItem("bfc_3r_orders_" + target.id);
         localStorage.removeItem("bfc_3r_inv_" + target.id);
         localStorage.removeItem("bfc_3r_arch_" + target.id);
+        localStorage.removeItem("bfc_3r_online_cust_" + target.id);
         clients = clients.filter((x) => x.id !== target.id);
         if (activeClientId === target.id) activeClientId = clients[0].id;
         saveClients();
@@ -1237,7 +1453,11 @@
           });
         }
 
-        if (targetTab === "orderTab") renderOrders();
+        if (targetTab === "orderTab") {
+          syncOnlineSetupVisibility();
+          renderOnlineCustomersPortal();
+          renderOrders();
+        }
         if (targetTab === "inventoryTab") renderInventory();
         if (targetTab === "buyerTab") { renderBuyerReport(); renderMonthHistory(); }
         if (targetTab === "sellerTab") renderSellerAdmin();
@@ -1266,8 +1486,14 @@
         const waiter = document.getElementById("waiterInput").value.trim();
         const tbl = document.getElementById("tableSelect").value;
         const note = document.getElementById("orderNoteInput").value.trim();
+        const phone = normalizePhone(document.getElementById("onlinePhoneInput").value);
+        const addr = document.getElementById("onlineAddressInput").value.trim();
         const parts = [currentSetup];
         if (currentSetup === "FAMILY") parts.push(tbl);
+        if (currentSetup === "ONLINE") {
+          if (phone) parts.push("Ph: " + phone);
+          if (addr) parts.push("Loc: " + addr);
+        }
         if (waiter) parts.push("Waiter: " + waiter);
         if (note) parts.push(note);
         document.getElementById("cartMetaLbl").textContent = parts.join(" • ");
@@ -1538,6 +1764,15 @@
           return;
         }
         const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+        let savedOnlineRec = null;
+        if (currentSetup === "ONLINE") {
+          savedOnlineRec = recordOnlineCustomerOrder(
+            document.getElementById("onlinePhoneInput").value,
+            document.getElementById("onlineAddressInput").value,
+            document.getElementById("onlineMapLinkInput").value
+          );
+        }
+
         const order = {
           id: Math.floor(1000 + Math.random() * 9000),
           setup: currentSetup,
@@ -1555,11 +1790,21 @@
         cart = [];
         document.getElementById("waiterInput").value = "";
         document.getElementById("orderNoteInput").value = "";
+        if (currentSetup === "ONLINE") {
+          document.getElementById("onlinePhoneInput").value = "";
+          document.getElementById("onlineAddressInput").value = "";
+          document.getElementById("onlineMapLinkInput").value = "";
+          document.getElementById("onlineLookupBanner").classList.add("hidden");
+        }
         renderCart();
         updateCartMeta();
         updateAllPreviews(order);
         renderOrders();
-        document.getElementById("orderFeedback").textContent = `Order #${order.id} (${formatRs(total)}) save ho gaya!`;
+
+        const extraOnlineMsg = savedOnlineRec
+          ? ` | Number ${savedOnlineRec.phone} (${savedOnlineRec.orderCount}x) & location saved!`
+          : "";
+        document.getElementById("orderFeedback").textContent = `Order #${order.id} (${formatRs(total)}) save ho gaya!${extraOnlineMsg}`;
 
         if (document.getElementById("autoPrintOnOrder").checked) {
           printSlip("FULL");
@@ -1854,6 +2099,7 @@
         if (pill) {
           currentSetup = pill.getAttribute("data-setup") || "FAMILY";
           document.querySelectorAll(".pill").forEach((p) => p.classList.toggle("active", p === pill));
+          syncOnlineSetupVisibility();
           updateCartMeta();
           return;
         }
@@ -1866,6 +2112,32 @@
 
         const rmCartBtn = e.target.closest(".remove-cart-btn");
         if (rmCartBtn) { removeCartItem(rmCartBtn.getAttribute("data-id")); return; }
+
+        const saveLocBtn = e.target.closest(".save-loc-btn");
+        if (saveLocBtn) {
+          const ph = normalizePhone(saveLocBtn.getAttribute("data-phone"));
+          const tr = saveLocBtn.closest("tr");
+          const inp = tr ? tr.querySelector(".online-addr-edit") : null;
+          const updatedAddr = inp ? inp.value.trim() : "";
+          const list = getOnlineCust().map((c) => {
+            if (normalizePhone(c.phone) === ph) {
+              return { ...c, address: updatedAddr, mapLink: buildMapHref(c.mapLink, updatedAddr) };
+            }
+            return c;
+          });
+          setOnlineCust(list);
+          renderOnlineCustomersPortal();
+          return;
+        }
+
+        const delOnlineCustBtn = e.target.closest(".del-online-cust-btn");
+        if (delOnlineCustBtn) {
+          const ph = normalizePhone(delOnlineCustBtn.getAttribute("data-phone"));
+          setOnlineCust(getOnlineCust().filter((c) => normalizePhone(c.phone) !== ph));
+          renderOnlineCustomersPortal();
+          handleOnlinePhoneLookup(false);
+          return;
+        }
 
         const loadKotBtn = e.target.closest(".load-kot-btn");
         if (loadKotBtn) {
@@ -1952,6 +2224,40 @@
         }
       });
 
+      document.getElementById("btnUseGpsLoc").addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          alert("Is device mein GPS support available nahi hai.");
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lng = pos.coords.longitude.toFixed(6);
+            const coords = `${lat}, ${lng}`;
+            document.getElementById("onlineMapLinkInput").value = `https://www.google.com/maps?q=${lat},${lng}`;
+            const addrEl = document.getElementById("onlineAddressInput");
+            if (!addrEl.value.trim()) addrEl.value = `GPS Pin (${coords})`;
+            updateCartMeta();
+          },
+          () => alert("Location permission allow karein ya address manually likh dein.")
+        );
+      });
+
+      document.getElementById("onlinePhoneInput").addEventListener("input", () => {
+        handleOnlinePhoneLookup(true);
+        updateCartMeta();
+      });
+      document.getElementById("onlineAddressInput").addEventListener("input", updateCartMeta);
+      document.getElementById("onlineMapLinkInput").addEventListener("input", updateCartMeta);
+      document.getElementById("onlinePortalSearch").addEventListener("input", renderOnlineCustomersPortal);
+
+      document.getElementById("btnClearAllOnlineCust").addEventListener("click", () => {
+        if (!confirm("Kya aap saare saved online numbers aur locations delete karna chahte hain?")) return;
+        setOnlineCust([]);
+        renderOnlineCustomersPortal();
+        handleOnlinePhoneLookup(false);
+      });
+
       document.getElementById("btnQuickAddCustomer").addEventListener("click", () => {
         document.getElementById("quickCustomerSection").classList.toggle("hidden");
       });
@@ -2003,7 +2309,9 @@
         setOrders([]);
         setInv([]);
         setArch([]);
+        setOnlineCust([]);
         updateAllPreviews(null);
+        renderOnlineCustomersPortal();
         renderSellerAdmin();
         alert("Current branch ka saara data delete ho gaya.");
       });
