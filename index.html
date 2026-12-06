@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#b91c1c" />
-  <title>BFC Food Center — POS (Seller, Purchaser & Reception Portals)</title>
+  <title>BFC Food Center — POS (Client URLs, Seller, Purchaser & Reception Portals)</title>
   <link rel="manifest" href="manifest.json" />
   <script>
     if ("serviceWorker" in navigator) {
@@ -87,7 +87,7 @@
       background: #fff;
       color: #0f172a;
       font-weight: 700;
-      min-width: 170px;
+      min-width: 155px;
     }
 
     button {
@@ -262,7 +262,6 @@
 
     .item-cat { font-size: 0.72rem; color: var(--brand); font-weight: 700; }
     .item-name { font-size: 0.92rem; font-weight: 700; }
-    .item-sub { font-size: 0.76rem; color: var(--muted); }
     .item-price { font-size: 0.92rem; font-weight: 800; }
 
     .cart-row {
@@ -485,6 +484,11 @@
         <p id="hdrSub">J Area Korangi 5, Near Memon Institute, Karachi • 0317-7722667</p>
       </div>
       <div class="controls-top">
+        <select id="portalSelect" title="Select Portal">
+          <option value="RECEPTION">Reception Portal</option>
+          <option value="PURCHASER">Purchaser Portal</option>
+          <option value="SELLER">Seller Admin Portal</option>
+        </select>
         <select id="clientSelect" title="Select Customer / Branch"></select>
         <button class="btn-light" id="btnQuickAddCustomer" type="button">+ Add Customer</button>
         <button class="btn-del" id="btnQuickDelCustomer" type="button">Delete</button>
@@ -698,30 +702,35 @@
     <!-- PORTAL 3: SELLER / OWNER ADMIN (SIRF AAPKA PERSONAL PORTAL) -->
     <section id="sellerPortal" class="portal-view hidden">
       <div class="card">
-        <h2>Seller Direct Portal Links (Teenon Ko Alag Link Dein)</h2>
-        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-          Har portal ka link alag hai. Purchaser ko sirf Purchaser link dein, Receptionist ko sirf Reception link dein, aur Seller link apne paas rakhein.
-        </p>
+        <h2>Client & Portal Direct Links</h2>
+        <p id="linkClientNote" style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;"></p>
 
         <div class="link-box">
-          <strong>1. Seller Link (Aapka Apna):</strong>
-          <code id="linkSellerCode"></code>
-          <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkSellerCode">Copy</button>
-          <a id="linkSellerOpen" href="#" class="btn-primary rm-btn" style="text-decoration:none;">Open</a>
+          <strong>Client Apna URL:</strong>
+          <code id="linkClientBaseCode"></code>
+          <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkClientBaseCode">Copy</button>
+          <a id="linkClientBaseOpen" href="#" class="btn-primary rm-btn" style="text-decoration:none;">Open</a>
         </div>
 
         <div class="link-box">
-          <strong>2. Purchaser Link (Sirf Order Amounts):</strong>
+          <strong>Client Reception Link (Accept Order & Print):</strong>
+          <code id="linkReceptionCode"></code>
+          <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkReceptionCode">Copy</button>
+          <a id="linkReceptionOpen" href="#" class="btn-warn rm-btn" style="text-decoration:none;">Open</a>
+        </div>
+
+        <div class="link-box">
+          <strong>Client Purchaser Link (Sirf Order Amounts):</strong>
           <code id="linkPurchaserCode"></code>
           <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkPurchaserCode">Copy</button>
           <a id="linkPurchaserOpen" href="#" class="btn-ok rm-btn" style="text-decoration:none;">Open</a>
         </div>
 
         <div class="link-box">
-          <strong>3. Reception Link (Sirf Accept Order & Print):</strong>
-          <code id="linkReceptionCode"></code>
-          <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkReceptionCode">Copy</button>
-          <a id="linkReceptionOpen" href="#" class="btn-warn rm-btn" style="text-decoration:none;">Open</a>
+          <strong>Aapka Seller Admin Link:</strong>
+          <code id="linkSellerCode"></code>
+          <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkSellerCode">Copy</button>
+          <a id="linkSellerOpen" href="#" class="btn-soft rm-btn" style="text-decoration:none;">Open</a>
         </div>
       </div>
 
@@ -765,7 +774,7 @@
 
       <div class="card">
         <div class="card-head-flex">
-          <h3>Clients Subscription Control</h3>
+          <h3>Clients Subscription & URLs</h3>
           <button type="button" class="btn-del" id="btnWipeActiveBranchData">Delete Current Branch Orders & Numbers</button>
         </div>
         <div class="table-wrap">
@@ -773,6 +782,7 @@
             <thead>
               <tr>
                 <th>Client</th>
+                <th>Client URL</th>
                 <th>Plan</th>
                 <th>Fee</th>
                 <th>Expiry</th>
@@ -798,7 +808,6 @@
 
   <script>
     (function () {
-      // Supported URL portals: ?portal=seller | ?portal=purchaser | ?portal=reception
       const PORTAL_LABELS = {
         SELLER: "SELLER / OWNER PORTAL (Personal Admin)",
         PURCHASER: "PURCHASER PORTAL (Order Amounts Only)",
@@ -910,9 +919,27 @@
         return "RECEPTION";
       }
 
+      function hasExplicitPortalInUrl() {
+        const params = new URLSearchParams(window.location.search);
+        return Boolean(String(params.get("portal") || "").trim());
+      }
+
       let clients = JSON.parse(localStorage.getItem("bfc_3r_clients_v1") || "null") || DEFAULT_CLIENTS;
-      let activeClientId = localStorage.getItem("bfc_3r_active_client_v1") || clients[0].id;
-      const activePortal = detectPortalFromUrl();
+
+      function detectClientFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const cParam = String(params.get("client") || "").trim().toLowerCase();
+        if (!cParam) return null;
+        const found = clients.find((c) => c.id.toLowerCase() === cParam);
+        return found ? found.id : null;
+      }
+
+      const urlClientId = detectClientFromUrl();
+      let activeClientId = urlClientId || localStorage.getItem("bfc_3r_active_client_v1") || clients[0].id;
+      if (!clients.some((c) => c.id === activeClientId)) activeClientId = clients[0].id;
+
+      let activePortal = detectPortalFromUrl();
+      const lockedToUrlPortal = hasExplicitPortalInUrl() && activePortal !== "SELLER";
       let currentSetup = "FAMILY";
       let currentCategory = "All";
       let cart = [];
@@ -940,25 +967,48 @@
       function formatRs(n) { return "Rs. " + Number(n || 0).toLocaleString(); }
       function normalizePhone(raw) { return String(raw || "").replace(/[^0-9+]/g, "").trim(); }
 
-      function buildPortalUrl(portalSlug) {
+      function buildAppUrl(clientId, portalSlug) {
         const u = new URL(window.location.href);
-        u.searchParams.set("portal", portalSlug);
+        if (clientId) u.searchParams.set("client", clientId);
+        else u.searchParams.delete("client");
+        if (portalSlug) u.searchParams.set("portal", portalSlug);
+        else u.searchParams.delete("portal");
         return u.toString();
       }
 
+      function syncUrlState() {
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set("client", getActiveClient().id);
+          if (hasExplicitPortalInUrl() || activePortal !== "RECEPTION") {
+            u.searchParams.set("portal", activePortal.toLowerCase());
+          }
+          window.history.replaceState({}, "", u.toString());
+        } catch (_) {}
+      }
+
       function renderPortalLinks() {
-        const sUrl = buildPortalUrl("seller");
-        const pUrl = buildPortalUrl("purchaser");
-        const rUrl = buildPortalUrl("reception");
+        const client = getActiveClient();
+        const cid = client.id;
+        const clientBase = buildAppUrl(cid, "");
+        const recLink = buildAppUrl(cid, "reception");
+        const purLink = buildAppUrl(cid, "purchaser");
+        const selLink = buildAppUrl("", "seller");
 
-        document.getElementById("linkSellerCode").textContent = sUrl;
-        document.getElementById("linkSellerOpen").href = sUrl;
+        document.getElementById("linkClientNote").textContent =
+          `Selected Client: ${client.name} (${cid}) — Is client ka apna URL aur Reception/Purchaser links neeche hain.`;
 
-        document.getElementById("linkPurchaserCode").textContent = pUrl;
-        document.getElementById("linkPurchaserOpen").href = pUrl;
+        document.getElementById("linkClientBaseCode").textContent = clientBase;
+        document.getElementById("linkClientBaseOpen").href = clientBase;
 
-        document.getElementById("linkReceptionCode").textContent = rUrl;
-        document.getElementById("linkReceptionOpen").href = rUrl;
+        document.getElementById("linkReceptionCode").textContent = recLink;
+        document.getElementById("linkReceptionOpen").href = recLink;
+
+        document.getElementById("linkPurchaserCode").textContent = purLink;
+        document.getElementById("linkPurchaserOpen").href = purLink;
+
+        document.getElementById("linkSellerCode").textContent = selLink;
+        document.getElementById("linkSellerOpen").href = selLink;
       }
 
       function buildMapHref(mapLink, address) {
@@ -1120,6 +1170,7 @@
         clients.push(nc);
         activeClientId = nc.id;
         saveClients();
+        syncUrlState();
         cart = [];
         renderCart();
         updateAllPreviews(null);
@@ -1142,6 +1193,7 @@
         clients = clients.filter((x) => x.id !== target.id);
         if (activeClientId === target.id) activeClientId = clients[0].id;
         saveClients();
+        syncUrlState();
         cart = [];
         renderCart();
         updateAllPreviews(getOrders()[0] || null);
@@ -1153,13 +1205,16 @@
       function applyPortalAccess() {
         const client = getActiveClient();
         const blocked = isBlocked(client);
+        const isSeller = activePortal === "SELLER";
+
+        document.getElementById("portalSelect").value = activePortal;
+        document.getElementById("portalSelect").classList.toggle("hidden", lockedToUrlPortal);
+        document.getElementById("clientSelect").classList.toggle("hidden", lockedToUrlPortal);
         document.getElementById("hdrTitle").textContent = `${client.name} — POS`;
         document.getElementById("statusBranchText").textContent =
-          `Branch: ${client.name} • Status: ${isBlocked(client) ? "LOCKED/EXPIRED" : "ACTIVE"}`;
+          `Branch: ${client.name} (${client.id}) • Status: ${isBlocked(client) ? "LOCKED/EXPIRED" : "ACTIVE"}`;
         document.getElementById("statusPortalText").textContent = PORTAL_LABELS[activePortal];
 
-        // Seller controls only visible on SELLER portal; Purchaser/Reception only see their own portal
-        const isSeller = activePortal === "SELLER";
         document.getElementById("btnQuickAddCustomer").classList.toggle("hidden", !isSeller);
         document.getElementById("btnQuickDelCustomer").classList.toggle("hidden", !isSeller);
         if (!isSeller) {
@@ -1514,14 +1569,17 @@
 
         document.getElementById("sellerClientsBody").innerHTML = clients.map((c) => {
           const blk = isBlocked(c);
+          const cUrl = buildAppUrl(c.id, "");
           return `
             <tr>
               <td><strong>${c.name}</strong></td>
+              <td><a href="${cUrl}" style="color:var(--brand); font-weight:600; font-size:0.78rem;">?client=${c.id}</a></td>
               <td>${c.plan}</td>
               <td>${formatRs(c.fee)}</td>
               <td>${c.expiry}</td>
               <td><span class="badge ${blk ? "b-exp" : "b-done"}">${blk ? "LOCKED" : "ACTIVE"}</span></td>
               <td>
+                <button type="button" class="btn-soft select-client-btn" data-id="${c.id}">Links</button>
                 <button type="button" class="btn-ok toggle-sub-btn" data-id="${c.id}">${blk ? "Unlock" : "Lock"}</button>
                 <button type="button" class="btn-soft add-30-btn" data-id="${c.id}">+30d</button>
                 ${clients.length > 1 ? `<button type="button" class="btn-del del-client-btn" data-id="${c.id}">Delete</button>` : ""}
@@ -1531,6 +1589,12 @@
         }).join("");
       }
 
+      document.getElementById("portalSelect").addEventListener("change", (e) => {
+        activePortal = e.target.value;
+        syncUrlState();
+        applyPortalAccess();
+      });
+
       document.addEventListener("click", (e) => {
         const copyBtn = e.target.closest(".copy-link-btn");
         if (copyBtn) {
@@ -1538,6 +1602,17 @@
           if (codeEl && navigator.clipboard) {
             navigator.clipboard.writeText(codeEl.textContent).then(() => alert("Link copy ho gaya!"));
           }
+          return;
+        }
+
+        const selClientBtn = e.target.closest(".select-client-btn");
+        if (selClientBtn) {
+          activeClientId = selClientBtn.getAttribute("data-id");
+          saveClients();
+          syncUrlState();
+          renderClientSelect();
+          renderPortalLinks();
+          applyPortalAccess();
           return;
         }
 
@@ -1726,6 +1801,7 @@
       document.getElementById("clientSelect").addEventListener("change", (e) => {
         activeClientId = e.target.value;
         saveClients();
+        syncUrlState();
         cart = [];
         renderCart();
         updateAllPreviews(getOrders()[0] || null);
