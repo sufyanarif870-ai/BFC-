@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#b91c1c" />
-  <title>BFC Food Center — POS (3-Role, Split KOT, Recipe & Inventory)</title>
+  <title>BFC Food Center — POS (Seller, Purchaser & Reception Portals)</title>
   <link rel="manifest" href="manifest.json" />
   <script>
     if ("serviceWorker" in navigator) {
@@ -107,31 +107,6 @@
     .btn-warn { background: var(--warn); color: #fff; }
     .btn-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
     .btn-soft { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
-
-    .tabs {
-      max-width: 1280px;
-      margin: 14px auto 0;
-      padding: 0 14px;
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-    }
-
-    .tab-btn {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--line);
-      padding: 9px 14px;
-      border-radius: 10px;
-      white-space: nowrap;
-      font-weight: 700;
-    }
-
-    .tab-btn.active {
-      background: var(--brand);
-      color: #fff;
-      border-color: var(--brand);
-    }
 
     .container {
       max-width: 1280px;
@@ -406,28 +381,24 @@
       th { font-size: 0.72rem; }
     }
 
-    .closing-box {
-      background: #0f172a;
-      color: #fff;
-      border-radius: 12px;
-      padding: 16px;
-      margin-top: 14px;
-    }
-    .closing-box h3 { color: #fde68a; margin-bottom: 10px; }
-    .closing-row {
+    .link-box {
       display: flex;
-      justify-content: space-between;
-      padding: 6px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 0.92rem;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
     }
-    .closing-grand {
-      display: flex;
-      justify-content: space-between;
-      padding-top: 10px;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #4ade80;
+    .link-box code {
+      flex: 1;
+      min-width: 210px;
+      word-break: break-all;
+      color: var(--ink);
+      font-weight: 600;
     }
 
     .lock-banner {
@@ -517,24 +488,15 @@
         <select id="clientSelect" title="Select Customer / Branch"></select>
         <button class="btn-light" id="btnQuickAddCustomer" type="button">+ Add Customer</button>
         <button class="btn-del" id="btnQuickDelCustomer" type="button">Delete</button>
-        <button class="btn-ghost" id="btnRoleLoginOpen" type="button">Role Login</button>
         <button class="btn-ghost" id="btnInstall" type="button">Install App</button>
-        <button class="btn-light" id="btnPrintPage" type="button">Print View</button>
       </div>
     </div>
   </header>
 
-  <nav class="tabs" id="mainTabsBar">
-    <button class="tab-btn active" data-tab="orderTab" data-roles="ENTRY,SELLER" type="button">Waiter / Order & KOT</button>
-    <button class="tab-btn" data-tab="inventoryTab" data-roles="ENTRY,SELLER" type="button">Inventory (Aaya/Gaya/Udhaar)</button>
-    <button class="tab-btn" data-tab="buyerTab" data-roles="BUYER,SELLER,ENTRY" type="button">Buyer Reports (Bika/Gaya/Bacha)</button>
-    <button class="tab-btn" data-tab="sellerTab" data-roles="SELLER" type="button">Seller Subscription Admin</button>
-  </nav>
-
   <main class="container">
     <div class="status-strip">
       <span id="statusBranchText">Branch: BFC Food Center</span>
-      <span id="statusRoleText">Active Role: ENTRY OPERATOR</span>
+      <span id="statusPortalText">Portal: RECEPTION (Accept Order & Print)</span>
     </div>
 
     <!-- QUICK ADD CUSTOMER CARD -->
@@ -569,35 +531,13 @@
     <div id="lockNotice" class="lock-banner hidden">
       <h3>Subscription Expired / Locked</h3>
       <p id="lockReasonText" style="margin:6px 0 12px;"></p>
-      <button class="btn-primary" id="btnLockSellerLogin" type="button">Seller Login (Subscription Control)</button>
     </div>
 
-    <!-- ROLE LOGIN CARD -->
-    <section id="roleLoginSection" class="card hidden">
-      <h2>3-Role Access Login</h2>
-      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-        <strong>Seller:</strong> seller@bfcpos.pk / Seller@123 &nbsp;|&nbsp;
-        <strong>Buyer (Reports):</strong> buyer@bfcpos.pk / Buyer@123 &nbsp;|&nbsp;
-        <strong>Entry Operator:</strong> entry@bfcpos.pk / Entry@123
-      </p>
-      <form id="roleLoginForm" class="grid-3">
-        <select id="loginRoleSelect">
-          <option value="ENTRY">Entry Operator (Orders + Aaya/Gaya/Udhaar)</option>
-          <option value="BUYER">Buyer / Owner (Sirf Reports: Bika/Gaya/Bacha)</option>
-          <option value="SELLER">Seller Admin (Subscription Plans & Lock)</option>
-        </select>
-        <input id="loginEmailInput" type="email" placeholder="Email" value="entry@bfcpos.pk" required />
-        <input id="loginPassInput" type="password" placeholder="Password" value="Entry@123" required />
-        <button class="btn-primary" type="submit">Switch Role</button>
-      </form>
-      <p id="roleLoginMsg" style="margin-top:8px; font-size:0.84rem; color:var(--bad); font-weight:700;"></p>
-    </section>
-
-    <!-- TAB 1: ENTRY OPERATOR -->
-    <section id="orderTab" class="tab-panel role-view">
+    <!-- PORTAL 1: RECEPTION (SIRF ORDER ACCEPT KARNA AUR PRINT NIKALNA) -->
+    <section id="receptionPortal" class="portal-view">
       <div class="grid-2">
         <div class="card">
-          <h2>1. Waiter Order Entry (Setup, Waiter & Table)</h2>
+          <h2>Reception — Order Entry & Accept</h2>
           <div class="setup-pills" id="setupPills">
             <button class="pill active" data-setup="FAMILY" type="button">Family Setup</button>
             <button class="pill" data-setup="ONLINE" type="button">Online Setup</button>
@@ -650,18 +590,44 @@
         </div>
 
         <div class="card">
-          <h2>Order Cart & Auto Print With Amount</h2>
+          <h2>Accept Order & Print Slip</h2>
           <div id="cartItems"><p style="color:var(--muted); font-size:0.88rem;">Abhi koi item add nahi hua.</p></div>
           <div class="summary-line"><span>Setup / Waiter:</span><strong id="cartMetaLbl">FAMILY • Table 1</strong></div>
           <div class="summary-total"><span>Total Bill:</span><span id="cartTotalLbl">Rs. 0</span></div>
           <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; margin-top:10px;">
-            <input type="checkbox" id="autoPrintOnOrder" checked /> Place Order karte hi Amount ke saath Print open karein
+            <input type="checkbox" id="autoPrintOnOrder" checked /> Accept karte hi Print open karein
           </label>
           <div style="margin-top:12px; display:flex; gap:8px;">
-            <button class="btn-primary" id="btnPlaceOrder" style="flex:1;" type="button">Place Order & Print</button>
+            <button class="btn-ok" id="btnPlaceOrder" style="flex:1;" type="button">Accept Order & Print</button>
             <button class="btn-soft" id="btnClearCart" type="button">Clear All</button>
           </div>
           <p id="orderFeedback" style="margin-top:8px; font-size:0.82rem; color:var(--ok); font-weight:700;"></p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+            <h3>Fast Food Print</h3>
+            <button class="btn-primary" id="btnPrintFastFoodKot" type="button">Print Fast Food</button>
+          </div>
+          <pre id="fastFoodKotBox" style="white-space:pre-wrap; font-family:monospace; font-size:0.8rem; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--line);">Koi Fast Food item nahi.</pre>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+            <h3>BBQ Print</h3>
+            <button class="btn-warn" id="btnPrintBbqKot" type="button">Print BBQ</button>
+          </div>
+          <pre id="bbqKotBox" style="white-space:pre-wrap; font-family:monospace; font-size:0.8rem; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--line);">Koi BBQ item nahi.</pre>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+            <h3>Full Bill Print</h3>
+            <button class="btn-ok" id="btnPrintFullBill" type="button">Print Full Bill</button>
+          </div>
+          <pre id="fullBillBox" style="white-space:pre-wrap; font-family:monospace; font-size:0.8rem; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--line);">Koi order nahi.</pre>
         </div>
       </div>
 
@@ -674,9 +640,6 @@
             <button type="button" class="btn-del" id="btnClearAllOnlineCust">Delete All Numbers</button>
           </div>
         </div>
-        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
-          Jab online order accept hota hai to number yahan save ho jata hai. Agar usi number se next day ya kisi bhi din dobara order aaye to uski exact location yahan se set/edit/open ki ja sakti hai.
-        </p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -694,249 +657,74 @@
         </div>
       </div>
 
-      <div class="grid-3">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-            <h3>Fast Food Slip</h3>
-            <button class="btn-primary" id="btnPrintFastFoodKot" type="button">Print Fast Food</button>
-          </div>
-          <pre id="fastFoodKotBox" style="white-space:pre-wrap; font-family:monospace; font-size:0.8rem; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--line);">Koi Fast Food item nahi.</pre>
-        </div>
-
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-            <h3>BBQ Slip</h3>
-            <button class="btn-warn" id="btnPrintBbqKot" type="button">Print BBQ</button>
-          </div>
-          <pre id="bbqKotBox" style="white-space:pre-wrap; font-family:monospace; font-size:0.8rem; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--line);">Koi BBQ item nahi.</pre>
-        </div>
-
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-            <h3>Full Bill (Amount)</h3>
-            <button class="btn-ok" id="btnPrintFullBill" type="button">Print Full Bill</button>
-          </div>
-          <pre id="fullBillBox" style="white-space:pre-wrap; font-family:monospace; font-size:0.8rem; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--line);">Koi order nahi.</pre>
-        </div>
-      </div>
-
       <div class="card">
         <div class="card-head-flex">
-          <h3>Recent Orders (Deal Breakdown Applied)</h3>
-          <button type="button" class="btn-del" id="btnClearAllOrders">Delete All Orders</button>
+          <h3>Accepted Orders Queue (Accept & Print)</h3>
         </div>
         <div id="ordersList"></div>
       </div>
     </section>
 
-    <!-- TAB 2: INVENTORY (AAYA MAAL, GAYA MAAL, BACHA BALANCE & UDHAAR) -->
-    <section id="inventoryTab" class="tab-panel role-view hidden">
-      <div class="kpi-grid">
-        <div class="kpi"><div class="lbl">Total Aaya Maal (Stock In)</div><div class="val" id="kpiInvIn">0</div></div>
-        <div class="kpi"><div class="lbl">Total Gaya / Use (Stock Out)</div><div class="val" id="kpiInvOut">0</div></div>
-        <div class="kpi"><div class="lbl">Bacha Maal (Net Balance)</div><div class="val" id="kpiInvBal">0</div></div>
-        <div class="kpi"><div class="lbl">Total Udhaar (Rs.)</div><div class="val" id="kpiInvUdhaar">Rs. 0</div></div>
-      </div>
-
+    <!-- PORTAL 2: PURCHASER ADMIN (SIRF ORDER AMOUNTS DEKHNE KA PORTAL) -->
+    <section id="purchaserPortal" class="portal-view hidden">
       <div class="card">
-        <h2>Inventory Entry — Har Box Mein Kya Aayega</h2>
-        <form id="invForm" class="grid-3" style="margin-top:8px;">
-          <label class="field-lbl">
-            1. Item / Maal Ka Naam
-            <input id="invItemName" type="text" placeholder="Maal ka naam (e.g. Chicken, Mayo)" required />
-            <span class="field-hint">Yahan maal ka naam likhein</span>
-          </label>
-
-          <label class="field-lbl">
-            2. Category
-            <select id="invCategory">
-              <option value="Chicken">Chicken</option>
-              <option value="Bun & Bread">Bun & Bread</option>
-              <option value="Sauces & Mayo">Sauces & Mayo</option>
-              <option value="Oil & Spices">Oil & Spices</option>
-              <option value="Drinks & Packaging">Drinks & Packaging</option>
-            </select>
-            <span class="field-hint">Maal ki qisam chunein</span>
-          </label>
-
-          <label class="field-lbl">
-            3. Aaya Maal (Stock Aaya)
-            <input id="invAaya" type="number" step="any" placeholder="Kitna aaya (e.g. 5000g chicken)" value="0" />
-            <span class="field-hint">Jo maal andar aaya (g / pcs)</span>
-          </label>
-
-          <label class="field-lbl">
-            4. Gaya / Use Maal (Nikla / Laga)
-            <input id="invGaya" type="number" step="any" placeholder="Kitna use hua (e.g. 2500g use)" value="0" />
-            <span class="field-hint">Jo maal use ya bahar gaya (g / pcs)</span>
-          </label>
-
-          <label class="field-lbl">
-            5. Udhaar Maal (Qty / Grams)
-            <input id="invUdhaarQty" type="number" step="any" placeholder="Udhaar maal qty (e.g. 1000g udhaar)" value="0" />
-            <span class="field-hint">Udhaar diya to bacha balance se minus hoga</span>
-          </label>
-
-          <label class="field-lbl">
-            6. Udhaar Raqam (Rs.)
-            <input id="invUdhaar" type="number" step="any" placeholder="Udhaar paise (e.g. 2500 Rs.)" value="0" />
-            <span class="field-hint">Udhaar ki kul raqam rupees mein</span>
-          </label>
-
-          <label class="field-lbl">
-            7. Udhaar Type (Liya / Diya)
-            <select id="invUdhaarType">
-              <option value="NONE">Koi Udhaar Nahi</option>
-              <option value="UDHAAR_DIYA">Udhaar Diya (Bacha Maal Se Minus)</option>
-              <option value="UDHAAR_LIYA">Udhaar Liya (Supplier Se)</option>
-            </select>
-            <span class="field-hint">Udhaar diya ya liya?</span>
-          </label>
-
-          <label class="field-lbl" style="grid-column: span 2;">
-            8. Party / Supplier Note
-            <input id="invPartyNote" type="text" placeholder="Naam / detail (e.g. 5000g aayi, 2500g use, 1000g udhaar di)" />
-            <span class="field-hint">Jis ko diya ya jis se liya uska naam aur tafseel</span>
-          </label>
-
-          <div style="display:flex; align-items:flex-end;">
-            <button class="btn-primary" style="width:100%;" type="submit">+ Save Entry</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="card">
-        <h3>Item-Wise Balance Summary</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Aaya</th>
-                <th>Gaya</th>
-                <th>Udhaar Qty</th>
-                <th>Balance</th>
-                <th>Udhaar Rs.</th>
-              </tr>
-            </thead>
-            <tbody id="invItemSummaryBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head-flex">
-          <h3>Inventory Register Ledger (Sirf Ghalat Entry Par Del Dabayein)</h3>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Item</th>
-                <th>Cat</th>
-                <th>Aaya</th>
-                <th>Gaya</th>
-                <th>Udhaar Qty</th>
-                <th>Balance</th>
-                <th>Udhaar Rs.</th>
-                <th>Note</th>
-                <th>Del</th>
-              </tr>
-            </thead>
-            <tbody id="invLedgerBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: BUYER / OWNER REPORTS -->
-    <section id="buyerTab" class="tab-panel role-view hidden">
-      <div class="kpi-grid">
-        <div class="kpi"><div class="lbl">Kitna Bika (Today Sale)</div><div class="val" id="kpiBika">Rs. 0</div></div>
-        <div class="kpi"><div class="lbl">Kitna Gaya (Gaya Maal)</div><div class="val" id="kpiGaya">0</div></div>
-        <div class="kpi"><div class="lbl">Kitna Bacha (Bacha Stock)</div><div class="val" id="kpiBacha">0</div></div>
-        <div class="kpi"><div class="lbl">Udhaar Baqi (Rs.)</div><div class="val" id="kpiUdhaarReport">Rs. 0</div></div>
-      </div>
-
-      <div class="card">
-        <h2>Deal-Broken Item Sold Report + Chicken / Mayo Columns</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Item Name</th>
-                <th>Station</th>
-                <th>Qty Sold</th>
-                <th>Revenue</th>
-                <th>Chicken</th>
-                <th>Mayo</th>
-                <th>Other Recipe</th>
-              </tr>
-            </thead>
-            <tbody id="brokenItemsBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Total Recipe Grams Consumption Summary</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Ingredient / Material</th>
-                <th>Total Consumed (g / pcs)</th>
-              </tr>
-            </thead>
-            <tbody id="recipeUsageBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="closing-box">
-        <h3>Daily Closing & Save for Month-End</h3>
-        <div class="closing-row"><span>Family Setup Sale:</span><span id="repFamily">Rs. 0</span></div>
-        <div class="closing-row"><span>Online Setup Sale:</span><span id="repOnline">Rs. 0</span></div>
-        <div class="closing-row"><span>Cash Counter Sale:</span><span id="repCash">Rs. 0</span></div>
-        <div class="closing-grand"><span>TOTAL BIKA (TODAY):</span><span id="repGrand">Rs. 0</span></div>
-        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-light" id="btnPrintBuyerReport" type="button">Print Report</button>
-          <button class="btn-ok" id="btnSaveDayArchive" type="button">Save Day to Month-End</button>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:14px;">
-        <div class="card-head-flex">
-          <h2>Month-End Saved Daily History</h2>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <input id="monthFilterInput" type="month" />
-            <button type="button" class="btn-del" id="btnClearAllArch">Delete All Month History</button>
-          </div>
-        </div>
+        <h2>Purchaser Admin — Order Amounts & Sale Hisab</h2>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+          Is link par sirf orders ki raqam (amount) aur setup-wise sale totals show hotay hain.
+        </p>
         <div class="kpi-grid">
-          <div class="kpi"><div class="lbl">Month Total Bika</div><div class="val" id="kpiMonthBika">Rs. 0</div></div>
-          <div class="kpi"><div class="lbl">Month Closed Days</div><div class="val" id="kpiMonthDays">0</div></div>
+          <div class="kpi"><div class="lbl">Total Orders Sale</div><div class="val" id="purTotalSale">Rs. 0</div></div>
+          <div class="kpi"><div class="lbl">Family Setup Amount</div><div class="val" id="purFamilySale">Rs. 0</div></div>
+          <div class="kpi"><div class="lbl">Online Setup Amount</div><div class="val" id="purOnlineSale">Rs. 0</div></div>
+          <div class="kpi"><div class="lbl">Cash Counter Amount</div><div class="val" id="purCashSale">Rs. 0</div></div>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Sold Items (Broken)</th>
-                <th>Recipe Used</th>
-                <th>Day Sale</th>
-                <th>Del</th>
+                <th>Order #</th>
+                <th>Time</th>
+                <th>Setup & Details</th>
+                <th>Items</th>
+                <th>Order Amount (Rs.)</th>
               </tr>
             </thead>
-            <tbody id="monthHistoryBody"></tbody>
+            <tbody id="purchaserOrdersBody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: SELLER SUBSCRIPTION ADMIN -->
-    <section id="sellerTab" class="tab-panel role-view hidden">
+    <!-- PORTAL 3: SELLER / OWNER ADMIN (SIRF AAPKA PERSONAL PORTAL) -->
+    <section id="sellerPortal" class="portal-view hidden">
+      <div class="card">
+        <h2>Seller Direct Portal Links (Teenon Ko Alag Link Dein)</h2>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+          Har portal ka link alag hai. Purchaser ko sirf Purchaser link dein, Receptionist ko sirf Reception link dein, aur Seller link apne paas rakhein.
+        </p>
+
+        <div class="link-box">
+          <strong>1. Seller Link (Aapka Apna):</strong>
+          <code id="linkSellerCode"></code>
+          <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkSellerCode">Copy</button>
+          <a id="linkSellerOpen" href="#" class="btn-primary rm-btn" style="text-decoration:none;">Open</a>
+        </div>
+
+        <div class="link-box">
+          <strong>2. Purchaser Link (Sirf Order Amounts):</strong>
+          <code id="linkPurchaserCode"></code>
+          <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkPurchaserCode">Copy</button>
+          <a id="linkPurchaserOpen" href="#" class="btn-ok rm-btn" style="text-decoration:none;">Open</a>
+        </div>
+
+        <div class="link-box">
+          <strong>3. Reception Link (Sirf Accept Order & Print):</strong>
+          <code id="linkReceptionCode"></code>
+          <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkReceptionCode">Copy</button>
+          <a id="linkReceptionOpen" href="#" class="btn-warn rm-btn" style="text-decoration:none;">Open</a>
+        </div>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi"><div class="lbl">Active Clients</div><div class="val" id="kpiSellerActive">0</div></div>
         <div class="kpi"><div class="lbl">Monthly Revenue (MRR)</div><div class="val" id="kpiSellerMrr">Rs. 0</div></div>
@@ -978,7 +766,7 @@
       <div class="card">
         <div class="card-head-flex">
           <h3>Clients Subscription Control</h3>
-          <button type="button" class="btn-del" id="btnWipeActiveBranchData">Delete Current Branch Orders, Inv & History</button>
+          <button type="button" class="btn-del" id="btnWipeActiveBranchData">Delete Current Branch Orders & Numbers</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -1010,180 +798,103 @@
 
   <script>
     (function () {
-      const CREDENTIALS = {
-        SELLER: { email: "seller@bfcpos.pk", pass: "Seller@123", label: "SELLER ADMIN" },
-        BUYER:  { email: "buyer@bfcpos.pk",  pass: "Buyer@123",  label: "BUYER / OWNER" },
-        ENTRY:  { email: "entry@bfcpos.pk",  pass: "Entry@123",  label: "ENTRY OPERATOR" }
+      // Supported URL portals: ?portal=seller | ?portal=purchaser | ?portal=reception
+      const PORTAL_LABELS = {
+        SELLER: "SELLER / OWNER PORTAL (Personal Admin)",
+        PURCHASER: "PURCHASER PORTAL (Order Amounts Only)",
+        RECEPTION: "RECEPTION PORTAL (Accept Order & Print Only)"
       };
 
       const MENU_ITEMS = [
-        {
-          id: 1, name: "Deal 01 (Zinger Burger + Chicken Mayo Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450,
-          breakdown: [{ name: "Zinger Burger", qty: 1 }, { name: "Chicken Mayo Roll", qty: 1 }],
-          recipe: { "Chicken (g)": 210, "Mayo (g)": 35, "Bun / Paratha (pcs)": 2, "Fries (g)": 100 }
-        },
-        {
-          id: 2, name: "Deal 02 (1000 Island Zinger + Chicken Mayo Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 540,
-          breakdown: [{ name: "Zinger 1000 Burger", qty: 1 }, { name: "Chicken Mayo Roll", qty: 1 }],
-          recipe: { "Chicken (g)": 220, "Mayo (g)": 40, "Bun / Paratha (pcs)": 2, "Fries (g)": 100 }
-        },
-        {
-          id: 3, name: "Deal 03 (Crispy Sandwich + Chicken Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450,
-          breakdown: [{ name: "Crispy Sandwich", qty: 1 }, { name: "Chicken Roll", qty: 1 }],
-          recipe: { "Chicken (g)": 190, "Mayo (g)": 30, "Bread / Paratha (pcs)": 2, "Fries (g)": 100 }
-        },
-        {
-          id: 4, name: "Deal 04 (Club Sandwich + Beef Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450,
-          breakdown: [{ name: "Club Sandwich", qty: 1 }, { name: "Beef Roll", qty: 1 }],
-          recipe: { "Chicken (g)": 100, "Beef Patty (g)": 100, "Mayo (g)": 30, "Fries (g)": 100 }
-        },
-        {
-          id: 5, name: "Deal 05 (Quarter Broast + Crispy Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 460,
-          breakdown: [{ name: "Quarter Broast", qty: 1 }, { name: "Crispy Roll", qty: 1 }],
-          recipe: { "Chicken (g)": 320, "Mayo (g)": 20, "Fries (g)": 100 }
-        },
-        {
-          id: 6, name: "Deal 06 (Chicken Roll + Malai Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 400,
-          breakdown: [{ name: "Chicken Roll", qty: 1 }, { name: "Malai Roll", qty: 1 }],
-          recipe: { "Chicken (g)": 180, "Mayo / Cream (g)": 35, "Bun / Paratha (pcs)": 2, "Fries (g)": 100 }
-        },
-        {
-          id: 7, name: "Deal 07 (Beef Burger + Beef Tikka Boti + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 360,
-          breakdown: [{ name: "Beef Burger", qty: 1 }, { name: "Beef Tikka Boti", qty: 1 }],
-          recipe: { "Beef Patty (g)": 220, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1, "Fries (g)": 100 }
-        },
-        {
-          id: 8, name: "Deal 08 (Quarter Broast + Chicken Reshmi Kabab + Roll + Drink)", cat: "Deals", station: "BBQ", price: 880,
-          breakdown: [{ name: "Quarter Broast", qty: 1 }, { name: "Reshmi Kabab", qty: 1 }, { name: "Chicken Roll", qty: 1 }],
-          recipe: { "Chicken (g)": 480, "Mayo (g)": 25, "Fries (g)": 120 }
-        },
-        {
-          id: 9, name: "Deal 09 (Quarter Leg Broast + Club Sandwich + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 550,
-          breakdown: [{ name: "Quarter Leg Broast", qty: 1 }, { name: "Club Sandwich", qty: 1 }],
-          recipe: { "Chicken (g)": 340, "Mayo (g)": 30, "Fries (g)": 100 }
-        },
-        {
-          id: 10, name: "Deal 10 (1 Plate Reshmi Kabab + Beef Burger + Tikka Boti + Drink)", cat: "Deals", station: "BBQ", price: 1230,
-          breakdown: [{ name: "Reshmi Kabab", qty: 1 }, { name: "Beef Burger", qty: 1 }, { name: "Tikka Boti", qty: 1 }],
-          recipe: { "Chicken (g)": 240, "Beef Patty (g)": 160, "Mayo (g)": 20 }
-        },
-        {
-          id: 11, name: "Deal 11 (2 Zinger Burger + 2 Quarter Broast + 1.5L Drink)", cat: "Deals", station: "FAST_FOOD", price: 1250,
-          breakdown: [{ name: "Zinger Burger", qty: 2 }, { name: "Quarter Broast", qty: 2 }],
-          recipe: { "Chicken (g)": 760, "Mayo (g)": 40, "Bun / Paratha (pcs)": 2 }
-        },
-        {
-          id: 12, name: "Deal 12 (Full Broast + Zinger Burger + 1.5L Drink + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 2440,
-          breakdown: [{ name: "Full Broast", qty: 1 }, { name: "Zinger Burger", qty: 1 }],
-          recipe: { "Chicken (g)": 1120, "Mayo (g)": 30, "Bun / Paratha (pcs)": 1, "Fries (g)": 150 }
-        },
-        {
-          id: 13, name: "Deal 13 (Tikka Leg + Malai Boti + 3 Chapati + Salad Raita)", cat: "Deals", station: "BBQ", price: 660,
-          breakdown: [{ name: "Tikka Leg", qty: 1 }, { name: "Malai Boti", qty: 1 }],
-          recipe: { "Chicken (g)": 400, "Mayo / Cream (g)": 25, "Bun / Paratha (pcs)": 3 }
-        },
-        {
-          id: 14, name: "Deal 14 (Malai Boti + Tikka Boti + 3 Chapati + Salad Raita)", cat: "Deals", station: "BBQ", price: 760,
-          breakdown: [{ name: "Malai Boti", qty: 1 }, { name: "Tikka Boti", qty: 1 }],
-          recipe: { "Chicken (g)": 420, "Mayo / Cream (g)": 30, "Bun / Paratha (pcs)": 3 }
-        },
-        {
-          id: 15, name: "Deal 15 (Malai Tikka Leg + Beef Seekh Kabab + 2 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 690,
-          breakdown: [{ name: "Malai Tikka Leg", qty: 1 }, { name: "Beef Seekh Kabab", qty: 1 }],
-          recipe: { "Chicken (g)": 260, "Beef Patty (g)": 140, "Mayo / Cream (g)": 20, "Bun / Paratha (pcs)": 2 }
-        },
-        {
-          id: 16, name: "Deal 16 (Bihari Tikka Leg + Beef Gola Kabab + 2 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 1050,
-          breakdown: [{ name: "Bihari Tikka Leg", qty: 1 }, { name: "Beef Gola Kabab", qty: 1 }],
-          recipe: { "Chicken (g)": 260, "Beef Patty (g)": 150, "Bun / Paratha (pcs)": 2 }
-        },
-        {
-          id: 17, name: "Deal 17 (1 Plate Turkish Kabab + Beef Gola Kabab + 2 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 780,
-          breakdown: [{ name: "Turkish Kabab", qty: 1 }, { name: "Beef Gola Kabab", qty: 1 }],
-          recipe: { "Beef Patty (g)": 280, "Bun / Paratha (pcs)": 2 }
-        },
-        {
-          id: 18, name: "Deal 18 (1 Plate Malai Boti + Turkish Kabab + Beef Seekh + Beef Boti + 3 Chapati)", cat: "Deals", station: "BBQ", price: 1400,
-          breakdown: [{ name: "Malai Boti", qty: 1 }, { name: "Turkish Kabab", qty: 1 }, { name: "Beef Seekh Kabab", qty: 1 }],
-          recipe: { "Chicken (g)": 240, "Beef Patty (g)": 320, "Mayo / Cream (g)": 25, "Bun / Paratha (pcs)": 3 }
-        },
-
-        // ZINGER (CHICKEN & BEEF TOGETHER)
-        { id: 101, name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 320, recipe: { "Chicken (g)": 120, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
-        { id: 102, name: "Zinger Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 370, recipe: { "Chicken (g)": 120, "Mayo (g)": 20, "Cheese (g)": 25, "Bun / Paratha (pcs)": 1 } },
-        { id: 103, name: "Zinger Double Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 420, recipe: { "Chicken (g)": 140, "Mayo (g)": 25, "Cheese (g)": 45, "Bun / Paratha (pcs)": 1 } },
-        { id: 104, name: "Zinger 1000 Burger", cat: "Zinger", station: "FAST_FOOD", price: 360, recipe: { "Chicken (g)": 130, "Mayo (g)": 25, "Bun / Paratha (pcs)": 1 } },
-        { id: 105, name: "Zinger 1000 Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 410, recipe: { "Chicken (g)": 130, "Mayo (g)": 25, "Cheese (g)": 25, "Bun / Paratha (pcs)": 1 } },
-        { id: 106, name: "Zinger Pizza Burger", cat: "Zinger", station: "FAST_FOOD", price: 440, recipe: { "Chicken (g)": 140, "Mayo (g)": 25, "Cheese (g)": 35, "Bun / Paratha (pcs)": 1 } },
-        { id: 107, name: "Zinger Double Decker Burger", cat: "Zinger", station: "FAST_FOOD", price: 550, recipe: { "Chicken (g)": 220, "Mayo (g)": 30, "Bun / Paratha (pcs)": 1 } },
-        { id: 108, name: "Zinger Double Decker Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 600, recipe: { "Chicken (g)": 220, "Mayo (g)": 30, "Cheese (g)": 30, "Bun / Paratha (pcs)": 1 } },
-        { id: 109, name: "Mayo Masala Zinger", cat: "Zinger", station: "FAST_FOOD", price: 450, recipe: { "Chicken (g)": 130, "Mayo (g)": 30, "Bun / Paratha (pcs)": 1 } },
-        { id: 110, name: "Beef Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 380, recipe: { "Beef Patty (g)": 140, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
-        { id: 111, name: "Beef Zinger Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 430, recipe: { "Beef Patty (g)": 140, "Mayo (g)": 20, "Cheese (g)": 25, "Bun / Paratha (pcs)": 1 } },
-        { id: 112, name: "Beef Zinger Double Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 490, recipe: { "Beef Patty (g)": 220, "Mayo (g)": 30, "Cheese (g)": 40, "Bun / Paratha (pcs)": 1 } },
-        { id: 113, name: "Crispy Zinger Roll", cat: "Zinger", station: "FAST_FOOD", price: 240, recipe: { "Chicken (g)": 100, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
-        { id: 114, name: "Crispy Zinger Cheese Roll", cat: "Zinger", station: "FAST_FOOD", price: 300, recipe: { "Chicken (g)": 100, "Mayo (g)": 15, "Cheese (g)": 20, "Bun / Paratha (pcs)": 1 } },
-        { id: 115, name: "Crispy Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 440, recipe: { "Chicken (g)": 180, "Mayo (g)": 20 } },
-        { id: 116, name: "Masala Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 460, recipe: { "Chicken (g)": 180, "Mayo (g)": 20 } },
-        { id: 117, name: "Mayo Masala Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 480, recipe: { "Chicken (g)": 180, "Mayo (g)": 30 } },
-
-        // BBQ
-        { id: 201, name: "Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 450, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 20 } },
-        { id: 202, name: "Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 400, recipe: { "Chicken (g)": 220, "Oil / Ghee (g)": 20 } },
-        { id: 203, name: "Tawa Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 550, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 30 } },
-        { id: 204, name: "Tawa Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 480, recipe: { "Chicken (g)": 220, "Oil / Ghee (g)": 30 } },
-        { id: 205, name: "Bihari Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 500, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 25 } },
-        { id: 206, name: "Bihari Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 450, recipe: { "Chicken (g)": 220, "Oil / Ghee (g)": 25 } },
-        { id: 207, name: "Malai Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 500, recipe: { "Chicken (g)": 250, "Mayo / Cream (g)": 30 } },
-        { id: 208, name: "Malai Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 450, recipe: { "Chicken (g)": 220, "Mayo / Cream (g)": 30 } },
-        { id: 209, name: "Green Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 500, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 20 } },
-        { id: 210, name: "Green Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 450, recipe: { "Chicken (g)": 220, "Oil / Ghee (g)": 20 } },
-        { id: 211, name: "Balochi Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 550, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 25 } },
-        { id: 212, name: "Balochi Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 480, recipe: { "Chicken (g)": 220, "Oil / Ghee (g)": 25 } },
-        { id: 213, name: "Chicken Boti Plate", cat: "BBQ", station: "BBQ", price: 420, recipe: { "Chicken (g)": 240, "Oil / Ghee (g)": 20 } },
-        { id: 214, name: "Beef Boti Plate", cat: "BBQ", station: "BBQ", price: 420, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } },
-        { id: 215, name: "Malai Boti Plate", cat: "BBQ", station: "BBQ", price: 450, recipe: { "Chicken (g)": 240, "Mayo / Cream (g)": 30 } },
-        { id: 216, name: "Beef Bihari Boti Plate", cat: "BBQ", station: "BBQ", price: 450, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } },
-        { id: 217, name: "Beef Seekh Kabab", cat: "BBQ", station: "BBQ", price: 380, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } },
-        { id: 218, name: "Beef Gola Kabab", cat: "BBQ", station: "BBQ", price: 420, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } },
-        { id: 219, name: "Reshmi Kabab", cat: "BBQ", station: "BBQ", price: 420, recipe: { "Chicken (g)": 220, "Mayo / Cream (g)": 20 } },
-        { id: 220, name: "Turkish Kabab", cat: "BBQ", station: "BBQ", price: 520, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } },
-        { id: 221, name: "Angara Kabab", cat: "BBQ", station: "BBQ", price: 580, recipe: { "Beef Patty (g)": 250, "Oil / Ghee (g)": 25 } },
-        { id: 222, name: "BBQ Club Sandwich", cat: "BBQ", station: "BBQ", price: 400, recipe: { "Chicken (g)": 160, "Mayo (g)": 25 } },
-        { id: 223, name: "BBQ Platter Large", cat: "BBQ", station: "BBQ", price: 2800, recipe: { "Chicken (g)": 800, "Beef Patty (g)": 500, "Mayo / Cream (g)": 60 } },
-        { id: 224, name: "Special Chapli Kabab (250g)", cat: "BBQ", station: "BBQ", price: 400, recipe: { "Beef Patty (g)": 250, "Oil / Ghee (g)": 30 } },
-
-        // OTHER CATEGORIES
-        { id: 301, name: "Chicken Burger", cat: "Burgers", station: "FAST_FOOD", price: 250, recipe: { "Chicken (g)": 100, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
-        { id: 302, name: "Chicken Cheese Burger", cat: "Burgers", station: "FAST_FOOD", price: 300, recipe: { "Chicken (g)": 100, "Mayo (g)": 15, "Cheese (g)": 20, "Bun / Paratha (pcs)": 1 } },
-        { id: 303, name: "Chicken Double Decker Burger", cat: "Burgers", station: "FAST_FOOD", price: 400, recipe: { "Chicken (g)": 190, "Mayo (g)": 25, "Bun / Paratha (pcs)": 1 } },
-        { id: 304, name: "Beef Burger", cat: "Burgers", station: "FAST_FOOD", price: 250, recipe: { "Beef Patty (g)": 120, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
-        { id: 305, name: "Beef Cheese Burger", cat: "Burgers", station: "FAST_FOOD", price: 300, recipe: { "Beef Patty (g)": 120, "Mayo (g)": 15, "Cheese (g)": 20, "Bun / Paratha (pcs)": 1 } },
-        { id: 306, name: "Chicken Steak Burger", cat: "Burgers", station: "FAST_FOOD", price: 380, recipe: { "Chicken (g)": 150, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
-        { id: 307, name: "Chicken Fajita Burger", cat: "Burgers", station: "FAST_FOOD", price: 430, recipe: { "Chicken (g)": 150, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
-        { id: 308, name: "Crispy Steak", cat: "Burgers", station: "FAST_FOOD", price: 420, recipe: { "Chicken (g)": 180, "Mayo (g)": 20 } },
-        { id: 401, name: "Chicken Roll", cat: "Rolls", station: "FAST_FOOD", price: 170, recipe: { "Chicken (g)": 85, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
-        { id: 402, name: "Chicken Mayo Roll", cat: "Rolls", station: "FAST_FOOD", price: 210, recipe: { "Chicken (g)": 90, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
-        { id: 403, name: "Chicken Cheese Roll", cat: "Rolls", station: "FAST_FOOD", price: 220, recipe: { "Chicken (g)": 90, "Mayo (g)": 15, "Cheese (g)": 20, "Bun / Paratha (pcs)": 1 } },
-        { id: 404, name: "Malai Roll", cat: "Rolls", station: "FAST_FOOD", price: 200, recipe: { "Chicken (g)": 90, "Mayo / Cream (g)": 20, "Bun / Paratha (pcs)": 1 } },
-        { id: 405, name: "Beef Roll", cat: "Rolls", station: "FAST_FOOD", price: 190, recipe: { "Beef Patty (g)": 95, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
-        { id: 406, name: "Beef Seekh Kabab Mayo Roll", cat: "Rolls", station: "FAST_FOOD", price: 200, recipe: { "Beef Patty (g)": 100, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
-        { id: 407, name: "Chicken Fajita Roll", cat: "Rolls", station: "FAST_FOOD", price: 300, recipe: { "Chicken (g)": 110, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
-        { id: 408, name: "Novita Roll", cat: "Rolls", station: "FAST_FOOD", price: 420, recipe: { "Chicken (g)": 130, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
-        { id: 501, name: "Club Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 320, recipe: { "Chicken (g)": 120, "Mayo (g)": 25 } },
-        { id: 502, name: "Crispy Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 370, recipe: { "Chicken (g)": 130, "Mayo (g)": 20 } },
-        { id: 503, name: "Creamy Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 500, recipe: { "Chicken (g)": 140, "Mayo / Cream (g)": 35 } },
-        { id: 504, name: "Quarter Broast", cat: "Broast", station: "FAST_FOOD", price: 330, recipe: { "Chicken (g)": 240, "Oil / Ghee (g)": 25 } },
-        { id: 505, name: "Quarter Leg Broast", cat: "Broast", station: "FAST_FOOD", price: 330, recipe: { "Chicken (g)": 240, "Oil / Ghee (g)": 25 } },
-        { id: 506, name: "Half Broast", cat: "Broast", station: "FAST_FOOD", price: 700, recipe: { "Chicken (g)": 500, "Oil / Ghee (g)": 45 } },
-        { id: 507, name: "Full Broast", cat: "Broast", station: "FAST_FOOD", price: 1350, recipe: { "Chicken (g)": 1000, "Oil / Ghee (g)": 80 } },
-        { id: 601, name: "Chicken Fajita Pizza (Regular)", cat: "Pizza & Fries", station: "FAST_FOOD", price: 700, recipe: { "Chicken (g)": 140, "Cheese (g)": 90 } },
-        { id: 602, name: "Pizza Fries (Regular)", cat: "Pizza & Fries", station: "FAST_FOOD", price: 300, recipe: { "Fries (g)": 180, "Cheese (g)": 40 } },
-        { id: 603, name: "Loaded Fries", cat: "Pizza & Fries", station: "FAST_FOOD", price: 400, recipe: { "Fries (g)": 200, "Chicken (g)": 80, "Mayo (g)": 30 } },
-        { id: 604, name: "Chicken Karahi (Half)", cat: "Karahi & Rice", station: "BBQ", price: 1100, recipe: { "Chicken (g)": 550, "Oil / Ghee (g)": 90 } },
-        { id: 605, name: "Chicken Karahi (Full)", cat: "Karahi & Rice", station: "BBQ", price: 2000, recipe: { "Chicken (g)": 1050, "Oil / Ghee (g)": 150 } },
-        { id: 606, name: "Chicken Biryani (Pao)", cat: "Karahi & Rice", station: "BBQ", price: 150, recipe: { "Chicken (g)": 90, "Oil / Ghee (g)": 20 } },
-        { id: 607, name: "Beef Pulao (Pao)", cat: "Karahi & Rice", station: "BBQ", price: 200, recipe: { "Beef Patty (g)": 100, "Oil / Ghee (g)": 20 } }
+        { id: 1, name: "Deal 01 (Zinger Burger + Chicken Mayo Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450 },
+        { id: 2, name: "Deal 02 (1000 Island Zinger + Chicken Mayo Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 540 },
+        { id: 3, name: "Deal 03 (Crispy Sandwich + Chicken Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450 },
+        { id: 4, name: "Deal 04 (Club Sandwich + Beef Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450 },
+        { id: 5, name: "Deal 05 (Quarter Broast + Crispy Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 460 },
+        { id: 6, name: "Deal 06 (Chicken Roll + Malai Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 400 },
+        { id: 7, name: "Deal 07 (Beef Burger + Beef Tikka Boti + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 360 },
+        { id: 8, name: "Deal 08 (Quarter Broast + Chicken Reshmi Kabab + Roll + Drink)", cat: "Deals", station: "BBQ", price: 880 },
+        { id: 9, name: "Deal 09 (Quarter Leg Broast + Club Sandwich + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 550 },
+        { id: 10, name: "Deal 10 (1 Plate Reshmi Kabab + Beef Burger + Tikka Boti + Drink)", cat: "Deals", station: "BBQ", price: 1230 },
+        { id: 11, name: "Deal 11 (2 Zinger Burger + 2 Quarter Broast + 1.5L Drink)", cat: "Deals", station: "FAST_FOOD", price: 1250 },
+        { id: 12, name: "Deal 12 (Full Broast + Zinger Burger + 1.5L Drink + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 2440 },
+        { id: 13, name: "Deal 13 (Tikka Leg + Malai Boti + 3 Chapati + Salad Raita)", cat: "Deals", station: "BBQ", price: 660 },
+        { id: 14, name: "Deal 14 (Malai Boti + Tikka Boti + 3 Chapati + Salad Raita)", cat: "Deals", station: "BBQ", price: 760 },
+        { id: 15, name: "Deal 15 (Malai Tikka Leg + Beef Seekh Kabab + 2 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 690 },
+        { id: 16, name: "Deal 16 (Bihari Tikka Leg + Beef Gola Kabab + 2 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 1050 },
+        { id: 17, name: "Deal 17 (1 Plate Turkish Kabab + Beef Gola Kabab + 2 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 780 },
+        { id: 18, name: "Deal 18 (1 Plate Malai Boti + Turkish Kabab + Beef Seekh + Beef Boti + 3 Chapati)", cat: "Deals", station: "BBQ", price: 1400 },
+        { id: 101, name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 320 },
+        { id: 102, name: "Zinger Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 370 },
+        { id: 103, name: "Zinger Double Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 420 },
+        { id: 104, name: "Zinger 1000 Burger", cat: "Zinger", station: "FAST_FOOD", price: 360 },
+        { id: 105, name: "Zinger 1000 Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 410 },
+        { id: 106, name: "Zinger Pizza Burger", cat: "Zinger", station: "FAST_FOOD", price: 440 },
+        { id: 107, name: "Zinger Double Decker Burger", cat: "Zinger", station: "FAST_FOOD", price: 550 },
+        { id: 108, name: "Zinger Double Decker Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 600 },
+        { id: 109, name: "Mayo Masala Zinger", cat: "Zinger", station: "FAST_FOOD", price: 450 },
+        { id: 110, name: "Beef Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 380 },
+        { id: 111, name: "Beef Zinger Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 430 },
+        { id: 112, name: "Beef Zinger Double Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 490 },
+        { id: 113, name: "Crispy Zinger Roll", cat: "Zinger", station: "FAST_FOOD", price: 240 },
+        { id: 114, name: "Crispy Zinger Cheese Roll", cat: "Zinger", station: "FAST_FOOD", price: 300 },
+        { id: 115, name: "Crispy Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 440 },
+        { id: 116, name: "Masala Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 460 },
+        { id: 117, name: "Mayo Masala Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 480 },
+        { id: 201, name: "Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 450 },
+        { id: 202, name: "Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 400 },
+        { id: 203, name: "Tawa Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 550 },
+        { id: 204, name: "Tawa Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 480 },
+        { id: 205, name: "Bihari Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 500 },
+        { id: 206, name: "Bihari Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 450 },
+        { id: 207, name: "Malai Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 500 },
+        { id: 208, name: "Malai Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 450 },
+        { id: 209, name: "Green Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 500 },
+        { id: 210, name: "Green Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 450 },
+        { id: 211, name: "Balochi Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 550 },
+        { id: 212, name: "Balochi Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 480 },
+        { id: 213, name: "Chicken Boti Plate", cat: "BBQ", station: "BBQ", price: 420 },
+        { id: 214, name: "Beef Boti Plate", cat: "BBQ", station: "BBQ", price: 420 },
+        { id: 215, name: "Malai Boti Plate", cat: "BBQ", station: "BBQ", price: 450 },
+        { id: 216, name: "Beef Bihari Boti Plate", cat: "BBQ", station: "BBQ", price: 450 },
+        { id: 217, name: "Beef Seekh Kabab", cat: "BBQ", station: "BBQ", price: 380 },
+        { id: 218, name: "Beef Gola Kabab", cat: "BBQ", station: "BBQ", price: 420 },
+        { id: 219, name: "Reshmi Kabab", cat: "BBQ", station: "BBQ", price: 420 },
+        { id: 220, name: "Turkish Kabab", cat: "BBQ", station: "BBQ", price: 520 },
+        { id: 221, name: "Angara Kabab", cat: "BBQ", station: "BBQ", price: 580 },
+        { id: 222, name: "BBQ Club Sandwich", cat: "BBQ", station: "BBQ", price: 400 },
+        { id: 223, name: "BBQ Platter Large", cat: "BBQ", station: "BBQ", price: 2800 },
+        { id: 224, name: "Special Chapli Kabab (250g)", cat: "BBQ", station: "BBQ", price: 400 },
+        { id: 301, name: "Chicken Burger", cat: "Burgers", station: "FAST_FOOD", price: 250 },
+        { id: 302, name: "Chicken Cheese Burger", cat: "Burgers", station: "FAST_FOOD", price: 300 },
+        { id: 303, name: "Chicken Double Decker Burger", cat: "Burgers", station: "FAST_FOOD", price: 400 },
+        { id: 304, name: "Beef Burger", cat: "Burgers", station: "FAST_FOOD", price: 250 },
+        { id: 305, name: "Beef Cheese Burger", cat: "Burgers", station: "FAST_FOOD", price: 300 },
+        { id: 306, name: "Chicken Steak Burger", cat: "Burgers", station: "FAST_FOOD", price: 380 },
+        { id: 307, name: "Chicken Fajita Burger", cat: "Burgers", station: "FAST_FOOD", price: 430 },
+        { id: 308, name: "Crispy Steak", cat: "Burgers", station: "FAST_FOOD", price: 420 },
+        { id: 401, name: "Chicken Roll", cat: "Rolls", station: "FAST_FOOD", price: 170 },
+        { id: 402, name: "Chicken Mayo Roll", cat: "Rolls", station: "FAST_FOOD", price: 210 },
+        { id: 403, name: "Chicken Cheese Roll", cat: "Rolls", station: "FAST_FOOD", price: 220 },
+        { id: 404, name: "Malai Roll", cat: "Rolls", station: "FAST_FOOD", price: 200 },
+        { id: 405, name: "Beef Roll", cat: "Rolls", station: "FAST_FOOD", price: 190 },
+        { id: 406, name: "Beef Seekh Kabab Mayo Roll", cat: "Rolls", station: "FAST_FOOD", price: 200 },
+        { id: 407, name: "Chicken Fajita Roll", cat: "Rolls", station: "FAST_FOOD", price: 300 },
+        { id: 408, name: "Novita Roll", cat: "Rolls", station: "FAST_FOOD", price: 420 },
+        { id: 501, name: "Club Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 320 },
+        { id: 502, name: "Crispy Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 370 },
+        { id: 503, name: "Creamy Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 500 },
+        { id: 504, name: "Quarter Broast", cat: "Broast", station: "FAST_FOOD", price: 330 },
+        { id: 505, name: "Quarter Leg Broast", cat: "Broast", station: "FAST_FOOD", price: 330 },
+        { id: 506, name: "Half Broast", cat: "Broast", station: "FAST_FOOD", price: 700 },
+        { id: 507, name: "Full Broast", cat: "Broast", station: "FAST_FOOD", price: 1350 },
+        { id: 601, name: "Chicken Fajita Pizza (Regular)", cat: "Pizza & Fries", station: "FAST_FOOD", price: 700 },
+        { id: 602, name: "Pizza Fries (Regular)", cat: "Pizza & Fries", station: "FAST_FOOD", price: 300 },
+        { id: 603, name: "Loaded Fries", cat: "Pizza & Fries", station: "FAST_FOOD", price: 400 },
+        { id: 604, name: "Chicken Karahi (Half)", cat: "Karahi & Rice", station: "BBQ", price: 1100 },
+        { id: 605, name: "Chicken Karahi (Full)", cat: "Karahi & Rice", station: "BBQ", price: 2000 },
+        { id: 606, name: "Chicken Biryani (Pao)", cat: "Karahi & Rice", station: "BBQ", price: 150 },
+        { id: 607, name: "Beef Pulao (Pao)", cat: "Karahi & Rice", station: "BBQ", price: 200 }
       ];
 
       const DEFAULT_CLIENTS = [
@@ -1191,9 +902,17 @@
         { id: "bfc-korangi", name: "BFC Korangi", plan: "Monthly Standard", fee: 5000, expiry: "2027-01-20", status: "ACTIVE" }
       ];
 
+      function detectPortalFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const q = String(params.get("portal") || "").trim().toLowerCase();
+        if (q === "seller" || q === "owner" || q === "admin") return "SELLER";
+        if (q === "purchaser" || q === "buyer") return "PURCHASER";
+        return "RECEPTION";
+      }
+
       let clients = JSON.parse(localStorage.getItem("bfc_3r_clients_v1") || "null") || DEFAULT_CLIENTS;
       let activeClientId = localStorage.getItem("bfc_3r_active_client_v1") || clients[0].id;
-      let currentRole = localStorage.getItem("bfc_3r_role_v1") || "ENTRY";
+      const activePortal = detectPortalFromUrl();
       let currentSetup = "FAMILY";
       let currentCategory = "All";
       let cart = [];
@@ -1210,22 +929,37 @@
       }
 
       function ordersKey() { return "bfc_3r_orders_" + getActiveClient().id; }
-      function invKey() { return "bfc_3r_inv_" + getActiveClient().id; }
-      function archKey() { return "bfc_3r_arch_" + getActiveClient().id; }
       function onlineCustKey() { return "bfc_3r_online_cust_" + getActiveClient().id; }
 
       function getOrders() { return JSON.parse(localStorage.getItem(ordersKey()) || "[]"); }
       function setOrders(v) { localStorage.setItem(ordersKey(), JSON.stringify(v)); }
-      function getInv() { return JSON.parse(localStorage.getItem(invKey()) || "[]"); }
-      function setInv(v) { localStorage.setItem(invKey(), JSON.stringify(v)); }
-      function getArch() { return JSON.parse(localStorage.getItem(archKey()) || "[]"); }
-      function setArch(v) { localStorage.setItem(archKey(), JSON.stringify(v)); }
       function getOnlineCust() { return JSON.parse(localStorage.getItem(onlineCustKey()) || "[]"); }
       function setOnlineCust(v) { localStorage.setItem(onlineCustKey(), JSON.stringify(v)); }
 
       function todayIso() { return new Date().toISOString().slice(0, 10); }
       function formatRs(n) { return "Rs. " + Number(n || 0).toLocaleString(); }
       function normalizePhone(raw) { return String(raw || "").replace(/[^0-9+]/g, "").trim(); }
+
+      function buildPortalUrl(portalSlug) {
+        const u = new URL(window.location.href);
+        u.searchParams.set("portal", portalSlug);
+        return u.toString();
+      }
+
+      function renderPortalLinks() {
+        const sUrl = buildPortalUrl("seller");
+        const pUrl = buildPortalUrl("purchaser");
+        const rUrl = buildPortalUrl("reception");
+
+        document.getElementById("linkSellerCode").textContent = sUrl;
+        document.getElementById("linkSellerOpen").href = sUrl;
+
+        document.getElementById("linkPurchaserCode").textContent = pUrl;
+        document.getElementById("linkPurchaserOpen").href = pUrl;
+
+        document.getElementById("linkReceptionCode").textContent = rUrl;
+        document.getElementById("linkReceptionOpen").href = rUrl;
+      }
 
       function buildMapHref(mapLink, address) {
         const clean = String(mapLink || "").trim();
@@ -1271,7 +1005,7 @@
           }
         } else {
           banner.className = "new-num-alert";
-          banner.innerHTML = `NEW NUMBER (${phone}) — Order place karte hi number aur location automatic save ho jayegi.`;
+          banner.innerHTML = `NEW NUMBER (${phone}) — Order accept karte hi number aur location automatic save ho jayegi.`;
         }
       }
 
@@ -1391,7 +1125,7 @@
         updateAllPreviews(null);
         renderClientSelect();
         renderSellerAdmin();
-        applyRoleAndAccess();
+        applyPortalAccess();
         return nc;
       }
 
@@ -1404,8 +1138,6 @@
         }
         if (!confirm(`Kya aap "${target.name}" ko delete karna chahte hain?`)) return;
         localStorage.removeItem("bfc_3r_orders_" + target.id);
-        localStorage.removeItem("bfc_3r_inv_" + target.id);
-        localStorage.removeItem("bfc_3r_arch_" + target.id);
         localStorage.removeItem("bfc_3r_online_cust_" + target.id);
         clients = clients.filter((x) => x.id !== target.id);
         if (activeClientId === target.id) activeClientId = clients[0].id;
@@ -1415,59 +1147,55 @@
         updateAllPreviews(getOrders()[0] || null);
         renderClientSelect();
         renderSellerAdmin();
-        applyRoleAndAccess();
+        applyPortalAccess();
       }
 
-      function applyRoleAndAccess() {
+      function applyPortalAccess() {
         const client = getActiveClient();
         const blocked = isBlocked(client);
         document.getElementById("hdrTitle").textContent = `${client.name} — POS`;
         document.getElementById("statusBranchText").textContent =
-          `Branch: ${client.name} • Status: ${isBlocked(client) ? "LOCKED/EXPIRED" : "ACTIVE"} (Exp: ${client.expiry})`;
-        document.getElementById("statusRoleText").textContent = `Active Role: ${CREDENTIALS[currentRole].label}`;
+          `Branch: ${client.name} • Status: ${isBlocked(client) ? "LOCKED/EXPIRED" : "ACTIVE"}`;
+        document.getElementById("statusPortalText").textContent = PORTAL_LABELS[activePortal];
 
-        document.querySelectorAll("#mainTabsBar .tab-btn").forEach((btn) => {
-          const allowed = (btn.getAttribute("data-roles") || "").split(",");
-          btn.classList.toggle("hidden", !allowed.includes(currentRole));
-        });
-
-        const firstAllowed = [...document.querySelectorAll("#mainTabsBar .tab-btn")].find((b) => !b.classList.contains("hidden"));
-        const activeBtn = document.querySelector("#mainTabsBar .tab-btn.active");
-        const targetTab = (activeBtn && !activeBtn.classList.contains("hidden"))
-          ? activeBtn.getAttribute("data-tab")
-          : (firstAllowed ? firstAllowed.getAttribute("data-tab") : "buyerTab");
-
-        document.querySelectorAll("#mainTabsBar .tab-btn").forEach((b) => {
-          b.classList.toggle("active", b.getAttribute("data-tab") === targetTab);
-        });
-
-        if (blocked && currentRole !== "SELLER") {
-          document.getElementById("lockNotice").classList.remove("hidden");
-          document.getElementById("lockReasonText").textContent =
-            `${client.name} ki subscription lock ya expire ho gayi hai. Renew karwayein.`;
-          document.querySelectorAll(".role-view").forEach((s) => s.classList.add("hidden"));
-        } else {
-          document.getElementById("lockNotice").classList.add("hidden");
-          document.querySelectorAll(".role-view").forEach((s) => {
-            s.classList.toggle("hidden", s.id !== targetTab);
-          });
+        // Seller controls only visible on SELLER portal; Purchaser/Reception only see their own portal
+        const isSeller = activePortal === "SELLER";
+        document.getElementById("btnQuickAddCustomer").classList.toggle("hidden", !isSeller);
+        document.getElementById("btnQuickDelCustomer").classList.toggle("hidden", !isSeller);
+        if (!isSeller) {
+          document.getElementById("quickCustomerSection").classList.add("hidden");
         }
 
-        if (targetTab === "orderTab") {
+        const portalIdMap = {
+          RECEPTION: "receptionPortal",
+          PURCHASER: "purchaserPortal",
+          SELLER: "sellerPortal"
+        };
+        const targetPortalId = portalIdMap[activePortal];
+
+        if (blocked && !isSeller) {
+          document.getElementById("lockNotice").classList.remove("hidden");
+          document.getElementById("lockReasonText").textContent =
+            `${client.name} ki subscription lock ya expire ho gayi hai.`;
+          document.querySelectorAll(".portal-view").forEach((s) => s.classList.add("hidden"));
+          return;
+        }
+
+        document.getElementById("lockNotice").classList.add("hidden");
+        document.querySelectorAll(".portal-view").forEach((s) => {
+          s.classList.toggle("hidden", s.id !== targetPortalId);
+        });
+
+        if (activePortal === "RECEPTION") {
           syncOnlineSetupVisibility();
           renderOnlineCustomersPortal();
           renderOrders();
+        } else if (activePortal === "PURCHASER") {
+          renderPurchaserAmounts();
+        } else if (activePortal === "SELLER") {
+          renderPortalLinks();
+          renderSellerAdmin();
         }
-        if (targetTab === "inventoryTab") renderInventory();
-        if (targetTab === "buyerTab") { renderBuyerReport(); renderMonthHistory(); }
-        if (targetTab === "sellerTab") renderSellerAdmin();
-      }
-
-      function switchTab(tabId) {
-        document.querySelectorAll("#mainTabsBar .tab-btn").forEach((b) => {
-          b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
-        });
-        applyRoleAndAccess();
       }
 
       function initTables() {
@@ -1522,16 +1250,12 @@
         const list = currentCategory === "All" ? MENU_ITEMS : MENU_ITEMS.filter((m) => m.cat === currentCategory);
         grid.innerHTML = "";
         list.forEach((item) => {
-          const recText = Object.entries(item.recipe || {})
-            .map(([k, v]) => `${k.replace(" (g)", "g").replace(" / Paratha (pcs)", "")}: ${v}`)
-            .join(", ");
           const card = document.createElement("div");
           card.className = "item-card";
           card.innerHTML = `
             <div>
               <div class="item-cat">${item.cat} • ${item.station === "BBQ" ? "BBQ" : "FAST FOOD"}</div>
               <div class="item-name">${item.name}</div>
-              <div class="item-sub">${recText}</div>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <span class="item-price">${formatRs(item.price)}</span>
@@ -1589,95 +1313,6 @@
           wrap.appendChild(row);
         });
         document.getElementById("cartTotalLbl").textContent = formatRs(total);
-      }
-
-      function addRecipeToMap(targetMap, recipeObj, multiplier) {
-        Object.entries(recipeObj || {}).forEach(([ing, val]) => {
-          targetMap[ing] = (targetMap[ing] || 0) + Number(val || 0) * multiplier;
-        });
-      }
-
-      function formatRecipeBuckets(recMap) {
-        let chicken = 0;
-        let mayo = 0;
-        const others = [];
-
-        Object.entries(recMap || {}).forEach(([ing, amt]) => {
-          if (!amt) return;
-          const lower = ing.toLowerCase();
-          if (lower.includes("chicken")) {
-            chicken += amt;
-          } else if (lower.includes("mayo")) {
-            mayo += amt;
-          } else {
-            others.push(`${ing.replace(" (g)", "g").replace(" / Paratha (pcs)", "")}: ${amt}`);
-          }
-        });
-
-        return {
-          chickenText: chicken ? `${chicken}g` : "-",
-          mayoText: mayo ? `${mayo}g` : "-",
-          otherText: others.length ? others.join(", ") : "-"
-        };
-      }
-
-      function explodeOrderItems(items) {
-        const broken = {};
-        const recipeTotals = {};
-
-        items.forEach((it) => {
-          const menuObj = MENU_ITEMS.find((m) => m.id === it.id) || it;
-          const q = Number(it.qty || 1);
-
-          addRecipeToMap(recipeTotals, menuObj.recipe, q);
-
-          if (Array.isArray(menuObj.breakdown) && menuObj.breakdown.length) {
-            const perSubShare = (Number(menuObj.price || 0) * q) / menuObj.breakdown.length;
-            const totalSubUnits = menuObj.breakdown.reduce((sum, s) => sum + Number(s.qty || 1), 0) || 1;
-
-            menuObj.breakdown.forEach((sub) => {
-              const subQty = Number(sub.qty || 1) * q;
-              const subMenu = MENU_ITEMS.find((m) => m.name.toLowerCase() === String(sub.name).toLowerCase());
-              const subRecipe = {};
-              if (subMenu && subMenu.recipe) {
-                addRecipeToMap(subRecipe, subMenu.recipe, subQty);
-              } else {
-                const ratio = (Number(sub.qty || 1) * q) / (totalSubUnits * q);
-                Object.entries(menuObj.recipe || {}).forEach(([ing, v]) => {
-                  subRecipe[ing] = Math.round(Number(v || 0) * q * ratio);
-                });
-              }
-
-              if (!broken[sub.name]) {
-                broken[sub.name] = {
-                  name: sub.name,
-                  station: subMenu ? subMenu.station : (menuObj.station || "FAST_FOOD"),
-                  qty: 0,
-                  revenue: 0,
-                  recMap: {}
-                };
-              }
-              broken[sub.name].qty += subQty;
-              broken[sub.name].revenue += perSubShare;
-              addRecipeToMap(broken[sub.name].recMap, subRecipe, 1);
-            });
-          } else {
-            if (!broken[menuObj.name]) {
-              broken[menuObj.name] = {
-                name: menuObj.name,
-                station: menuObj.station || "FAST_FOOD",
-                qty: 0,
-                revenue: 0,
-                recMap: {}
-              };
-            }
-            broken[menuObj.name].qty += q;
-            broken[menuObj.name].revenue += Number(menuObj.price || 0) * q;
-            addRecipeToMap(broken[menuObj.name].recMap, menuObj.recipe, q);
-          }
-        });
-
-        return { broken, recipeTotals };
       }
 
       function buildSlipData(order, mode) {
@@ -1743,7 +1378,7 @@
       function printSlip(mode) {
         const order = latestOrder || getOrders()[0];
         if (!order) {
-          alert("Pehle koi order place karein.");
+          alert("Pehle koi order accept karein.");
           return;
         }
         const slip = buildSlipData(order, mode);
@@ -1779,7 +1414,7 @@
           meta: document.getElementById("cartMetaLbl").textContent,
           items: cart.map((c) => ({ ...c })),
           total,
-          status: "NEW",
+          status: "ACCEPTED",
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         };
 
@@ -1804,7 +1439,7 @@
         const extraOnlineMsg = savedOnlineRec
           ? ` | Number ${savedOnlineRec.phone} (${savedOnlineRec.orderCount}x) & location saved!`
           : "";
-        document.getElementById("orderFeedback").textContent = `Order #${order.id} (${formatRs(total)}) save ho gaya!${extraOnlineMsg}`;
+        document.getElementById("orderFeedback").textContent = `Order #${order.id} (${formatRs(total)}) accept ho gaya!${extraOnlineMsg}`;
 
         if (document.getElementById("autoPrintOnOrder").checked) {
           printSlip("FULL");
@@ -1822,245 +1457,50 @@
           <div class="order-card">
             <div class="order-head">
               <div><strong>#${o.id}</strong> • <span class="badge b-new">${o.setup}</span> • <span>${o.meta}</span></div>
-              <div><span class="badge ${o.status === "DONE" ? "b-done" : "b-new"}">${o.status}</span> • <strong>${formatRs(o.total)}</strong></div>
+              <div><span class="badge b-done">${o.status || "ACCEPTED"}</span> • <strong>${formatRs(o.total)}</strong></div>
             </div>
             <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
               ${o.items.map((i) => `${i.name} (x${i.qty} = ${formatRs(i.price * i.qty)})`).join(", ")} • ${o.time}
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn-soft load-kot-btn" data-id="${o.id}">Load Slips</button>
-              <button type="button" class="btn-primary quick-print-btn" data-id="${o.id}">Print With Amount</button>
-              <button type="button" class="btn-ok done-ord-btn" data-id="${o.id}">Mark Done</button>
-              <button type="button" class="btn-del del-ord-btn" data-id="${o.id}">Delete Order</button>
+              <button type="button" class="btn-primary quick-print-btn" data-id="${o.id}">Print Slip</button>
             </div>
           </div>
         `).join("");
       }
 
-      // Udhaar Diya qty reduces remaining balance ("Bacha Balance")
-      function rowNetBalance(r) {
-        const a = Number(r.aaya || 0);
-        const g = Number(r.gaya || 0);
-        const uQty = Number(r.udhaarQty || 0);
-        const diyaDeduct = r.udhaarType === "UDHAAR_DIYA" ? uQty : 0;
-        return a - g - diyaDeduct;
-      }
-
-      function computeInventorySummary(inv) {
-        let aayaSum = 0, gayaSum = 0, udhaarDiyaQtySum = 0, balSum = 0, udhaarRsSum = 0;
-        const byItem = {};
-
-        inv.forEach((r) => {
-          const a = Number(r.aaya || 0);
-          const g = Number(r.gaya || 0);
-          const uQty = Number(r.udhaarQty || 0);
-          const diyaQty = r.udhaarType === "UDHAAR_DIYA" ? uQty : 0;
-          const uRs = Number(r.udhaar || 0);
-          const net = a - g - diyaQty;
-
-          aayaSum += a;
-          gayaSum += g;
-          udhaarDiyaQtySum += diyaQty;
-          balSum += net;
-          udhaarRsSum += uRs;
-
-          const key = (r.item || "Item").trim();
-          if (!byItem[key]) {
-            byItem[key] = { name: key, aaya: 0, gaya: 0, udhaarDiyaQty: 0, bal: 0, udhaarRs: 0 };
-          }
-          byItem[key].aaya += a;
-          byItem[key].gaya += g;
-          byItem[key].udhaarDiyaQty += diyaQty;
-          byItem[key].bal += net;
-          byItem[key].udhaarRs += uRs;
-        });
-
-        return {
-          aayaSum,
-          gayaSum,
-          udhaarDiyaQtySum,
-          balSum,
-          udhaarRsSum,
-          byItemList: Object.values(byItem)
-        };
-      }
-
-      function renderInventory() {
-        const inv = getInv();
-        const s = computeInventorySummary(inv);
-
-        document.getElementById("kpiInvIn").textContent = String(s.aayaSum);
-        document.getElementById("kpiInvOut").textContent = String(s.gayaSum);
-        document.getElementById("kpiInvBal").textContent = String(s.balSum);
-        document.getElementById("kpiInvUdhaar").textContent = formatRs(s.udhaarRsSum);
-
-        const sumBody = document.getElementById("invItemSummaryBody");
-        if (!s.byItemList.length) {
-          sumBody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Abhi koi item balance nahi hai.</td></tr>';
-        } else {
-          sumBody.innerHTML = s.byItemList.map((it) => `
-            <tr>
-              <td><strong>${it.name}</strong></td>
-              <td>${it.aaya}</td>
-              <td>${it.gaya}</td>
-              <td>${it.udhaarDiyaQty}</td>
-              <td><strong>${it.bal}</strong></td>
-              <td><strong>${formatRs(it.udhaarRs)}</strong></td>
-            </tr>
-          `).join("");
-        }
-
-        const body = document.getElementById("invLedgerBody");
-        if (!inv.length) {
-          body.innerHTML = '<tr><td colspan="10" style="color:var(--muted);">Abhi koi inventory entry nahi hai.</td></tr>';
-          return;
-        }
-        body.innerHTML = inv.map((r) => {
-          const typeLabel = r.udhaarType === "UDHAAR_LIYA"
-            ? "[Liya]"
-            : (r.udhaarType === "UDHAAR_DIYA" ? "[Diya]" : "");
-          const noteStr = [typeLabel, r.note].filter(Boolean).join(" ") || "-";
-          return `
-            <tr>
-              <td>${r.date.slice(5)}</td>
-              <td><strong>${r.item}</strong></td>
-              <td>${r.cat}</td>
-              <td>${r.aaya}</td>
-              <td>${r.gaya}</td>
-              <td>${r.udhaarQty || 0}</td>
-              <td><strong>${rowNetBalance(r)}</strong></td>
-              <td>${formatRs(r.udhaar)}</td>
-              <td>${noteStr}</td>
-              <td><button type="button" class="btn-del rm-btn del-inv-btn" data-id="${r.id}">Del</button></td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      function renderBuyerReport() {
+      function renderPurchaserAmounts() {
         const orders = getOrders();
-        const inv = getInv();
-
-        let fam = 0, onl = 0, cash = 0;
-        const allBroken = {};
-        const allRecipe = {};
+        let total = 0, fam = 0, onl = 0, cash = 0;
 
         orders.forEach((o) => {
-          if (o.setup === "FAMILY") fam += o.total;
-          else if (o.setup === "ONLINE") onl += o.total;
-          else if (o.setup === "CASH") cash += o.total;
-
-          const exp = explodeOrderItems(o.items);
-          Object.values(exp.broken).forEach((b) => {
-            if (!allBroken[b.name]) {
-              allBroken[b.name] = { ...b, recMap: { ...(b.recMap || {}) } };
-            } else {
-              allBroken[b.name].qty += b.qty;
-              allBroken[b.name].revenue += b.revenue;
-              addRecipeToMap(allBroken[b.name].recMap, b.recMap, 1);
-            }
-          });
-          Object.entries(exp.recipeTotals).forEach(([k, v]) => {
-            allRecipe[k] = (allRecipe[k] || 0) + v;
-          });
+          const amt = Number(o.total || 0);
+          total += amt;
+          if (o.setup === "FAMILY") fam += amt;
+          else if (o.setup === "ONLINE") onl += amt;
+          else if (o.setup === "CASH") cash += amt;
         });
 
-        const invSum = computeInventorySummary(inv);
-        const grand = fam + onl + cash;
+        document.getElementById("purTotalSale").textContent = formatRs(total);
+        document.getElementById("purFamilySale").textContent = formatRs(fam);
+        document.getElementById("purOnlineSale").textContent = formatRs(onl);
+        document.getElementById("purCashSale").textContent = formatRs(cash);
 
-        document.getElementById("kpiBika").textContent = formatRs(grand);
-        document.getElementById("kpiGaya").textContent = String(invSum.gayaSum + invSum.udhaarDiyaQtySum);
-        document.getElementById("kpiBacha").textContent = String(invSum.balSum);
-        document.getElementById("kpiUdhaarReport").textContent = formatRs(invSum.udhaarRsSum);
-
-        document.getElementById("repFamily").textContent = formatRs(fam);
-        document.getElementById("repOnline").textContent = formatRs(onl);
-        document.getElementById("repCash").textContent = formatRs(cash);
-        document.getElementById("repGrand").textContent = formatRs(grand);
-
-        const bRows = Object.values(allBroken);
-        document.getElementById("brokenItemsBody").innerHTML = bRows.length
-          ? bRows.map((x) => {
-              const buckets = formatRecipeBuckets(x.recMap);
-              return `
-                <tr>
-                  <td><strong>${x.name}</strong></td>
-                  <td>${x.station}</td>
-                  <td>${x.qty}</td>
-                  <td>${formatRs(Math.round(x.revenue))}</td>
-                  <td><strong>${buckets.chickenText}</strong></td>
-                  <td><strong>${buckets.mayoText}</strong></td>
-                  <td>${buckets.otherText}</td>
-                </tr>
-              `;
-            }).join("")
-          : '<tr><td colspan="7" style="color:var(--muted);">Aaj koi sale nahi hui.</td></tr>';
-
-        const rRows = Object.entries(allRecipe);
-        document.getElementById("recipeUsageBody").innerHTML = rRows.length
-          ? rRows.map(([ing, val]) => `<tr><td><strong>${ing}</strong></td><td>${val}</td></tr>`).join("")
-          : '<tr><td colspan="2" style="color:var(--muted);">Aaj koi recipe usage record nahi hai.</td></tr>';
-      }
-
-      function saveDayToMonthHistory() {
-        const orders = getOrders();
+        const body = document.getElementById("purchaserOrdersBody");
         if (!orders.length) {
-          alert("Save karne ke liye aaj ka koi order hona chahiye.");
+          body.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Abhi koi order amount record nahi hai.</td></tr>';
           return;
         }
-        let daySale = 0;
-        const brokenMap = {};
-        const recipeMap = {};
-
-        orders.forEach((o) => {
-          daySale += o.total;
-          const exp = explodeOrderItems(o.items);
-          Object.values(exp.broken).forEach((b) => {
-            brokenMap[b.name] = (brokenMap[b.name] || 0) + b.qty;
-          });
-          Object.entries(exp.recipeTotals).forEach(([k, v]) => {
-            recipeMap[k] = (recipeMap[k] || 0) + v;
-          });
-        });
-
-        const arch = getArch();
-        arch.unshift({
-          id: Date.now(),
-          date: todayIso(),
-          soldSummary: Object.entries(brokenMap).map(([k, v]) => `${k}: ${v}`).join(", "),
-          recipeSummary: Object.entries(recipeMap).map(([k, v]) => `${k}: ${v}`).join(", "),
-          daySale
-        });
-        setArch(arch);
-        setOrders([]);
-        updateAllPreviews(null);
-        renderOrders();
-        renderBuyerReport();
-        renderMonthHistory();
-        alert("Aaj ka record Month-End history mein save ho gaya.");
-      }
-
-      function renderMonthHistory() {
-        const inp = document.getElementById("monthFilterInput");
-        if (!inp.value) inp.value = todayIso().slice(0, 7);
-        const m = inp.value;
-        const list = getArch().filter((r) => !m || (r.date || "").startsWith(m));
-        const totalM = list.reduce((s, r) => s + Number(r.daySale || 0), 0);
-
-        document.getElementById("kpiMonthBika").textContent = formatRs(totalM);
-        document.getElementById("kpiMonthDays").textContent = String(list.length);
-
-        document.getElementById("monthHistoryBody").innerHTML = list.length
-          ? list.map((r) => `
-              <tr>
-                <td><strong>${r.date}</strong></td>
-                <td>${r.soldSummary || "-"}</td>
-                <td>${r.recipeSummary || "-"}</td>
-                <td><strong>${formatRs(r.daySale)}</strong></td>
-                <td><button type="button" class="btn-del rm-btn del-arch-btn" data-id="${r.id}">Del</button></td>
-              </tr>
-            `).join("")
-          : '<tr><td colspan="5" style="color:var(--muted);">Is month ka koi saved day record nahi hai.</td></tr>';
+        body.innerHTML = orders.map((o) => `
+          <tr>
+            <td><strong>#${o.id}</strong></td>
+            <td>${o.time}</td>
+            <td>${o.meta}</td>
+            <td>${o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}</td>
+            <td><strong>${formatRs(o.total)}</strong></td>
+          </tr>
+        `).join("");
       }
 
       function renderSellerAdmin() {
@@ -2092,8 +1532,14 @@
       }
 
       document.addEventListener("click", (e) => {
-        const tabBtn = e.target.closest(".tab-btn");
-        if (tabBtn) { switchTab(tabBtn.getAttribute("data-tab")); return; }
+        const copyBtn = e.target.closest(".copy-link-btn");
+        if (copyBtn) {
+          const codeEl = document.getElementById(copyBtn.getAttribute("data-target"));
+          if (codeEl && navigator.clipboard) {
+            navigator.clipboard.writeText(codeEl.textContent).then(() => alert("Link copy ho gaya!"));
+          }
+          return;
+        }
 
         const pill = e.target.closest(".pill");
         if (pill) {
@@ -2153,42 +1599,6 @@
             updateAllPreviews(found);
             printSlip("FULL");
           }
-          return;
-        }
-
-        const doneOrdBtn = e.target.closest(".done-ord-btn");
-        if (doneOrdBtn) {
-          const list = getOrders();
-          const found = list.find((o) => String(o.id) === String(doneOrdBtn.getAttribute("data-id")));
-          if (found) { found.status = "DONE"; setOrders(list); renderOrders(); }
-          return;
-        }
-
-        const delOrdBtn = e.target.closest(".del-ord-btn");
-        if (delOrdBtn) {
-          const id = delOrdBtn.getAttribute("data-id");
-          const updated = getOrders().filter((o) => String(o.id) !== String(id));
-          setOrders(updated);
-          if (latestOrder && String(latestOrder.id) === String(id)) {
-            updateAllPreviews(updated[0] || null);
-          }
-          renderOrders();
-          return;
-        }
-
-        const delInvBtn = e.target.closest(".del-inv-btn");
-        if (delInvBtn) {
-          const id = delInvBtn.getAttribute("data-id");
-          setInv(getInv().filter((r) => String(r.id) !== String(id)));
-          renderInventory();
-          return;
-        }
-
-        const delArchBtn = e.target.closest(".del-arch-btn");
-        if (delArchBtn) {
-          const id = delArchBtn.getAttribute("data-id");
-          setArch(getArch().filter((r) => String(r.id) !== String(id)));
-          renderMonthHistory();
           return;
         }
 
@@ -2290,89 +1700,15 @@
         }
       });
 
-      document.getElementById("btnClearAllOrders").addEventListener("click", () => {
-        if (!confirm("Kya aap saare orders delete karna chahte hain?")) return;
-        setOrders([]);
-        updateAllPreviews(null);
-        renderOrders();
-      });
-
-      document.getElementById("btnClearAllArch").addEventListener("click", () => {
-        if (!confirm("Kya aap saari Month-End history delete karna chahte hain?")) return;
-        setArch([]);
-        renderMonthHistory();
-      });
-
       document.getElementById("btnWipeActiveBranchData").addEventListener("click", () => {
         const branch = getActiveClient();
-        if (!confirm(`Kya aap "${branch.name}" ka saara data (Orders, Inventory, Month History) delete karna chahte hain?`)) return;
+        if (!confirm(`Kya aap "${branch.name}" ka saara data delete karna chahte hain?`)) return;
         setOrders([]);
-        setInv([]);
-        setArch([]);
         setOnlineCust([]);
         updateAllPreviews(null);
         renderOnlineCustomersPortal();
         renderSellerAdmin();
-        alert("Current branch ka saara data delete ho gaya.");
-      });
-
-      document.getElementById("btnRoleLoginOpen").addEventListener("click", () => {
-        document.getElementById("roleLoginSection").classList.toggle("hidden");
-      });
-      document.getElementById("btnLockSellerLogin").addEventListener("click", () => {
-        document.getElementById("loginRoleSelect").value = "SELLER";
-        document.getElementById("loginEmailInput").value = CREDENTIALS.SELLER.email;
-        document.getElementById("loginPassInput").value = CREDENTIALS.SELLER.pass;
-        document.getElementById("roleLoginSection").classList.remove("hidden");
-      });
-
-      document.getElementById("loginRoleSelect").addEventListener("change", (e) => {
-        const r = e.target.value;
-        document.getElementById("loginEmailInput").value = CREDENTIALS[r].email;
-        document.getElementById("loginPassInput").value = CREDENTIALS[r].pass;
-      });
-
-      document.getElementById("roleLoginForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const r = document.getElementById("loginRoleSelect").value;
-        const em = document.getElementById("loginEmailInput").value.trim().toLowerCase();
-        const ps = document.getElementById("loginPassInput").value;
-        if (em === CREDENTIALS[r].email && ps === CREDENTIALS[r].pass) {
-          currentRole = r;
-          localStorage.setItem("bfc_3r_role_v1", r);
-          document.getElementById("roleLoginMsg").textContent = "";
-          document.getElementById("roleLoginSection").classList.add("hidden");
-          applyRoleAndAccess();
-        } else {
-          document.getElementById("roleLoginMsg").textContent = "Email ya Password galat hai.";
-        }
-      });
-
-      document.getElementById("invForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const item = document.getElementById("invItemName").value.trim();
-        if (!item) return;
-        const list = getInv();
-        list.unshift({
-          id: Date.now() + "-" + Math.floor(Math.random() * 1000),
-          date: todayIso(),
-          item,
-          cat: document.getElementById("invCategory").value,
-          aaya: Number(document.getElementById("invAaya").value || 0),
-          gaya: Number(document.getElementById("invGaya").value || 0),
-          udhaarQty: Number(document.getElementById("invUdhaarQty").value || 0),
-          udhaar: Number(document.getElementById("invUdhaar").value || 0),
-          udhaarType: document.getElementById("invUdhaarType").value,
-          note: document.getElementById("invPartyNote").value.trim()
-        });
-        setInv(list);
-        e.target.reset();
-        document.getElementById("invAaya").value = "0";
-        document.getElementById("invGaya").value = "0";
-        document.getElementById("invUdhaarQty").value = "0";
-        document.getElementById("invUdhaar").value = "0";
-        document.getElementById("invUdhaarType").value = "NONE";
-        renderInventory();
+        alert("Current branch ka data delete ho gaya.");
       });
 
       document.getElementById("addClientForm").addEventListener("submit", (e) => {
@@ -2393,7 +1729,7 @@
         cart = [];
         renderCart();
         updateAllPreviews(getOrders()[0] || null);
-        applyRoleAndAccess();
+        applyPortalAccess();
       });
 
       document.getElementById("btnPlaceOrder").addEventListener("click", placeOrder);
@@ -2403,10 +1739,6 @@
       document.getElementById("btnPrintFastFoodKot").addEventListener("click", () => printSlip("FAST_FOOD"));
       document.getElementById("btnPrintBbqKot").addEventListener("click", () => printSlip("BBQ"));
       document.getElementById("btnPrintFullBill").addEventListener("click", () => printSlip("FULL"));
-      document.getElementById("btnPrintPage").addEventListener("click", () => window.print());
-      document.getElementById("btnPrintBuyerReport").addEventListener("click", () => window.print());
-      document.getElementById("btnSaveDayArchive").addEventListener("click", saveDayToMonthHistory);
-      document.getElementById("monthFilterInput").addEventListener("change", renderMonthHistory);
 
       window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
       document.getElementById("btnInstall").addEventListener("click", async () => {
@@ -2426,7 +1758,7 @@
       renderMenu();
       renderCart();
       updateCartMeta();
-      applyRoleAndAccess();
+      applyPortalAccess();
       if (getOrders().length) updateAllPreviews(getOrders()[0]);
     })();
   </script>
