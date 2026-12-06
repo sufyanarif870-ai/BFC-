@@ -262,6 +262,7 @@
 
     .item-cat { font-size: 0.72rem; color: var(--brand); font-weight: 700; }
     .item-name { font-size: 0.92rem; font-weight: 700; }
+    .item-sub { font-size: 0.75rem; color: var(--muted); }
     .item-price { font-size: 0.92rem; font-weight: 800; }
 
     .cart-row {
@@ -669,12 +670,12 @@
       </div>
     </section>
 
-    <!-- PORTAL 2: PURCHASER ADMIN (SIRF ORDER AMOUNTS DEKHNE KA PORTAL) -->
+    <!-- PORTAL 2: PURCHASER / CLIENT PORTAL (ORDER AMOUNTS + DEAL-BROKEN ITEMS + CHICKEN/MAYO/RECIPE) -->
     <section id="purchaserPortal" class="portal-view hidden">
       <div class="card">
-        <h2>Purchaser Admin — Order Amounts & Sale Hisab</h2>
+        <h2>Purchaser / Client Portal — Order Amounts & Sale Hisab</h2>
         <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-          Is link par sirf orders ki raqam (amount) aur setup-wise sale totals show hotay hain.
+          Is link par aaj ke orders ki raqam, kaunsa item (Zinger Burger, Pizza, Deals, etc.) kitna bika, aur kitni Chicken / Mayo / Recipe lagay uski poori tafseel show hoti hai.
         </p>
         <div class="kpi-grid">
           <div class="kpi"><div class="lbl">Total Orders Sale</div><div class="val" id="purTotalSale">Rs. 0</div></div>
@@ -694,6 +695,44 @@
               </tr>
             </thead>
             <tbody id="purchaserOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head-flex">
+          <h2>Deal-Broken Item Sold Report + Chicken / Mayo Consumption</h2>
+          <input id="purItemFilter" type="text" placeholder="Item search karein (e.g. Zinger, Pizza)..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item Name</th>
+                <th>Station</th>
+                <th>Qty Sold</th>
+                <th>Revenue</th>
+                <th>Chicken</th>
+                <th>Mayo</th>
+                <th>Other Recipe</th>
+              </tr>
+            </thead>
+            <tbody id="purBrokenItemsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Total Recipe & Material Consumption Summary</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ingredient / Material</th>
+                <th>Total Consumed (g / pcs)</th>
+              </tr>
+            </thead>
+            <tbody id="purRecipeUsageBody"></tbody>
           </table>
         </div>
       </div>
@@ -720,7 +759,7 @@
         </div>
 
         <div class="link-box">
-          <strong>Client Purchaser Link (Sirf Order Amounts):</strong>
+          <strong>Client Purchaser Link (Order Amounts + Items + Chicken/Mayo):</strong>
           <code id="linkPurchaserCode"></code>
           <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkPurchaserCode">Copy</button>
           <a id="linkPurchaserOpen" href="#" class="btn-ok rm-btn" style="text-decoration:none;">Open</a>
@@ -810,100 +849,175 @@
     (function () {
       const PORTAL_LABELS = {
         SELLER: "SELLER / OWNER PORTAL (Personal Admin)",
-        PURCHASER: "PURCHASER PORTAL (Order Amounts Only)",
+        PURCHASER: "PURCHASER / CLIENT PORTAL (Order Amounts, Items & Recipe)",
         RECEPTION: "RECEPTION PORTAL (Accept Order & Print Only)"
       };
 
       const MENU_ITEMS = [
-        { id: 1, name: "Deal 01 (Zinger Burger + Chicken Mayo Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450 },
-        { id: 2, name: "Deal 02 (1000 Island Zinger + Chicken Mayo Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 540 },
-        { id: 3, name: "Deal 03 (Crispy Sandwich + Chicken Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450 },
-        { id: 4, name: "Deal 04 (Club Sandwich + Beef Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450 },
-        { id: 5, name: "Deal 05 (Quarter Broast + Crispy Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 460 },
-        { id: 6, name: "Deal 06 (Chicken Roll + Malai Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 400 },
-        { id: 7, name: "Deal 07 (Beef Burger + Beef Tikka Boti + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 360 },
-        { id: 8, name: "Deal 08 (Quarter Broast + Chicken Reshmi Kabab + Roll + Drink)", cat: "Deals", station: "BBQ", price: 880 },
-        { id: 9, name: "Deal 09 (Quarter Leg Broast + Club Sandwich + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 550 },
-        { id: 10, name: "Deal 10 (1 Plate Reshmi Kabab + Beef Burger + Tikka Boti + Drink)", cat: "Deals", station: "BBQ", price: 1230 },
-        { id: 11, name: "Deal 11 (2 Zinger Burger + 2 Quarter Broast + 1.5L Drink)", cat: "Deals", station: "FAST_FOOD", price: 1250 },
-        { id: 12, name: "Deal 12 (Full Broast + Zinger Burger + 1.5L Drink + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 2440 },
-        { id: 13, name: "Deal 13 (Tikka Leg + Malai Boti + 3 Chapati + Salad Raita)", cat: "Deals", station: "BBQ", price: 660 },
-        { id: 14, name: "Deal 14 (Malai Boti + Tikka Boti + 3 Chapati + Salad Raita)", cat: "Deals", station: "BBQ", price: 760 },
-        { id: 15, name: "Deal 15 (Malai Tikka Leg + Beef Seekh Kabab + 2 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 690 },
-        { id: 16, name: "Deal 16 (Bihari Tikka Leg + Beef Gola Kabab + 2 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 1050 },
-        { id: 17, name: "Deal 17 (1 Plate Turkish Kabab + Beef Gola Kabab + 2 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 780 },
-        { id: 18, name: "Deal 18 (1 Plate Malai Boti + Turkish Kabab + Beef Seekh + Beef Boti + 3 Chapati)", cat: "Deals", station: "BBQ", price: 1400 },
-        { id: 101, name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 320 },
-        { id: 102, name: "Zinger Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 370 },
-        { id: 103, name: "Zinger Double Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 420 },
-        { id: 104, name: "Zinger 1000 Burger", cat: "Zinger", station: "FAST_FOOD", price: 360 },
-        { id: 105, name: "Zinger 1000 Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 410 },
-        { id: 106, name: "Zinger Pizza Burger", cat: "Zinger", station: "FAST_FOOD", price: 440 },
-        { id: 107, name: "Zinger Double Decker Burger", cat: "Zinger", station: "FAST_FOOD", price: 550 },
-        { id: 108, name: "Zinger Double Decker Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 600 },
-        { id: 109, name: "Mayo Masala Zinger", cat: "Zinger", station: "FAST_FOOD", price: 450 },
-        { id: 110, name: "Beef Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 380 },
-        { id: 111, name: "Beef Zinger Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 430 },
-        { id: 112, name: "Beef Zinger Double Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 490 },
-        { id: 113, name: "Crispy Zinger Roll", cat: "Zinger", station: "FAST_FOOD", price: 240 },
-        { id: 114, name: "Crispy Zinger Cheese Roll", cat: "Zinger", station: "FAST_FOOD", price: 300 },
-        { id: 115, name: "Crispy Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 440 },
-        { id: 116, name: "Masala Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 460 },
-        { id: 117, name: "Mayo Masala Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 480 },
-        { id: 201, name: "Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 450 },
-        { id: 202, name: "Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 400 },
-        { id: 203, name: "Tawa Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 550 },
-        { id: 204, name: "Tawa Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 480 },
-        { id: 205, name: "Bihari Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 500 },
-        { id: 206, name: "Bihari Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 450 },
-        { id: 207, name: "Malai Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 500 },
-        { id: 208, name: "Malai Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 450 },
-        { id: 209, name: "Green Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 500 },
-        { id: 210, name: "Green Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 450 },
-        { id: 211, name: "Balochi Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 550 },
-        { id: 212, name: "Balochi Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 480 },
-        { id: 213, name: "Chicken Boti Plate", cat: "BBQ", station: "BBQ", price: 420 },
-        { id: 214, name: "Beef Boti Plate", cat: "BBQ", station: "BBQ", price: 420 },
-        { id: 215, name: "Malai Boti Plate", cat: "BBQ", station: "BBQ", price: 450 },
-        { id: 216, name: "Beef Bihari Boti Plate", cat: "BBQ", station: "BBQ", price: 450 },
-        { id: 217, name: "Beef Seekh Kabab", cat: "BBQ", station: "BBQ", price: 380 },
-        { id: 218, name: "Beef Gola Kabab", cat: "BBQ", station: "BBQ", price: 420 },
-        { id: 219, name: "Reshmi Kabab", cat: "BBQ", station: "BBQ", price: 420 },
-        { id: 220, name: "Turkish Kabab", cat: "BBQ", station: "BBQ", price: 520 },
-        { id: 221, name: "Angara Kabab", cat: "BBQ", station: "BBQ", price: 580 },
-        { id: 222, name: "BBQ Club Sandwich", cat: "BBQ", station: "BBQ", price: 400 },
-        { id: 223, name: "BBQ Platter Large", cat: "BBQ", station: "BBQ", price: 2800 },
-        { id: 224, name: "Special Chapli Kabab (250g)", cat: "BBQ", station: "BBQ", price: 400 },
-        { id: 301, name: "Chicken Burger", cat: "Burgers", station: "FAST_FOOD", price: 250 },
-        { id: 302, name: "Chicken Cheese Burger", cat: "Burgers", station: "FAST_FOOD", price: 300 },
-        { id: 303, name: "Chicken Double Decker Burger", cat: "Burgers", station: "FAST_FOOD", price: 400 },
-        { id: 304, name: "Beef Burger", cat: "Burgers", station: "FAST_FOOD", price: 250 },
-        { id: 305, name: "Beef Cheese Burger", cat: "Burgers", station: "FAST_FOOD", price: 300 },
-        { id: 306, name: "Chicken Steak Burger", cat: "Burgers", station: "FAST_FOOD", price: 380 },
-        { id: 307, name: "Chicken Fajita Burger", cat: "Burgers", station: "FAST_FOOD", price: 430 },
-        { id: 308, name: "Crispy Steak", cat: "Burgers", station: "FAST_FOOD", price: 420 },
-        { id: 401, name: "Chicken Roll", cat: "Rolls", station: "FAST_FOOD", price: 170 },
-        { id: 402, name: "Chicken Mayo Roll", cat: "Rolls", station: "FAST_FOOD", price: 210 },
-        { id: 403, name: "Chicken Cheese Roll", cat: "Rolls", station: "FAST_FOOD", price: 220 },
-        { id: 404, name: "Malai Roll", cat: "Rolls", station: "FAST_FOOD", price: 200 },
-        { id: 405, name: "Beef Roll", cat: "Rolls", station: "FAST_FOOD", price: 190 },
-        { id: 406, name: "Beef Seekh Kabab Mayo Roll", cat: "Rolls", station: "FAST_FOOD", price: 200 },
-        { id: 407, name: "Chicken Fajita Roll", cat: "Rolls", station: "FAST_FOOD", price: 300 },
-        { id: 408, name: "Novita Roll", cat: "Rolls", station: "FAST_FOOD", price: 420 },
-        { id: 501, name: "Club Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 320 },
-        { id: 502, name: "Crispy Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 370 },
-        { id: 503, name: "Creamy Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 500 },
-        { id: 504, name: "Quarter Broast", cat: "Broast", station: "FAST_FOOD", price: 330 },
-        { id: 505, name: "Quarter Leg Broast", cat: "Broast", station: "FAST_FOOD", price: 330 },
-        { id: 506, name: "Half Broast", cat: "Broast", station: "FAST_FOOD", price: 700 },
-        { id: 507, name: "Full Broast", cat: "Broast", station: "FAST_FOOD", price: 1350 },
-        { id: 601, name: "Chicken Fajita Pizza (Regular)", cat: "Pizza & Fries", station: "FAST_FOOD", price: 700 },
-        { id: 602, name: "Pizza Fries (Regular)", cat: "Pizza & Fries", station: "FAST_FOOD", price: 300 },
-        { id: 603, name: "Loaded Fries", cat: "Pizza & Fries", station: "FAST_FOOD", price: 400 },
-        { id: 604, name: "Chicken Karahi (Half)", cat: "Karahi & Rice", station: "BBQ", price: 1100 },
-        { id: 605, name: "Chicken Karahi (Full)", cat: "Karahi & Rice", station: "BBQ", price: 2000 },
-        { id: 606, name: "Chicken Biryani (Pao)", cat: "Karahi & Rice", station: "BBQ", price: 150 },
-        { id: 607, name: "Beef Pulao (Pao)", cat: "Karahi & Rice", station: "BBQ", price: 200 }
+        {
+          id: 1, name: "Deal 01 (Zinger Burger + Chicken Mayo Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450,
+          breakdown: [{ name: "Zinger Burger", qty: 1 }, { name: "Chicken Mayo Roll", qty: 1 }],
+          recipe: { "Chicken (g)": 210, "Mayo (g)": 35, "Bun / Paratha (pcs)": 2, "Fries (g)": 100 }
+        },
+        {
+          id: 2, name: "Deal 02 (1000 Island Zinger + Chicken Mayo Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 540,
+          breakdown: [{ name: "Zinger 1000 Burger", qty: 1 }, { name: "Chicken Mayo Roll", qty: 1 }],
+          recipe: { "Chicken (g)": 220, "Mayo (g)": 40, "Bun / Paratha (pcs)": 2, "Fries (g)": 100 }
+        },
+        {
+          id: 3, name: "Deal 03 (Crispy Sandwich + Chicken Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450,
+          breakdown: [{ name: "Crispy Sandwich", qty: 1 }, { name: "Chicken Roll", qty: 1 }],
+          recipe: { "Chicken (g)": 190, "Mayo (g)": 30, "Bread / Paratha (pcs)": 2, "Fries (g)": 100 }
+        },
+        {
+          id: 4, name: "Deal 04 (Club Sandwich + Beef Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450,
+          breakdown: [{ name: "Club Sandwich", qty: 1 }, { name: "Beef Roll", qty: 1 }],
+          recipe: { "Chicken (g)": 100, "Beef Patty (g)": 100, "Mayo (g)": 30, "Fries (g)": 100 }
+        },
+        {
+          id: 5, name: "Deal 05 (Quarter Broast + Crispy Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 460,
+          breakdown: [{ name: "Quarter Broast", qty: 1 }, { name: "Crispy Roll", qty: 1 }],
+          recipe: { "Chicken (g)": 320, "Mayo (g)": 20, "Fries (g)": 100 }
+        },
+        {
+          id: 6, name: "Deal 06 (Chicken Roll + Malai Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 400,
+          breakdown: [{ name: "Chicken Roll", qty: 1 }, { name: "Malai Roll", qty: 1 }],
+          recipe: { "Chicken (g)": 180, "Mayo / Cream (g)": 35, "Bun / Paratha (pcs)": 2, "Fries (g)": 100 }
+        },
+        {
+          id: 7, name: "Deal 07 (Beef Burger + Beef Tikka Boti + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 360,
+          breakdown: [{ name: "Beef Burger", qty: 1 }, { name: "Beef Tikka Boti", qty: 1 }],
+          recipe: { "Beef Patty (g)": 220, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1, "Fries (g)": 100 }
+        },
+        {
+          id: 8, name: "Deal 08 (Quarter Broast + Chicken Reshmi Kabab + Roll + Drink)", cat: "Deals", station: "BBQ", price: 880,
+          breakdown: [{ name: "Quarter Broast", qty: 1 }, { name: "Reshmi Kabab", qty: 1 }, { name: "Chicken Roll", qty: 1 }],
+          recipe: { "Chicken (g)": 480, "Mayo (g)": 25, "Fries (g)": 120 }
+        },
+        {
+          id: 9, name: "Deal 09 (Quarter Leg Broast + Club Sandwich + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 550,
+          breakdown: [{ name: "Quarter Leg Broast", qty: 1 }, { name: "Club Sandwich", qty: 1 }],
+          recipe: { "Chicken (g)": 340, "Mayo (g)": 30, "Fries (g)": 100 }
+        },
+        {
+          id: 10, name: "Deal 10 (1 Plate Reshmi Kabab + Beef Burger + Tikka Boti + Drink)", cat: "Deals", station: "BBQ", price: 1230,
+          breakdown: [{ name: "Reshmi Kabab", qty: 1 }, { name: "Beef Burger", qty: 1 }, { name: "Tikka Boti", qty: 1 }],
+          recipe: { "Chicken (g)": 240, "Beef Patty (g)": 160, "Mayo (g)": 20 }
+        },
+        {
+          id: 11, name: "Deal 11 (2 Zinger Burger + 2 Quarter Broast + 1.5L Drink)", cat: "Deals", station: "FAST_FOOD", price: 1250,
+          breakdown: [{ name: "Zinger Burger", qty: 2 }, { name: "Quarter Broast", qty: 2 }],
+          recipe: { "Chicken (g)": 760, "Mayo (g)": 40, "Bun / Paratha (pcs)": 2 }
+        },
+        {
+          id: 12, name: "Deal 12 (Full Broast + Zinger Burger + 1.5L Drink + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 2440,
+          breakdown: [{ name: "Full Broast", qty: 1 }, { name: "Zinger Burger", qty: 1 }],
+          recipe: { "Chicken (g)": 1120, "Mayo (g)": 30, "Bun / Paratha (pcs)": 1, "Fries (g)": 150 }
+        },
+        {
+          id: 13, name: "Deal 13 (Tikka Leg + Malai Boti + 3 Chapati + Salad Raita)", cat: "Deals", station: "BBQ", price: 660,
+          breakdown: [{ name: "Tikka Leg", qty: 1 }, { name: "Malai Boti", qty: 1 }],
+          recipe: { "Chicken (g)": 400, "Mayo / Cream (g)": 25, "Bun / Paratha (pcs)": 3 }
+        },
+        {
+          id: 14, name: "Deal 14 (Malai Boti + Tikka Boti + 3 Chapati + Salad Raita)", cat: "Deals", station: "BBQ", price: 760,
+          breakdown: [{ name: "Malai Boti", qty: 1 }, { name: "Tikka Boti", qty: 1 }],
+          recipe: { "Chicken (g)": 420, "Mayo / Cream (g)": 30, "Bun / Paratha (pcs)": 3 }
+        },
+        {
+          id: 15, name: "Deal 15 (Malai Tikka Leg + Beef Seekh Kabab + 2 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 690,
+          breakdown: [{ name: "Malai Tikka Leg", qty: 1 }, { name: "Beef Seekh Kabab", qty: 1 }],
+          recipe: { "Chicken (g)": 260, "Beef Patty (g)": 140, "Mayo / Cream (g)": 20, "Bun / Paratha (pcs)": 2 }
+        },
+        {
+          id: 16, name: "Deal 16 (Bihari Tikka Leg + Beef Gola Kabab + 2 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 1050,
+          breakdown: [{ name: "Bihari Tikka Leg", qty: 1 }, { name: "Beef Gola Kabab", qty: 1 }],
+          recipe: { "Chicken (g)": 260, "Beef Patty (g)": 150, "Bun / Paratha (pcs)": 2 }
+        },
+        {
+          id: 17, name: "Deal 17 (1 Plate Turkish Kabab + Beef Gola Kabab + 2 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 780,
+          breakdown: [{ name: "Turkish Kabab", qty: 1 }, { name: "Beef Gola Kabab", qty: 1 }],
+          recipe: { "Beef Patty (g)": 280, "Bun / Paratha (pcs)": 2 }
+        },
+        {
+          id: 18, name: "Deal 18 (1 Plate Malai Boti + Turkish Kabab + Beef Seekh + Beef Boti + 3 Chapati)", cat: "Deals", station: "BBQ", price: 1400,
+          breakdown: [{ name: "Malai Boti", qty: 1 }, { name: "Turkish Kabab", qty: 1 }, { name: "Beef Seekh Kabab", qty: 1 }],
+          recipe: { "Chicken (g)": 240, "Beef Patty (g)": 320, "Mayo / Cream (g)": 25, "Bun / Paratha (pcs)": 3 }
+        },
+
+        { id: 101, name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 320, recipe: { "Chicken (g)": 120, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
+        { id: 102, name: "Zinger Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 370, recipe: { "Chicken (g)": 120, "Mayo (g)": 20, "Cheese (g)": 25, "Bun / Paratha (pcs)": 1 } },
+        { id: 103, name: "Zinger Double Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 420, recipe: { "Chicken (g)": 140, "Mayo (g)": 25, "Cheese (g)": 45, "Bun / Paratha (pcs)": 1 } },
+        { id: 104, name: "Zinger 1000 Burger", cat: "Zinger", station: "FAST_FOOD", price: 360, recipe: { "Chicken (g)": 130, "Mayo (g)": 25, "Bun / Paratha (pcs)": 1 } },
+        { id: 105, name: "Zinger 1000 Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 410, recipe: { "Chicken (g)": 130, "Mayo (g)": 25, "Cheese (g)": 25, "Bun / Paratha (pcs)": 1 } },
+        { id: 106, name: "Zinger Pizza Burger", cat: "Zinger", station: "FAST_FOOD", price: 440, recipe: { "Chicken (g)": 140, "Mayo (g)": 25, "Cheese (g)": 35, "Bun / Paratha (pcs)": 1 } },
+        { id: 107, name: "Zinger Double Decker Burger", cat: "Zinger", station: "FAST_FOOD", price: 550, recipe: { "Chicken (g)": 220, "Mayo (g)": 30, "Bun / Paratha (pcs)": 1 } },
+        { id: 108, name: "Zinger Double Decker Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 600, recipe: { "Chicken (g)": 220, "Mayo (g)": 30, "Cheese (g)": 30, "Bun / Paratha (pcs)": 1 } },
+        { id: 109, name: "Mayo Masala Zinger", cat: "Zinger", station: "FAST_FOOD", price: 450, recipe: { "Chicken (g)": 130, "Mayo (g)": 30, "Bun / Paratha (pcs)": 1 } },
+        { id: 110, name: "Beef Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 380, recipe: { "Beef Patty (g)": 140, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
+        { id: 111, name: "Beef Zinger Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 430, recipe: { "Beef Patty (g)": 140, "Mayo (g)": 20, "Cheese (g)": 25, "Bun / Paratha (pcs)": 1 } },
+        { id: 112, name: "Beef Zinger Double Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 490, recipe: { "Beef Patty (g)": 220, "Mayo (g)": 30, "Cheese (g)": 40, "Bun / Paratha (pcs)": 1 } },
+        { id: 113, name: "Crispy Zinger Roll", cat: "Zinger", station: "FAST_FOOD", price: 240, recipe: { "Chicken (g)": 100, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
+        { id: 114, name: "Crispy Zinger Cheese Roll", cat: "Zinger", station: "FAST_FOOD", price: 300, recipe: { "Chicken (g)": 100, "Mayo (g)": 15, "Cheese (g)": 20, "Bun / Paratha (pcs)": 1 } },
+        { id: 115, name: "Crispy Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 440, recipe: { "Chicken (g)": 180, "Mayo (g)": 20 } },
+        { id: 116, name: "Masala Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 460, recipe: { "Chicken (g)": 180, "Mayo (g)": 20 } },
+        { id: 117, name: "Mayo Masala Zinger Steak", cat: "Zinger", station: "FAST_FOOD", price: 480, recipe: { "Chicken (g)": 180, "Mayo (g)": 30 } },
+
+        { id: 201, name: "Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 450, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 20 } },
+        { id: 202, name: "Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 400, recipe: { "Chicken (g)": 220, "Oil / Ghee (g)": 20 } },
+        { id: 203, name: "Tawa Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 550, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 30 } },
+        { id: 204, name: "Tawa Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 480, recipe: { "Chicken (g)": 220, "Oil / Ghee (g)": 30 } },
+        { id: 205, name: "Bihari Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 500, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 25 } },
+        { id: 206, name: "Bihari Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 450, recipe: { "Chicken (g)": 220, "Oil / Ghee (g)": 25 } },
+        { id: 207, name: "Malai Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 500, recipe: { "Chicken (g)": 250, "Mayo / Cream (g)": 30 } },
+        { id: 208, name: "Malai Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 450, recipe: { "Chicken (g)": 220, "Mayo / Cream (g)": 30 } },
+        { id: 209, name: "Green Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 500, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 20 } },
+        { id: 210, name: "Green Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 450, recipe: { "Chicken (g)": 220, "Oil / Ghee (g)": 20 } },
+        { id: 211, name: "Balochi Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 550, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 25 } },
+        { id: 212, name: "Balochi Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 480, recipe: { "Chicken (g)": 220, "Oil / Ghee (g)": 25 } },
+        { id: 213, name: "Chicken Boti Plate", cat: "BBQ", station: "BBQ", price: 420, recipe: { "Chicken (g)": 240, "Oil / Ghee (g)": 20 } },
+        { id: 214, name: "Beef Boti Plate", cat: "BBQ", station: "BBQ", price: 420, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } },
+        { id: 215, name: "Malai Boti Plate", cat: "BBQ", station: "BBQ", price: 450, recipe: { "Chicken (g)": 240, "Mayo / Cream (g)": 30 } },
+        { id: 216, name: "Beef Bihari Boti Plate", cat: "BBQ", station: "BBQ", price: 450, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } },
+        { id: 217, name: "Beef Seekh Kabab", cat: "BBQ", station: "BBQ", price: 380, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } },
+        { id: 218, name: "Beef Gola Kabab", cat: "BBQ", station: "BBQ", price: 420, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } },
+        { id: 219, name: "Reshmi Kabab", cat: "BBQ", station: "BBQ", price: 420, recipe: { "Chicken (g)": 220, "Mayo / Cream (g)": 20 } },
+        { id: 220, name: "Turkish Kabab", cat: "BBQ", station: "BBQ", price: 520, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } },
+        { id: 221, name: "Angara Kabab", cat: "BBQ", station: "BBQ", price: 580, recipe: { "Beef Patty (g)": 250, "Oil / Ghee (g)": 25 } },
+        { id: 222, name: "BBQ Club Sandwich", cat: "BBQ", station: "BBQ", price: 400, recipe: { "Chicken (g)": 160, "Mayo (g)": 25 } },
+        { id: 223, name: "BBQ Platter Large", cat: "BBQ", station: "BBQ", price: 2800, recipe: { "Chicken (g)": 800, "Beef Patty (g)": 500, "Mayo / Cream (g)": 60 } },
+        { id: 224, name: "Special Chapli Kabab (250g)", cat: "BBQ", station: "BBQ", price: 400, recipe: { "Beef Patty (g)": 250, "Oil / Ghee (g)": 30 } },
+
+        { id: 301, name: "Chicken Burger", cat: "Burgers", station: "FAST_FOOD", price: 250, recipe: { "Chicken (g)": 100, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
+        { id: 302, name: "Chicken Cheese Burger", cat: "Burgers", station: "FAST_FOOD", price: 300, recipe: { "Chicken (g)": 100, "Mayo (g)": 15, "Cheese (g)": 20, "Bun / Paratha (pcs)": 1 } },
+        { id: 303, name: "Chicken Double Decker Burger", cat: "Burgers", station: "FAST_FOOD", price: 400, recipe: { "Chicken (g)": 190, "Mayo (g)": 25, "Bun / Paratha (pcs)": 1 } },
+        { id: 304, name: "Beef Burger", cat: "Burgers", station: "FAST_FOOD", price: 250, recipe: { "Beef Patty (g)": 120, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
+        { id: 305, name: "Beef Cheese Burger", cat: "Burgers", station: "FAST_FOOD", price: 300, recipe: { "Beef Patty (g)": 120, "Mayo (g)": 15, "Cheese (g)": 20, "Bun / Paratha (pcs)": 1 } },
+        { id: 306, name: "Chicken Steak Burger", cat: "Burgers", station: "FAST_FOOD", price: 380, recipe: { "Chicken (g)": 150, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
+        { id: 307, name: "Chicken Fajita Burger", cat: "Burgers", station: "FAST_FOOD", price: 430, recipe: { "Chicken (g)": 150, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
+        { id: 308, name: "Crispy Steak", cat: "Burgers", station: "FAST_FOOD", price: 420, recipe: { "Chicken (g)": 180, "Mayo (g)": 20 } },
+        { id: 401, name: "Chicken Roll", cat: "Rolls", station: "FAST_FOOD", price: 170, recipe: { "Chicken (g)": 85, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
+        { id: 402, name: "Chicken Mayo Roll", cat: "Rolls", station: "FAST_FOOD", price: 210, recipe: { "Chicken (g)": 90, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
+        { id: 403, name: "Chicken Cheese Roll", cat: "Rolls", station: "FAST_FOOD", price: 220, recipe: { "Chicken (g)": 90, "Mayo (g)": 15, "Cheese (g)": 20, "Bun / Paratha (pcs)": 1 } },
+        { id: 404, name: "Malai Roll", cat: "Rolls", station: "FAST_FOOD", price: 200, recipe: { "Chicken (g)": 90, "Mayo / Cream (g)": 20, "Bun / Paratha (pcs)": 1 } },
+        { id: 405, name: "Beef Roll", cat: "Rolls", station: "FAST_FOOD", price: 190, recipe: { "Beef Patty (g)": 95, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
+        { id: 406, name: "Beef Seekh Kabab Mayo Roll", cat: "Rolls", station: "FAST_FOOD", price: 200, recipe: { "Beef Patty (g)": 100, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
+        { id: 407, name: "Chicken Fajita Roll", cat: "Rolls", station: "FAST_FOOD", price: 300, recipe: { "Chicken (g)": 110, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
+        { id: 408, name: "Novita Roll", cat: "Rolls", station: "FAST_FOOD", price: 420, recipe: { "Chicken (g)": 130, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
+        { id: 501, name: "Club Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 320, recipe: { "Chicken (g)": 120, "Mayo (g)": 25 } },
+        { id: 502, name: "Crispy Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 370, recipe: { "Chicken (g)": 130, "Mayo (g)": 20 } },
+        { id: 503, name: "Creamy Sandwich", cat: "Sandwiches", station: "FAST_FOOD", price: 500, recipe: { "Chicken (g)": 140, "Mayo / Cream (g)": 35 } },
+        { id: 504, name: "Quarter Broast", cat: "Broast", station: "FAST_FOOD", price: 330, recipe: { "Chicken (g)": 240, "Oil / Ghee (g)": 25 } },
+        { id: 505, name: "Quarter Leg Broast", cat: "Broast", station: "FAST_FOOD", price: 330, recipe: { "Chicken (g)": 240, "Oil / Ghee (g)": 25 } },
+        { id: 506, name: "Half Broast", cat: "Broast", station: "FAST_FOOD", price: 700, recipe: { "Chicken (g)": 500, "Oil / Ghee (g)": 45 } },
+        { id: 507, name: "Full Broast", cat: "Broast", station: "FAST_FOOD", price: 1350, recipe: { "Chicken (g)": 1000, "Oil / Ghee (g)": 80 } },
+        { id: 601, name: "Chicken Fajita Pizza (Regular)", cat: "Pizza & Fries", station: "FAST_FOOD", price: 700, recipe: { "Chicken (g)": 140, "Cheese (g)": 90 } },
+        { id: 602, name: "Pizza Fries (Regular)", cat: "Pizza & Fries", station: "FAST_FOOD", price: 300, recipe: { "Fries (g)": 180, "Cheese (g)": 40 } },
+        { id: 603, name: "Loaded Fries", cat: "Pizza & Fries", station: "FAST_FOOD", price: 400, recipe: { "Fries (g)": 200, "Chicken (g)": 80, "Mayo (g)": 30 } },
+        { id: 604, name: "Chicken Karahi (Half)", cat: "Karahi & Rice", station: "BBQ", price: 1100, recipe: { "Chicken (g)": 550, "Oil / Ghee (g)": 90 } },
+        { id: 605, name: "Chicken Karahi (Full)", cat: "Karahi & Rice", station: "BBQ", price: 2000, recipe: { "Chicken (g)": 1050, "Oil / Ghee (g)": 150 } },
+        { id: 606, name: "Chicken Biryani (Pao)", cat: "Karahi & Rice", station: "BBQ", price: 150, recipe: { "Chicken (g)": 90, "Oil / Ghee (g)": 20 } },
+        { id: 607, name: "Beef Pulao (Pao)", cat: "Karahi & Rice", station: "BBQ", price: 200, recipe: { "Beef Patty (g)": 100, "Oil / Ghee (g)": 20 } }
       ];
 
       const DEFAULT_CLIENTS = [
@@ -1305,12 +1419,16 @@
         const list = currentCategory === "All" ? MENU_ITEMS : MENU_ITEMS.filter((m) => m.cat === currentCategory);
         grid.innerHTML = "";
         list.forEach((item) => {
+          const recText = Object.entries(item.recipe || {})
+            .map(([k, v]) => `${k.replace(" (g)", "g").replace(" / Paratha (pcs)", "")}: ${v}`)
+            .join(", ");
           const card = document.createElement("div");
           card.className = "item-card";
           card.innerHTML = `
             <div>
               <div class="item-cat">${item.cat} • ${item.station === "BBQ" ? "BBQ" : "FAST FOOD"}</div>
               <div class="item-name">${item.name}</div>
+              ${recText ? `<div class="item-sub">${recText}</div>` : ""}
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <span class="item-price">${formatRs(item.price)}</span>
@@ -1368,6 +1486,95 @@
           wrap.appendChild(row);
         });
         document.getElementById("cartTotalLbl").textContent = formatRs(total);
+      }
+
+      function addRecipeToMap(targetMap, recipeObj, multiplier) {
+        Object.entries(recipeObj || {}).forEach(([ing, val]) => {
+          targetMap[ing] = (targetMap[ing] || 0) + Number(val || 0) * multiplier;
+        });
+      }
+
+      function formatRecipeBuckets(recMap) {
+        let chicken = 0;
+        let mayo = 0;
+        const others = [];
+
+        Object.entries(recMap || {}).forEach(([ing, amt]) => {
+          if (!amt) return;
+          const lower = ing.toLowerCase();
+          if (lower.includes("chicken")) {
+            chicken += amt;
+          } else if (lower.includes("mayo")) {
+            mayo += amt;
+          } else {
+            others.push(`${ing.replace(" (g)", "g").replace(" / Paratha (pcs)", "")}: ${amt}`);
+          }
+        });
+
+        return {
+          chickenText: chicken ? `${chicken}g` : "-",
+          mayoText: mayo ? `${mayo}g` : "-",
+          otherText: others.length ? others.join(", ") : "-"
+        };
+      }
+
+      function explodeOrderItems(items) {
+        const broken = {};
+        const recipeTotals = {};
+
+        items.forEach((it) => {
+          const menuObj = MENU_ITEMS.find((m) => m.id === it.id) || it;
+          const q = Number(it.qty || 1);
+
+          addRecipeToMap(recipeTotals, menuObj.recipe, q);
+
+          if (Array.isArray(menuObj.breakdown) && menuObj.breakdown.length) {
+            const perSubShare = (Number(menuObj.price || 0) * q) / menuObj.breakdown.length;
+            const totalSubUnits = menuObj.breakdown.reduce((sum, s) => sum + Number(s.qty || 1), 0) || 1;
+
+            menuObj.breakdown.forEach((sub) => {
+              const subQty = Number(sub.qty || 1) * q;
+              const subMenu = MENU_ITEMS.find((m) => m.name.toLowerCase() === String(sub.name).toLowerCase());
+              const subRecipe = {};
+              if (subMenu && subMenu.recipe) {
+                addRecipeToMap(subRecipe, subMenu.recipe, subQty);
+              } else {
+                const ratio = (Number(sub.qty || 1) * q) / (totalSubUnits * q);
+                Object.entries(menuObj.recipe || {}).forEach(([ing, v]) => {
+                  subRecipe[ing] = Math.round(Number(v || 0) * q * ratio);
+                });
+              }
+
+              if (!broken[sub.name]) {
+                broken[sub.name] = {
+                  name: sub.name,
+                  station: subMenu ? subMenu.station : (menuObj.station || "FAST_FOOD"),
+                  qty: 0,
+                  revenue: 0,
+                  recMap: {}
+                };
+              }
+              broken[sub.name].qty += subQty;
+              broken[sub.name].revenue += perSubShare;
+              addRecipeToMap(broken[sub.name].recMap, subRecipe, 1);
+            });
+          } else {
+            if (!broken[menuObj.name]) {
+              broken[menuObj.name] = {
+                name: menuObj.name,
+                station: menuObj.station || "FAST_FOOD",
+                qty: 0,
+                revenue: 0,
+                recMap: {}
+              };
+            }
+            broken[menuObj.name].qty += q;
+            broken[menuObj.name].revenue += Number(menuObj.price || 0) * q;
+            addRecipeToMap(broken[menuObj.name].recMap, menuObj.recipe, q);
+          }
+        });
+
+        return { broken, recipeTotals };
       }
 
       function buildSlipData(order, mode) {
@@ -1528,6 +1735,8 @@
       function renderPurchaserAmounts() {
         const orders = getOrders();
         let total = 0, fam = 0, onl = 0, cash = 0;
+        const allBroken = {};
+        const allRecipe = {};
 
         orders.forEach((o) => {
           const amt = Number(o.total || 0);
@@ -1535,6 +1744,20 @@
           if (o.setup === "FAMILY") fam += amt;
           else if (o.setup === "ONLINE") onl += amt;
           else if (o.setup === "CASH") cash += amt;
+
+          const exp = explodeOrderItems(o.items || []);
+          Object.values(exp.broken).forEach((b) => {
+            if (!allBroken[b.name]) {
+              allBroken[b.name] = { ...b, recMap: { ...(b.recMap || {}) } };
+            } else {
+              allBroken[b.name].qty += b.qty;
+              allBroken[b.name].revenue += b.revenue;
+              addRecipeToMap(allBroken[b.name].recMap, b.recMap, 1);
+            }
+          });
+          Object.entries(exp.recipeTotals).forEach(([k, v]) => {
+            allRecipe[k] = (allRecipe[k] || 0) + v;
+          });
         });
 
         document.getElementById("purTotalSale").textContent = formatRs(total);
@@ -1545,17 +1768,41 @@
         const body = document.getElementById("purchaserOrdersBody");
         if (!orders.length) {
           body.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Abhi koi order amount record nahi hai.</td></tr>';
-          return;
+        } else {
+          body.innerHTML = orders.map((o) => `
+            <tr>
+              <td><strong>#${o.id}</strong></td>
+              <td>${o.time}</td>
+              <td>${o.meta}</td>
+              <td>${o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}</td>
+              <td><strong>${formatRs(o.total)}</strong></td>
+            </tr>
+          `).join("");
         }
-        body.innerHTML = orders.map((o) => `
-          <tr>
-            <td><strong>#${o.id}</strong></td>
-            <td>${o.time}</td>
-            <td>${o.meta}</td>
-            <td>${o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}</td>
-            <td><strong>${formatRs(o.total)}</strong></td>
-          </tr>
-        `).join("");
+
+        const q = String(document.getElementById("purItemFilter").value || "").trim().toLowerCase();
+        const bRows = Object.values(allBroken).filter((x) => !q || x.name.toLowerCase().includes(q));
+        document.getElementById("purBrokenItemsBody").innerHTML = bRows.length
+          ? bRows.map((x) => {
+              const buckets = formatRecipeBuckets(x.recMap);
+              return `
+                <tr>
+                  <td><strong>${x.name}</strong></td>
+                  <td>${x.station}</td>
+                  <td><strong>${x.qty}</strong></td>
+                  <td>${formatRs(Math.round(x.revenue))}</td>
+                  <td><strong>${buckets.chickenText}</strong></td>
+                  <td><strong>${buckets.mayoText}</strong></td>
+                  <td>${buckets.otherText}</td>
+                </tr>
+              `;
+            }).join("")
+          : '<tr><td colspan="7" style="color:var(--muted);">Aaj koi item sale nahi hui.</td></tr>';
+
+        const rRows = Object.entries(allRecipe);
+        document.getElementById("purRecipeUsageBody").innerHTML = rRows.length
+          ? rRows.map(([ing, val]) => `<tr><td><strong>${ing}</strong></td><td><strong>${val}</strong></td></tr>`).join("")
+          : '<tr><td colspan="2" style="color:var(--muted);">Aaj koi recipe usage record nahi hai.</td></tr>';
       }
 
       function renderSellerAdmin() {
@@ -1594,6 +1841,8 @@
         syncUrlState();
         applyPortalAccess();
       });
+
+      document.getElementById("purItemFilter").addEventListener("input", renderPurchaserAmounts);
 
       document.addEventListener("click", (e) => {
         const copyBtn = e.target.closest(".copy-link-btn");
