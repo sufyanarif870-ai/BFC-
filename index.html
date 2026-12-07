@@ -697,6 +697,7 @@
       <div class="card">
         <div class="card-head-flex">
           <h3>Accepted Orders Queue (Synced)</h3>
+          <button type="button" class="btn-del rm-btn" id="btnDeleteAllOrders">Delete All Orders (Zero)</button>
         </div>
         <div id="ordersList"></div>
       </div>
@@ -705,7 +706,10 @@
     <!-- PORTAL 3: CLIENT / PURCHASER PORTAL -->
     <section id="purchaserPortal" class="portal-view hidden">
       <div class="card">
-        <h2>Client / Purchaser Portal — Order Amounts & Sale Hisab</h2>
+        <div class="card-head-flex">
+          <h2>Client / Purchaser Portal — Order Amounts & Sale Hisab</h2>
+          <button type="button" class="btn-del rm-btn" id="btnPurDeleteAllOrders">Delete All Orders (Zero)</button>
+        </div>
         <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
           Is link par aaj ke orders ki raqam, kaunsa item (Zinger Burger, Pizza, Deals, etc.) kitna bika, aur kitni Chicken / Mayo / Recipe lagay uski poori tafseel show hoti hai.
         </p>
@@ -724,6 +728,7 @@
                 <th>Setup & Details</th>
                 <th>Items</th>
                 <th>Order Amount (Rs.)</th>
+                <th>Delete</th>
               </tr>
             </thead>
             <tbody id="purchaserOrdersBody"></tbody>
@@ -846,7 +851,7 @@
       <div class="card">
         <div class="card-head-flex">
           <h3>Clients Subscription & URLs</h3>
-          <button type="button" class="btn-del" id="btnWipeActiveBranchData">Delete Current Branch Orders & Numbers</button>
+          <button type="button" class="btn-del" id="btnWipeActiveBranchData">Reset Current Branch to Zero (Delete All Orders & Numbers)</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -1189,7 +1194,7 @@
             isApplyingRemote = false;
             renderClientSelect();
             applyPortalAccess();
-            if (getOrders().length) updateAllPreviews(getOrders()[0]);
+            updateAllPreviews(getOrders()[0] || null);
           } else {
             await pushBranchStateToCloud();
           }
@@ -1215,6 +1220,28 @@
       function todayIso() { return new Date().toISOString().slice(0, 10); }
       function formatRs(n) { return "Rs. " + Number(n || 0).toLocaleString(); }
       function normalizePhone(raw) { return String(raw || "").replace(/[^0-9+]/g, "").trim(); }
+
+      function deleteSingleOrder(orderId) {
+        const idStr = String(orderId);
+        if (!confirm(`Kya aap Order #${idStr} delete karna chahte hain?`)) return;
+        const updated = getOrders().filter((o) => String(o.id) !== idStr);
+        setOrdersLocal(updated);
+        pushBranchStateToCloud();
+        updateAllPreviews(updated[0] || null);
+        renderOrders();
+        renderPurchaserAmounts();
+      }
+
+      function deleteAllOrdersForBranch() {
+        const branch = getActiveClient();
+        if (!confirm(`Kya aap "${branch.name}" ke saare test orders delete karke total sale ZERO karna chahte hain?`)) return;
+        setOrdersLocal([]);
+        pushBranchStateToCloud();
+        updateAllPreviews(null);
+        renderOrders();
+        renderPurchaserAmounts();
+        alert("Saare orders delete ho gaye — ab total sale ZERO hai.");
+      }
 
       function buildAppUrl(clientId, portalSlug) {
         const u = new URL(window.location.href);
@@ -1897,6 +1924,7 @@
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn-soft load-kot-btn" data-id="${o.id}">Load Slips</button>
               <button type="button" class="btn-primary quick-print-btn" data-id="${o.id}">Print Slip</button>
+              <button type="button" class="btn-del del-order-btn" data-id="${o.id}">Delete</button>
             </div>
           </div>
         `).join("");
@@ -1937,7 +1965,7 @@
 
         const body = document.getElementById("purchaserOrdersBody");
         if (!orders.length) {
-          body.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Abhi koi order amount record nahi hai.</td></tr>';
+          body.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Abhi koi order amount record nahi hai.</td></tr>';
         } else {
           body.innerHTML = orders.map((o) => `
             <tr>
@@ -1946,6 +1974,7 @@
               <td>${o.meta}</td>
               <td>${o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}</td>
               <td><strong>${formatRs(o.total)}</strong></td>
+              <td><button type="button" class="btn-del rm-btn del-order-btn" data-id="${o.id}">Del</button></td>
             </tr>
           `).join("");
         }
@@ -2066,6 +2095,12 @@
           return;
         }
 
+        const delOrderBtn = e.target.closest(".del-order-btn");
+        if (delOrderBtn) {
+          deleteSingleOrder(delOrderBtn.getAttribute("data-id"));
+          return;
+        }
+
         const saveLocBtn = e.target.closest(".save-loc-btn");
         if (saveLocBtn) {
           const ph = normalizePhone(saveLocBtn.getAttribute("data-phone"));
@@ -2180,6 +2215,9 @@
         handleOnlinePhoneLookup(false);
       });
 
+      document.getElementById("btnDeleteAllOrders").addEventListener("click", deleteAllOrdersForBranch);
+      document.getElementById("btnPurDeleteAllOrders").addEventListener("click", deleteAllOrdersForBranch);
+
       document.getElementById("btnQuickAddCustomer").addEventListener("click", () => {
         document.getElementById("quickCustomerSection").classList.toggle("hidden");
       });
@@ -2214,14 +2252,16 @@
 
       document.getElementById("btnWipeActiveBranchData").addEventListener("click", () => {
         const branch = getActiveClient();
-        if (!confirm(`Kya aap "${branch.name}" ka saara data delete karna chahte hain?`)) return;
+        if (!confirm(`Kya aap "${branch.name}" ka saara data (orders + online numbers) zero karna chahte hain?`)) return;
         setOrdersLocal([]);
         setOnlineCustLocal([]);
         pushBranchStateToCloud();
         updateAllPreviews(null);
+        renderOrders();
+        renderPurchaserAmounts();
         renderOnlineCustomersPortal();
         renderSellerAdmin();
-        alert("Current branch ka data delete ho gaya.");
+        alert("Current branch ka saara data ZERO ho gaya hai.");
       });
 
       document.getElementById("addClientForm").addEventListener("submit", (e) => {
