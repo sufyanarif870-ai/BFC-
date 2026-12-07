@@ -500,7 +500,7 @@
   <main class="container">
     <div class="status-strip">
       <span id="statusBranchText">Branch: BFC Food Center</span>
-      <span id="statusPortalText">Portal: RECEPTION (Family & Cash Counter)</span>
+      <span id="statusPortalText">Portal: RECEPTION (Family Setup)</span>
       <span id="statusSyncText">Sync: Connecting...</span>
     </div>
 
@@ -701,7 +701,7 @@
       <div class="card">
         <div class="card-head-flex">
           <h3 id="ordersQueueTitle">Accepted Orders Queue (Synced)</h3>
-          <button type="button" class="btn-del rm-btn" id="btnDeleteAllOrders">Delete All Orders (Zero)</button>
+          <button type="button" class="btn-del rm-btn" id="btnDeleteAllOrders">Delete Orders (Zero)</button>
         </div>
         <div id="ordersList"></div>
       </div>
@@ -960,7 +960,7 @@
         SELLER: "SELLER / OWNER PORTAL (Personal Admin)",
         PURCHASER: "CLIENT / PURCHASER PORTAL (Daily/Monthly Closing, Early Selling & Recipe)",
         ONLINE: "ONLINE ORDER PORTAL (Online Orders Only)",
-        RECEPTION: "RECEPTION PORTAL (Family & Cash Orders Only)"
+        RECEPTION: "RECEPTION PORTAL (Separate Family & Cash Orders)"
       };
 
       const MENU_ITEMS = [
@@ -1216,7 +1216,7 @@
           return all.filter((o) => o.setup === "ONLINE");
         }
         if (activePortal === "RECEPTION") {
-          return all.filter((o) => o.setup === "FAMILY" || o.setup === "CASH");
+          return all.filter((o) => o.setup === recSetup);
         }
         return all;
       }
@@ -1339,14 +1339,15 @@
           return;
         }
         if (activePortal === "RECEPTION") {
-          if (!confirm(`Kya aap "${branch.name}" ke saare FAMILY & CASH (Reception) orders delete karna chahte hain?`)) return;
-          const remaining = getOrders().filter((o) => o.setup === "ONLINE");
+          const label = recSetup === "CASH" ? "CASH COUNTER" : "FAMILY SETUP";
+          if (!confirm(`Kya aap "${branch.name}" ke saare ${label} orders delete karna chahte hain?`)) return;
+          const remaining = getOrders().filter((o) => o.setup !== recSetup);
           setOrdersLocal(remaining);
           pushBranchStateToCloud();
           updateAllPreviews(null);
           renderOrders();
           renderPurchaserAmounts();
-          alert("Saare Reception (Family & Cash) orders delete ho gaye.");
+          alert(`Saare ${label} orders delete ho gaye.`);
           return;
         }
         if (!confirm(`Kya aap "${branch.name}" ke saare test orders delete karke total sale ZERO karna chahte hain?`)) return;
@@ -1658,7 +1659,9 @@
         document.getElementById("hdrTitle").textContent = `${client.name} — POS`;
         document.getElementById("statusBranchText").textContent =
           `Branch: ${client.name} (${client.id}) • Status: ${isBlocked(client) ? "LOCKED/EXPIRED" : "ACTIVE"}`;
-        document.getElementById("statusPortalText").textContent = PORTAL_LABELS[activePortal];
+        document.getElementById("statusPortalText").textContent = activePortal === "RECEPTION"
+          ? `RECEPTION PORTAL (${recSetup === "CASH" ? "Cash Counter Only" : "Family Setup Only"})`
+          : PORTAL_LABELS[activePortal];
 
         document.getElementById("btnQuickAddCustomer").classList.toggle("hidden", !isSeller);
         document.getElementById("btnQuickDelCustomer").classList.toggle("hidden", !isSeller);
@@ -1692,7 +1695,9 @@
         if (activePortal === "RECEPTION" || activePortal === "ONLINE") {
           document.getElementById("ordersQueueTitle").textContent = activePortal === "ONLINE"
             ? "Online Orders Queue (Sirf Online Orders)"
-            : "Reception Orders Queue (Sirf Family & Cash Orders)";
+            : (recSetup === "CASH"
+              ? "Cash Counter Queue (Sirf Cash Orders)"
+              : "Family Setup Queue (Sirf Family Orders)");
           updateAllPreviews(getPortalOrders()[0] || null);
           renderOrders();
         }
@@ -2081,9 +2086,11 @@
         const wrap = document.getElementById("ordersList");
         if (!wrap) return;
         if (!list.length) {
-          wrap.innerHTML = activePortal === "ONLINE"
-            ? '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi online order nahi hai.</p>'
-            : '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi family ya cash order nahi hai.</p>';
+          if (activePortal === "ONLINE") {
+            wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi online order nahi hai.</p>';
+          } else {
+            wrap.innerHTML = `<p style="color:var(--muted); font-size:0.86rem;">Abhi koi ${recSetup === "CASH" ? "Cash Counter" : "Family Setup"} order nahi hai.</p>`;
+          }
           return;
         }
         wrap.innerHTML = list.map((o) => `
@@ -2319,6 +2326,7 @@
           recSetup = pill.getAttribute("data-setup") || "FAMILY";
           document.querySelectorAll("#receptionSetupPills .pill").forEach((p) => p.classList.toggle("active", p === pill));
           updateRecMeta();
+          applyPortalAccess();
           return;
         }
 
