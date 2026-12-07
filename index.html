@@ -700,7 +700,7 @@
 
       <div class="card">
         <div class="card-head-flex">
-          <h3>Accepted Orders Queue (Synced)</h3>
+          <h3 id="ordersQueueTitle">Accepted Orders Queue (Synced)</h3>
           <button type="button" class="btn-del rm-btn" id="btnDeleteAllOrders">Delete All Orders (Zero)</button>
         </div>
         <div id="ordersList"></div>
@@ -959,8 +959,8 @@
       const PORTAL_LABELS = {
         SELLER: "SELLER / OWNER PORTAL (Personal Admin)",
         PURCHASER: "CLIENT / PURCHASER PORTAL (Daily/Monthly Closing, Early Selling & Recipe)",
-        ONLINE: "ONLINE ORDER PORTAL (Phone, Exact Location & Online Orders)",
-        RECEPTION: "RECEPTION PORTAL (Family & Cash Counter)"
+        ONLINE: "ONLINE ORDER PORTAL (Online Orders Only)",
+        RECEPTION: "RECEPTION PORTAL (Family & Cash Orders Only)"
       };
 
       const MENU_ITEMS = [
@@ -1210,6 +1210,17 @@
       function getDayClosings() { return JSON.parse(localStorage.getItem(dayClosingsKey()) || "[]"); }
       function setDayClosingsLocal(v) { localStorage.setItem(dayClosingsKey(), JSON.stringify(v)); }
 
+      function getPortalOrders() {
+        const all = getOrders();
+        if (activePortal === "ONLINE") {
+          return all.filter((o) => o.setup === "ONLINE");
+        }
+        if (activePortal === "RECEPTION") {
+          return all.filter((o) => o.setup === "FAMILY" || o.setup === "CASH");
+        }
+        return all;
+      }
+
       async function pushBranchStateToCloud() {
         saveClientsLocal();
         if (!supaClient || isApplyingRemote) return;
@@ -1276,7 +1287,7 @@
             isApplyingRemote = false;
             renderClientSelect();
             applyPortalAccess();
-            updateAllPreviews(getOrders()[0] || null);
+            updateAllPreviews(getPortalOrders()[0] || null);
           } else {
             await pushBranchStateToCloud();
           }
@@ -1309,13 +1320,35 @@
         const updated = getOrders().filter((o) => String(o.id) !== idStr);
         setOrdersLocal(updated);
         pushBranchStateToCloud();
-        updateAllPreviews(updated[0] || null);
+        updateAllPreviews(getPortalOrders()[0] || null);
         renderOrders();
         renderPurchaserAmounts();
       }
 
       function deleteAllOrdersForBranch() {
         const branch = getActiveClient();
+        if (activePortal === "ONLINE") {
+          if (!confirm(`Kya aap "${branch.name}" ke saare ONLINE orders delete karna chahte hain?`)) return;
+          const remaining = getOrders().filter((o) => o.setup !== "ONLINE");
+          setOrdersLocal(remaining);
+          pushBranchStateToCloud();
+          updateAllPreviews(null);
+          renderOrders();
+          renderPurchaserAmounts();
+          alert("Saare ONLINE orders delete ho gaye.");
+          return;
+        }
+        if (activePortal === "RECEPTION") {
+          if (!confirm(`Kya aap "${branch.name}" ke saare FAMILY & CASH (Reception) orders delete karna chahte hain?`)) return;
+          const remaining = getOrders().filter((o) => o.setup === "ONLINE");
+          setOrdersLocal(remaining);
+          pushBranchStateToCloud();
+          updateAllPreviews(null);
+          renderOrders();
+          renderPurchaserAmounts();
+          alert("Saare Reception (Family & Cash) orders delete ho gaye.");
+          return;
+        }
         if (!confirm(`Kya aap "${branch.name}" ke saare test orders delete karke total sale ZERO karna chahte hain?`)) return;
         setOrdersLocal([]);
         pushBranchStateToCloud();
@@ -1581,7 +1614,7 @@
         onlCart = [];
         renderCart("REC");
         renderCart("ONL");
-        updateAllPreviews(getOrders()[0] || null);
+        updateAllPreviews(getPortalOrders()[0] || null);
         renderClientSelect();
         renderSellerAdmin();
         applyPortalAccess();
@@ -1608,7 +1641,7 @@
         onlCart = [];
         renderCart("REC");
         renderCart("ONL");
-        updateAllPreviews(getOrders()[0] || null);
+        updateAllPreviews(getPortalOrders()[0] || null);
         renderClientSelect();
         renderSellerAdmin();
         applyPortalAccess();
@@ -1656,11 +1689,15 @@
           s.classList.toggle("hidden", !(isTarget || isSharedOrderSec));
         });
 
-        if (activePortal === "RECEPTION") {
+        if (activePortal === "RECEPTION" || activePortal === "ONLINE") {
+          document.getElementById("ordersQueueTitle").textContent = activePortal === "ONLINE"
+            ? "Online Orders Queue (Sirf Online Orders)"
+            : "Reception Orders Queue (Sirf Family & Cash Orders)";
+          updateAllPreviews(getPortalOrders()[0] || null);
           renderOrders();
-        } else if (activePortal === "ONLINE") {
+        }
+        if (activePortal === "ONLINE") {
           renderOnlineCustomersPortal();
-          renderOrders();
         } else if (activePortal === "PURCHASER") {
           renderPurchaserAmounts();
         } else if (activePortal === "SELLER") {
@@ -1954,7 +1991,7 @@
       }
 
       function printSlip(mode) {
-        const order = latestOrder || getOrders()[0];
+        const order = latestOrder || getPortalOrders()[0];
         if (!order) {
           alert("Pehle koi order accept karein.");
           return;
@@ -2040,11 +2077,13 @@
       }
 
       function renderOrders() {
-        const list = getOrders();
+        const list = getPortalOrders();
         const wrap = document.getElementById("ordersList");
         if (!wrap) return;
         if (!list.length) {
-          wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi order nahi hai.</p>';
+          wrap.innerHTML = activePortal === "ONLINE"
+            ? '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi online order nahi hai.</p>'
+            : '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi family ya cash order nahi hai.</p>';
           return;
         }
         wrap.innerHTML = list.map((o) => `
@@ -2343,14 +2382,14 @@
 
         const loadKotBtn = e.target.closest(".load-kot-btn");
         if (loadKotBtn) {
-          const found = getOrders().find((o) => String(o.id) === String(loadKotBtn.getAttribute("data-id")));
+          const found = getPortalOrders().find((o) => String(o.id) === String(loadKotBtn.getAttribute("data-id")));
           if (found) updateAllPreviews(found);
           return;
         }
 
         const quickPrintBtn = e.target.closest(".quick-print-btn");
         if (quickPrintBtn) {
-          const found = getOrders().find((o) => String(o.id) === String(quickPrintBtn.getAttribute("data-id")));
+          const found = getPortalOrders().find((o) => String(o.id) === String(quickPrintBtn.getAttribute("data-id")));
           if (found) {
             updateAllPreviews(found);
             printSlip("FULL");
@@ -2497,7 +2536,7 @@
         onlCart = [];
         renderCart("REC");
         renderCart("ONL");
-        updateAllPreviews(getOrders()[0] || null);
+        updateAllPreviews(getPortalOrders()[0] || null);
         applyPortalAccess();
         pullBranchStateFromCloud();
       });
@@ -2539,7 +2578,7 @@
       updateRecMeta();
       updateOnlMeta();
       applyPortalAccess();
-      if (getOrders().length) updateAllPreviews(getOrders()[0]);
+      if (getPortalOrders().length) updateAllPreviews(getPortalOrders()[0]);
 
       pullBranchStateFromCloud();
       subscribeRealtime();
