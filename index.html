@@ -711,6 +711,74 @@
     <section id="purchaserPortal" class="portal-view hidden">
       <div class="card">
         <div class="card-head-flex">
+          <h2>Purchaser Menu Manager — Add / Remove Items</h2>
+          <button type="button" class="btn-soft rm-btn" id="btnResetDefaultMenu">Reset Default Menu</button>
+        </div>
+        <form id="purAddMenuForm" class="grid-3" style="margin-bottom:12px;">
+          <label class="field-lbl">
+            Item Name
+            <input id="purNewItemName" type="text" placeholder="e.g. Special Zinger" required />
+          </label>
+          <label class="field-lbl">
+            Category
+            <select id="purNewItemCat">
+              <option value="Zinger">Zinger</option>
+              <option value="BBQ">BBQ</option>
+              <option value="Deals">Deals</option>
+              <option value="Burgers">Burgers</option>
+              <option value="Rolls">Rolls</option>
+              <option value="Sandwiches">Sandwiches</option>
+              <option value="Broast">Broast</option>
+              <option value="Pizza & Fries">Pizza & Fries</option>
+              <option value="Karahi & Rice">Karahi & Rice</option>
+            </select>
+          </label>
+          <label class="field-lbl">
+            Station
+            <select id="purNewItemStation">
+              <option value="FAST_FOOD">FAST_FOOD</option>
+              <option value="BBQ">BBQ</option>
+            </select>
+          </label>
+          <label class="field-lbl">
+            Price (Rs.)
+            <input id="purNewItemPrice" type="number" placeholder="e.g. 350" min="1" required />
+          </label>
+          <label class="field-lbl">
+            Chicken (g) (Optional)
+            <input id="purNewItemChicken" type="number" placeholder="0" min="0" value="0" />
+          </label>
+          <label class="field-lbl">
+            Mayo (g) (Optional)
+            <input id="purNewItemMayo" type="number" placeholder="0" min="0" value="0" />
+          </label>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn-primary" style="width:100%;" type="submit">+ Add Item</button>
+          </div>
+        </form>
+
+        <div class="card-head-flex" style="margin-bottom:8px;">
+          <h3>Current Menu Items (Add / Delete)</h3>
+          <input id="purMenuSearch" type="text" placeholder="Menu item search karein..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item Name</th>
+                <th>Category</th>
+                <th>Station</th>
+                <th>Price</th>
+                <th>Remove</th>
+              </tr>
+            </thead>
+            <tbody id="purMenuManageBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head-flex">
           <h2>Daily Closing — Aaj Ka Hisab & Day Close</h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <input id="closingDateInput" type="date" />
@@ -958,12 +1026,12 @@
     (function () {
       const PORTAL_LABELS = {
         SELLER: "SELLER / OWNER PORTAL (Personal Admin)",
-        PURCHASER: "CLIENT / PURCHASER PORTAL (Daily/Monthly Closing, Early Selling & Recipe)",
+        PURCHASER: "CLIENT / PURCHASER PORTAL (Menu Add/Remove, Closing & Recipe)",
         ONLINE: "ONLINE ORDER PORTAL (Online Orders Only)",
         RECEPTION: "RECEPTION PORTAL (Separate Family & Cash Orders)"
       };
 
-      const MENU_ITEMS = [
+      const DEFAULT_MENU_ITEMS = [
         {
           id: 1, name: "Deal 01 (Zinger Burger + Chicken Mayo Roll + Fries/Kabab)", cat: "Deals", station: "FAST_FOOD", price: 450,
           breakdown: [{ name: "Zinger Burger", qty: 1 }, { name: "Chicken Mayo Roll", qty: 1 }],
@@ -1202,6 +1270,7 @@
       function ordersKey() { return "bfc_3r_orders_" + getActiveClient().id; }
       function onlineCustKey() { return "bfc_3r_online_cust_" + getActiveClient().id; }
       function dayClosingsKey() { return "bfc_3r_day_closings_" + getActiveClient().id; }
+      function menuKey() { return "bfc_3r_menu_" + getActiveClient().id; }
 
       function getOrders() { return JSON.parse(localStorage.getItem(ordersKey()) || "[]"); }
       function setOrdersLocal(v) { localStorage.setItem(ordersKey(), JSON.stringify(v)); }
@@ -1209,6 +1278,15 @@
       function setOnlineCustLocal(v) { localStorage.setItem(onlineCustKey(), JSON.stringify(v)); }
       function getDayClosings() { return JSON.parse(localStorage.getItem(dayClosingsKey()) || "[]"); }
       function setDayClosingsLocal(v) { localStorage.setItem(dayClosingsKey(), JSON.stringify(v)); }
+
+      function getMenuItems() {
+        const raw = JSON.parse(localStorage.getItem(menuKey()) || "null");
+        return Array.isArray(raw) && raw.length ? raw : DEFAULT_MENU_ITEMS;
+      }
+
+      function setMenuItemsLocal(v) {
+        localStorage.setItem(menuKey(), JSON.stringify(v));
+      }
 
       function getPortalOrders() {
         const all = getOrders();
@@ -1233,6 +1311,7 @@
             orders_json: getOrders(),
             online_cust_json: getOnlineCust(),
             day_closings_json: getDayClosings(),
+            menu_json: getMenuItems(),
             updated_at: new Date().toISOString()
           };
           const { error } = await supaClient.from("pos_state").upsert(payload, { onConflict: "branch_id" });
@@ -1284,7 +1363,12 @@
             if (Array.isArray(data.day_closings_json)) {
               setDayClosingsLocal(data.day_closings_json);
             }
+            if (Array.isArray(data.menu_json) && data.menu_json.length) {
+              setMenuItemsLocal(data.menu_json);
+            }
             isApplyingRemote = false;
+            refreshRecMenu();
+            refreshOnlMenu();
             renderClientSelect();
             applyPortalAccess();
             updateAllPreviews(getPortalOrders()[0] || null);
@@ -1313,6 +1397,63 @@
       function todayIso() { return new Date().toISOString().slice(0, 10); }
       function formatRs(n) { return "Rs. " + Number(n || 0).toLocaleString(); }
       function normalizePhone(raw) { return String(raw || "").replace(/[^0-9+]/g, "").trim(); }
+
+      function renderPurchaserMenuManager() {
+        const body = document.getElementById("purMenuManageBody");
+        if (!body) return;
+        const q = String(document.getElementById("purMenuSearch").value || "").trim().toLowerCase();
+        const list = getMenuItems().filter((m) => !q || m.name.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q));
+        if (!list.length) {
+          body.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Koi menu item nahi mila.</td></tr>';
+          return;
+        }
+        body.innerHTML = list.map((m) => `
+          <tr>
+            <td><strong>${m.name}</strong></td>
+            <td>${m.cat}</td>
+            <td>${m.station}</td>
+            <td><strong>${formatRs(m.price)}</strong></td>
+            <td><button type="button" class="btn-del rm-btn del-menu-item-btn" data-id="${m.id}">Delete</button></td>
+          </tr>
+        `).join("");
+      }
+
+      function addMenuItemFromPurchaser(name, cat, station, price, chickenG, mayoG) {
+        const cleanName = String(name || "").trim();
+        const numPrice = Number(price || 0);
+        if (!cleanName || numPrice <= 0) return;
+        const recipe = {};
+        if (Number(chickenG || 0) > 0) recipe["Chicken (g)"] = Number(chickenG);
+        if (Number(mayoG || 0) > 0) recipe["Mayo (g)"] = Number(mayoG);
+
+        const list = getMenuItems();
+        list.unshift({
+          id: Date.now(),
+          name: cleanName,
+          cat: cat || "Zinger",
+          station: station === "BBQ" ? "BBQ" : "FAST_FOOD",
+          price: numPrice,
+          recipe
+        });
+        setMenuItemsLocal(list);
+        pushBranchStateToCloud();
+        refreshRecMenu();
+        refreshOnlMenu();
+        renderPurchaserMenuManager();
+      }
+
+      function deleteMenuItemById(id) {
+        const list = getMenuItems();
+        const target = list.find((m) => String(m.id) === String(id));
+        if (!target) return;
+        if (!confirm(`Kya aap "${target.name}" ko menu se hatana chahte hain?`)) return;
+        const updated = list.filter((m) => String(m.id) !== String(id));
+        setMenuItemsLocal(updated);
+        pushBranchStateToCloud();
+        refreshRecMenu();
+        refreshOnlMenu();
+        renderPurchaserMenuManager();
+      }
 
       function deleteSingleOrder(orderId) {
         const idStr = String(orderId);
@@ -1633,6 +1774,7 @@
         localStorage.removeItem("bfc_3r_orders_" + target.id);
         localStorage.removeItem("bfc_3r_online_cust_" + target.id);
         localStorage.removeItem("bfc_3r_day_closings_" + target.id);
+        localStorage.removeItem("bfc_3r_menu_" + target.id);
         clients = clients.filter((x) => x.id !== target.id);
         if (activeClientId === target.id) activeClientId = clients[0].id;
         saveClientsLocal();
@@ -1704,6 +1846,7 @@
         if (activePortal === "ONLINE") {
           renderOnlineCustomersPortal();
         } else if (activePortal === "PURCHASER") {
+          renderPurchaserMenuManager();
           renderPurchaserAmounts();
         } else if (activePortal === "SELLER") {
           renderPortalLinks();
@@ -1763,7 +1906,8 @@
 
       function renderMenuFor(gridId, activeCat, targetBucket) {
         const grid = document.getElementById(gridId);
-        const list = activeCat === "All" ? MENU_ITEMS : MENU_ITEMS.filter((m) => m.cat === activeCat);
+        const menuSource = getMenuItems();
+        const list = activeCat === "All" ? menuSource : menuSource.filter((m) => m.cat === activeCat);
         grid.innerHTML = "";
         list.forEach((item) => {
           const recText = Object.entries(item.recipe || {})
@@ -1791,10 +1935,10 @@
       }
 
       function addToCart(id, bucket) {
-        const item = MENU_ITEMS.find((m) => m.id === Number(id));
+        const item = getMenuItems().find((m) => String(m.id) === String(id));
         if (!item) return;
         const target = getBucketCart(bucket);
-        const ex = target.find((c) => c.id === item.id);
+        const ex = target.find((c) => String(c.id) === String(item.id));
         if (ex) ex.qty += 1;
         else target.push({ ...item, qty: 1 });
         renderCart(bucket);
@@ -1802,7 +1946,7 @@
 
       function changeQty(id, d, bucket) {
         const target = getBucketCart(bucket);
-        const idx = target.findIndex((c) => c.id === Number(id));
+        const idx = target.findIndex((c) => String(c.id) === String(id));
         if (idx === -1) return;
         target[idx].qty += d;
         if (target[idx].qty <= 0) target.splice(idx, 1);
@@ -1810,8 +1954,8 @@
       }
 
       function removeCartItem(id, bucket) {
-        if (bucket === "ONL") onlCart = onlCart.filter((c) => c.id !== Number(id));
-        else recCart = recCart.filter((c) => c.id !== Number(id));
+        if (bucket === "ONL") onlCart = onlCart.filter((c) => String(c.id) !== String(id));
+        else recCart = recCart.filter((c) => String(c.id) !== String(id));
         renderCart(bucket);
       }
 
@@ -1879,9 +2023,10 @@
       function explodeOrderItems(items) {
         const broken = {};
         const recipeTotals = {};
+        const menuList = getMenuItems();
 
         items.forEach((it) => {
-          const menuObj = MENU_ITEMS.find((m) => m.id === it.id) || it;
+          const menuObj = menuList.find((m) => String(m.id) === String(it.id)) || it;
           const q = Number(it.qty || 1);
 
           addRecipeToMap(recipeTotals, menuObj.recipe, q);
@@ -1892,7 +2037,7 @@
 
             menuObj.breakdown.forEach((sub) => {
               const subQty = Number(sub.qty || 1) * q;
-              const subMenu = MENU_ITEMS.find((m) => m.name.toLowerCase() === String(sub.name).toLowerCase());
+              const subMenu = menuList.find((m) => m.name.toLowerCase() === String(sub.name).toLowerCase());
               const subRecipe = {};
               if (subMenu && subMenu.recipe) {
                 addRecipeToMap(subRecipe, subMenu.recipe, subQty);
@@ -1937,12 +2082,13 @@
 
       function buildSlipData(order, mode) {
         const client = getActiveClient();
+        const menuList = getMenuItems();
         let rows = [];
         let slipTotal = 0;
 
         if (mode === "FAST_FOOD" || mode === "BBQ") {
           const filteredItems = order.items.filter((it) => {
-            const m = MENU_ITEMS.find((x) => x.id === it.id) || it;
+            const m = menuList.find((x) => String(x.id) === String(it.id)) || it;
             return (m.station || "FAST_FOOD") === mode;
           });
           rows = filteredItems.map((it) => {
@@ -2293,6 +2439,32 @@
         pullBranchStateFromCloud();
       });
 
+      document.getElementById("purAddMenuForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        addMenuItemFromPurchaser(
+          document.getElementById("purNewItemName").value,
+          document.getElementById("purNewItemCat").value,
+          document.getElementById("purNewItemStation").value,
+          document.getElementById("purNewItemPrice").value,
+          document.getElementById("purNewItemChicken").value,
+          document.getElementById("purNewItemMayo").value
+        );
+        e.target.reset();
+        document.getElementById("purNewItemChicken").value = "0";
+        document.getElementById("purNewItemMayo").value = "0";
+      });
+
+      document.getElementById("purMenuSearch").addEventListener("input", renderPurchaserMenuManager);
+
+      document.getElementById("btnResetDefaultMenu").addEventListener("click", () => {
+        if (!confirm("Kya aap default menu items waapis restore karna chahte hain?")) return;
+        setMenuItemsLocal(DEFAULT_MENU_ITEMS);
+        pushBranchStateToCloud();
+        refreshRecMenu();
+        refreshOnlMenu();
+        renderPurchaserMenuManager();
+      });
+
       document.getElementById("purItemFilter").addEventListener("input", renderPurchaserAmounts);
       document.getElementById("btnCloseDayNow").addEventListener("click", closeDayAndSaveLog);
       document.getElementById("monthlyFilterInput").addEventListener("change", renderPurchaserAmounts);
@@ -2300,6 +2472,12 @@
       document.getElementById("btnRefreshEarlySelling").addEventListener("click", renderPurchaserAmounts);
 
       document.addEventListener("click", (e) => {
+        const delMenuBtn = e.target.closest(".del-menu-item-btn");
+        if (delMenuBtn) {
+          deleteMenuItemById(delMenuBtn.getAttribute("data-id"));
+          return;
+        }
+
         const copyBtn = e.target.closest(".copy-link-btn");
         if (copyBtn) {
           const codeEl = document.getElementById(copyBtn.getAttribute("data-target"));
@@ -2544,6 +2722,8 @@
         onlCart = [];
         renderCart("REC");
         renderCart("ONL");
+        refreshRecMenu();
+        refreshOnlMenu();
         updateAllPreviews(getPortalOrders()[0] || null);
         applyPortalAccess();
         pullBranchStateFromCloud();
