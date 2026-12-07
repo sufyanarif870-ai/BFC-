@@ -711,8 +711,12 @@
     <section id="purchaserPortal" class="portal-view hidden">
       <div class="card">
         <div class="card-head-flex">
-          <h2>Client / Purchaser Portal — Order Amounts & Sale Hisab</h2>
-          <button type="button" class="btn-del rm-btn" id="btnPurDeleteAllOrders">Delete All Orders (Zero)</button>
+          <h2>Daily Closing — Aaj Ka Hisab & Day Close</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input id="closingDateInput" type="date" />
+            <button type="button" class="btn-ok" id="btnCloseDayNow">Close Day & Save Log</button>
+            <button type="button" class="btn-del rm-btn" id="btnPurDeleteAllOrders">Delete All Orders (Zero)</button>
+          </div>
         </div>
         <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
           Is link par aaj ke orders ki raqam, kaunsa item (Zinger Burger, Pizza, Deals, etc.) kitna bika, aur kitni Chicken / Mayo / Recipe lagay uski poori tafseel show hoti hai.
@@ -736,6 +740,63 @@
               </tr>
             </thead>
             <tbody id="purchaserOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head-flex">
+          <h2>Monthly Day-by-Day Closing History</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input id="monthlyFilterInput" type="month" />
+            <button type="button" class="btn-del rm-btn" id="btnClearClosingHistory">Clear Day Logs</button>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">Closed Days Count</div><div class="val" id="mthClosedDaysCount">0</div></div>
+          <div class="kpi"><div class="lbl">Monthly Closed Sale</div><div class="val" id="mthClosedTotalSale">Rs. 0</div></div>
+          <div class="kpi"><div class="lbl">Monthly Closed Orders</div><div class="val" id="mthClosedTotalOrders">0</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Orders</th>
+                <th>Family</th>
+                <th>Online</th>
+                <th>Cash</th>
+                <th>Day Closing Total</th>
+                <th>Closed At</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyDayClosingBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head-flex">
+          <h2>Early Selling (Annual / Year-End Selling Summary)</h2>
+          <button type="button" class="btn-soft rm-btn" id="btnRefreshEarlySelling">Refresh Summary</button>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">Early / Year-End Total Selling</div><div class="val" id="earlyTotalSelling">Rs. 0</div></div>
+          <div class="kpi"><div class="lbl">Total Recorded Orders</div><div class="val" id="earlyTotalOrders">0</div></div>
+          <div class="kpi"><div class="lbl">Active Months Recorded</div><div class="val" id="earlyMonthsCount">0</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Days / Entries</th>
+                <th>Orders Count</th>
+                <th>Monthly Selling Total</th>
+              </tr>
+            </thead>
+            <tbody id="earlySellingBody"></tbody>
           </table>
         </div>
       </div>
@@ -897,7 +958,7 @@
     (function () {
       const PORTAL_LABELS = {
         SELLER: "SELLER / OWNER PORTAL (Personal Admin)",
-        PURCHASER: "CLIENT / PURCHASER PORTAL (Order Amounts, Items & Recipe)",
+        PURCHASER: "CLIENT / PURCHASER PORTAL (Daily/Monthly Closing, Early Selling & Recipe)",
         ONLINE: "ONLINE ORDER PORTAL (Phone, Exact Location & Online Orders)",
         RECEPTION: "RECEPTION PORTAL (Family & Cash Counter)"
       };
@@ -1140,11 +1201,14 @@
 
       function ordersKey() { return "bfc_3r_orders_" + getActiveClient().id; }
       function onlineCustKey() { return "bfc_3r_online_cust_" + getActiveClient().id; }
+      function dayClosingsKey() { return "bfc_3r_day_closings_" + getActiveClient().id; }
 
       function getOrders() { return JSON.parse(localStorage.getItem(ordersKey()) || "[]"); }
       function setOrdersLocal(v) { localStorage.setItem(ordersKey(), JSON.stringify(v)); }
       function getOnlineCust() { return JSON.parse(localStorage.getItem(onlineCustKey()) || "[]"); }
       function setOnlineCustLocal(v) { localStorage.setItem(onlineCustKey(), JSON.stringify(v)); }
+      function getDayClosings() { return JSON.parse(localStorage.getItem(dayClosingsKey()) || "[]"); }
+      function setDayClosingsLocal(v) { localStorage.setItem(dayClosingsKey(), JSON.stringify(v)); }
 
       async function pushBranchStateToCloud() {
         saveClientsLocal();
@@ -1157,10 +1221,21 @@
             clients_json: clients,
             orders_json: getOrders(),
             online_cust_json: getOnlineCust(),
+            day_closings_json: getDayClosings(),
             updated_at: new Date().toISOString()
           };
           const { error } = await supaClient.from("pos_state").upsert(payload, { onConflict: "branch_id" });
-          if (error) throw error;
+          if (error) {
+            const fallbackPayload = {
+              branch_id: branch.id,
+              clients_json: clients,
+              orders_json: getOrders(),
+              online_cust_json: getOnlineCust(),
+              updated_at: new Date().toISOString()
+            };
+            const { error: err2 } = await supaClient.from("pos_state").upsert(fallbackPayload, { onConflict: "branch_id" });
+            if (err2) throw err2;
+          }
           setSyncStatus("Sync: Live Cloud Connected (" + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + ")");
         } catch (err) {
           setSyncStatus("Sync: Local Saved (" + (err.message || "Cloud error") + ")");
@@ -1194,6 +1269,9 @@
             }
             if (Array.isArray(data.online_cust_json)) {
               setOnlineCustLocal(data.online_cust_json);
+            }
+            if (Array.isArray(data.day_closings_json)) {
+              setDayClosingsLocal(data.day_closings_json);
             }
             isApplyingRemote = false;
             renderClientSelect();
@@ -1245,6 +1323,58 @@
         renderOrders();
         renderPurchaserAmounts();
         alert("Saare orders delete ho gaye — ab total sale ZERO hai.");
+      }
+
+      function closeDayAndSaveLog() {
+        const dateVal = document.getElementById("closingDateInput").value || todayIso();
+        const orders = getOrders();
+        let total = 0, fam = 0, onl = 0, cash = 0;
+
+        orders.forEach((o) => {
+          const amt = Number(o.total || 0);
+          total += amt;
+          if (o.setup === "FAMILY") fam += amt;
+          else if (o.setup === "ONLINE") onl += amt;
+          else if (o.setup === "CASH") cash += amt;
+        });
+
+        const record = {
+          date: dateVal,
+          ordersCount: orders.length,
+          family: fam,
+          online: onl,
+          cash,
+          total,
+          closedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        };
+
+        const logs = getDayClosings();
+        const idx = logs.findIndex((x) => x.date === dateVal);
+        if (idx !== -1) {
+          logs[idx] = record;
+        } else {
+          logs.unshift(record);
+        }
+        logs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        setDayClosingsLocal(logs);
+        pushBranchStateToCloud();
+        renderPurchaserAmounts();
+        alert(`${dateVal} ki Daily Closing (${formatRs(total)}, ${orders.length} orders) save ho gayi!`);
+      }
+
+      function deleteDayClosingLog(dateStr) {
+        if (!confirm(`Kya aap ${dateStr} ki day closing entry delete karna chahte hain?`)) return;
+        const updated = getDayClosings().filter((x) => x.date !== dateStr);
+        setDayClosingsLocal(updated);
+        pushBranchStateToCloud();
+        renderPurchaserAmounts();
+      }
+
+      function clearAllDayClosingLogs() {
+        if (!confirm("Kya aap saari monthly day-by-day closing logs delete karna chahte hain?")) return;
+        setDayClosingsLocal([]);
+        pushBranchStateToCloud();
+        renderPurchaserAmounts();
       }
 
       function buildAppUrl(clientId, portalSlug) {
@@ -1468,6 +1598,7 @@
         if (!confirm(`Kya aap "${target.name}" ko delete karna chahte hain?`)) return;
         localStorage.removeItem("bfc_3r_orders_" + target.id);
         localStorage.removeItem("bfc_3r_online_cust_" + target.id);
+        localStorage.removeItem("bfc_3r_day_closings_" + target.id);
         clients = clients.filter((x) => x.id !== target.id);
         if (activeClientId === target.id) activeClientId = clients[0].id;
         saveClientsLocal();
@@ -1983,6 +2114,73 @@
           `).join("");
         }
 
+        const allClosings = getDayClosings();
+        const mFilter = String(document.getElementById("monthlyFilterInput").value || "").trim();
+        const filteredClosings = mFilter
+          ? allClosings.filter((x) => String(x.date || "").startsWith(mFilter))
+          : allClosings;
+
+        const mthSale = filteredClosings.reduce((s, x) => s + Number(x.total || 0), 0);
+        const mthOrders = filteredClosings.reduce((s, x) => s + Number(x.ordersCount || 0), 0);
+
+        document.getElementById("mthClosedDaysCount").textContent = String(filteredClosings.length);
+        document.getElementById("mthClosedTotalSale").textContent = formatRs(mthSale);
+        document.getElementById("mthClosedTotalOrders").textContent = String(mthOrders);
+
+        const mthBody = document.getElementById("monthlyDayClosingBody");
+        mthBody.innerHTML = filteredClosings.length
+          ? filteredClosings.map((d) => `
+              <tr>
+                <td><strong>${d.date}</strong></td>
+                <td>${d.ordersCount}</td>
+                <td>${formatRs(d.family)}</td>
+                <td>${formatRs(d.online)}</td>
+                <td>${formatRs(d.cash)}</td>
+                <td><strong>${formatRs(d.total)}</strong></td>
+                <td>${d.closedAt || "-"}</td>
+                <td><button type="button" class="btn-del rm-btn del-day-close-btn" data-date="${d.date}">Del</button></td>
+              </tr>
+            `).join("")
+          : '<tr><td colspan="8" style="color:var(--muted);">Abhi koi day closing save nahi hui. Upar "Close Day & Save Log" dabayein.</td></tr>';
+
+        const monthMap = {};
+        allClosings.forEach((d) => {
+          const ym = String(d.date || "").slice(0, 7) || "Unknown";
+          if (!monthMap[ym]) monthMap[ym] = { month: ym, days: 0, orders: 0, sale: 0 };
+          monthMap[ym].days += 1;
+          monthMap[ym].orders += Number(d.ordersCount || 0);
+          monthMap[ym].sale += Number(d.total || 0);
+        });
+
+        if (allClosings.length === 0 && orders.length > 0) {
+          const ymNow = todayIso().slice(0, 7);
+          monthMap[ymNow] = {
+            month: ymNow + " (Live Open)",
+            days: 1,
+            orders: orders.length,
+            sale: total
+          };
+        }
+
+        const monthRows = Object.values(monthMap).sort((a, b) => String(b.month).localeCompare(String(a.month)));
+        const earlySale = monthRows.reduce((s, m) => s + Number(m.sale || 0), 0);
+        const earlyOrders = monthRows.reduce((s, m) => s + Number(m.orders || 0), 0);
+
+        document.getElementById("earlyTotalSelling").textContent = formatRs(earlySale);
+        document.getElementById("earlyTotalOrders").textContent = String(earlyOrders);
+        document.getElementById("earlyMonthsCount").textContent = String(monthRows.length);
+
+        document.getElementById("earlySellingBody").innerHTML = monthRows.length
+          ? monthRows.map((m) => `
+              <tr>
+                <td><strong>${m.month}</strong></td>
+                <td>${m.days}</td>
+                <td>${m.orders}</td>
+                <td><strong>${formatRs(m.sale)}</strong></td>
+              </tr>
+            `).join("")
+          : '<tr><td colspan="4" style="color:var(--muted);">Abhi koi early/annual selling record nahi hai.</td></tr>';
+
         const q = String(document.getElementById("purItemFilter").value || "").trim().toLowerCase();
         const bRows = Object.values(allBroken).filter((x) => !q || x.name.toLowerCase().includes(q));
         document.getElementById("purBrokenItemsBody").innerHTML = bRows.length
@@ -2050,6 +2248,10 @@
       });
 
       document.getElementById("purItemFilter").addEventListener("input", renderPurchaserAmounts);
+      document.getElementById("btnCloseDayNow").addEventListener("click", closeDayAndSaveLog);
+      document.getElementById("monthlyFilterInput").addEventListener("change", renderPurchaserAmounts);
+      document.getElementById("btnClearClosingHistory").addEventListener("click", clearAllDayClosingLogs);
+      document.getElementById("btnRefreshEarlySelling").addEventListener("click", renderPurchaserAmounts);
 
       document.addEventListener("click", (e) => {
         const copyBtn = e.target.closest(".copy-link-btn");
@@ -2102,6 +2304,12 @@
         const delOrderBtn = e.target.closest(".del-order-btn");
         if (delOrderBtn) {
           deleteSingleOrder(delOrderBtn.getAttribute("data-id"));
+          return;
+        }
+
+        const delDayCloseBtn = e.target.closest(".del-day-close-btn");
+        if (delDayCloseBtn) {
+          deleteDayClosingLog(delDayCloseBtn.getAttribute("data-date"));
           return;
         }
 
@@ -2256,9 +2464,10 @@
 
       document.getElementById("btnWipeActiveBranchData").addEventListener("click", () => {
         const branch = getActiveClient();
-        if (!confirm(`Kya aap "${branch.name}" ka saara data (orders + online numbers) zero karna chahte hain?`)) return;
+        if (!confirm(`Kya aap "${branch.name}" ka saara data (orders + online numbers + day closings) zero karna chahte hain?`)) return;
         setOrdersLocal([]);
         setOnlineCustLocal([]);
+        setDayClosingsLocal([]);
         pushBranchStateToCloud();
         updateAllPreviews(null);
         renderOrders();
@@ -2308,6 +2517,8 @@
       const expStr = expDef.toISOString().slice(0, 10);
       document.getElementById("newClientExpiry").value = expStr;
       document.getElementById("quickCustExpiry").value = expStr;
+      document.getElementById("closingDateInput").value = todayIso();
+      document.getElementById("monthlyFilterInput").value = todayIso().slice(0, 7);
 
       function refreshRecMenu() {
         renderCatsFor("recCatBar", recCategory, (c) => { recCategory = c; refreshRecMenu(); });
