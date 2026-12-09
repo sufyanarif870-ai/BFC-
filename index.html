@@ -80,7 +80,7 @@
       background: #fff;
       color: #0f172a;
       font-weight: 700;
-      min-width: 155px;
+      min-width: 170px;
     }
 
     button {
@@ -161,32 +161,17 @@
       color: var(--muted);
     }
 
-    .setup-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .pill {
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: #f8fafc;
-      color: #0f172a;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
-    .pill.active {
-      background: var(--brand-soft);
-      border-color: var(--brand);
-      color: var(--brand-dark);
-    }
-
     .online-box {
       background: #fffbeb;
       border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .add-more-box {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 12px;
@@ -485,7 +470,8 @@
       </div>
       <div class="controls-top">
         <select id="portalSelect" title="Select Portal">
-          <option value="RECEPTION">Reception Portal</option>
+          <option value="FAMILY">Family Setup Portal</option>
+          <option value="CASH">Cash Counter Portal</option>
           <option value="ONLINE">Online Order Portal</option>
           <option value="PURCHASER">Client / Purchaser Portal</option>
           <option value="SELLER">Seller Admin Portal</option>
@@ -501,7 +487,7 @@
   <main class="container">
     <div class="status-strip">
       <span id="statusBranchText">Branch: BFC Food Center</span>
-      <span id="statusPortalText">Portal: RECEPTION (Family Setup)</span>
+      <span id="statusPortalText">Portal: FAMILY SETUP PORTAL</span>
       <span id="statusSyncText">Sync: Connecting...</span>
     </div>
 
@@ -538,60 +524,96 @@
       <p id="lockReasonText" style="margin:6px 0 12px;"></p>
     </div>
 
-    <!-- PORTAL 1: RECEPTION -->
-    <section id="receptionPortal" class="portal-view">
+    <!-- PORTAL 1: FAMILY SETUP -->
+    <section id="familyPortal" class="portal-view">
       <div class="grid-2">
         <div class="card">
-          <h2>Reception — Family & Cash Order Entry</h2>
-          <div class="setup-pills" id="receptionSetupPills">
-            <button class="pill active" data-setup="FAMILY" type="button">Family Setup</button>
-            <button class="pill" data-setup="CASH" type="button">Cash Counter</button>
-          </div>
-
+          <h2>Family Setup — Table Order Entry</h2>
           <div class="grid-3" style="margin-bottom:12px;">
             <label class="field-lbl">
               Waiter Name
-              <input id="recWaiterInput" type="text" placeholder="Waiter ka naam (e.g. Bilal)" />
+              <input id="famWaiterInput" type="text" placeholder="Waiter ka naam (e.g. Bilal)" />
             </label>
             <label class="field-lbl">
               Table (1–15)
-              <select id="recTableSelect"></select>
+              <select id="famTableSelect"></select>
             </label>
             <label class="field-lbl">
               Order Note
-              <input id="recOrderNoteInput" type="text" placeholder="Instruction (e.g. Kam mirch)" />
+              <input id="famOrderNoteInput" type="text" placeholder="Instruction (e.g. Kam mirch)" />
             </label>
           </div>
 
-          <div class="cat-bar" id="recCatBar"></div>
-          <div class="menu-grid" id="recMenuGrid"></div>
+          <div class="cat-bar" id="famCatBar"></div>
+          <div class="menu-grid" id="famMenuGrid"></div>
         </div>
 
         <div class="card">
-          <h2>Reception — Accept Order & Print Slip</h2>
-          <div id="recCartItems"><p style="color:var(--muted); font-size:0.88rem;">Abhi koi item add nahi hua.</p></div>
-          <div class="summary-line"><span>Setup / Waiter:</span><strong id="recCartMetaLbl">FAMILY • Table 1</strong></div>
-          <div class="summary-total"><span>Total Bill:</span><span id="recCartTotalLbl">Rs. 0</span></div>
+          <h2>Family Setup — Accept Order & Print Slip</h2>
+          <div id="famCartItems"><p style="color:var(--muted); font-size:0.88rem;">Abhi koi item add nahi hua.</p></div>
+          <div class="summary-line"><span>Setup / Table:</span><strong id="famCartMetaLbl">FAMILY • Table 1</strong></div>
+          <div class="summary-total"><span>Total Bill:</span><span id="famCartTotalLbl">Rs. 0</span></div>
           <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; margin-top:10px;">
-            <input type="checkbox" id="recAutoPrint" checked /> Accept karte hi Print open karein
+            <input type="checkbox" id="famAutoPrint" checked /> Accept karte hi Print open karein
           </label>
           <div style="margin-top:12px; display:flex; gap:8px;">
-            <button class="btn-ok" id="btnRecPlaceOrder" style="flex:1;" type="button">Accept Order & Print</button>
-            <button class="btn-soft" id="btnRecClearCart" type="button">Clear All</button>
+            <button class="btn-ok" id="btnFamPlaceOrder" style="flex:1;" type="button">Accept Family & Print</button>
+            <button class="btn-soft" id="btnFamClearCart" type="button">Clear All</button>
           </div>
-          <p id="recOrderFeedback" style="margin-top:8px; font-size:0.82rem; color:var(--ok); font-weight:700;"></p>
+          <p id="famOrderFeedback" style="margin-top:8px; font-size:0.82rem; color:var(--ok); font-weight:700;"></p>
         </div>
       </div>
     </section>
 
-    <!-- PORTAL 2: ONLINE ORDER DESK -->
+    <!-- PORTAL 2: CASH COUNTER -->
+    <section id="cashPortal" class="portal-view hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Cash Counter — Direct Counter Entry</h2>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <label class="field-lbl">
+              Customer / Token Name
+              <input id="cashCustomerInput" type="text" placeholder="Token # ya Customer naam" />
+            </label>
+            <label class="field-lbl">
+              Counter Staff
+              <input id="cashStaffInput" type="text" placeholder="Cashier ka naam" />
+            </label>
+            <label class="field-lbl">
+              Order Note
+              <input id="cashOrderNoteInput" type="text" placeholder="Instruction (e.g. Pack kar dein)" />
+            </label>
+          </div>
+
+          <div class="cat-bar" id="cashCatBar"></div>
+          <div class="menu-grid" id="cashMenuGrid"></div>
+        </div>
+
+        <div class="card">
+          <h2>Cash Counter — Accept Order & Print Slip</h2>
+          <div id="cashCartItems"><p style="color:var(--muted); font-size:0.88rem;">Abhi koi item add nahi hua.</p></div>
+          <div class="summary-line"><span>Counter Info:</span><strong id="cashCartMetaLbl">CASH</strong></div>
+          <div class="summary-total"><span>Total Bill:</span><span id="cashCartTotalLbl">Rs. 0</span></div>
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; margin-top:10px;">
+            <input type="checkbox" id="cashAutoPrint" checked /> Accept karte hi Print open karein
+          </label>
+          <div style="margin-top:12px; display:flex; gap:8px;">
+            <button class="btn-ok" id="btnCashPlaceOrder" style="flex:1;" type="button">Accept Cash & Print</button>
+            <button class="btn-soft" id="btnCashClearCart" type="button">Clear All</button>
+          </div>
+          <p id="cashOrderFeedback" style="margin-top:8px; font-size:0.82rem; color:var(--ok); font-weight:700;"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PORTAL 3: ONLINE ORDER DESK -->
     <section id="onlinePortal" class="portal-view hidden">
       <div class="grid-2">
         <div class="card">
-          <h2>Online Order Desk — Phone, Exact Location & Entry</h2>
+          <h2>Online Order Desk — Phone, Location, Delivery & Entry</h2>
           <div class="online-box">
             <div class="card-head-flex" style="margin-bottom:6px;">
-              <h3>Online Customer Number & Exact Location</h3>
+              <h3>Online Customer Number, Location & Delivery Charges</h3>
               <button type="button" class="btn-soft rm-btn" id="btnUseGpsLoc">Use Current GPS</button>
             </div>
             <div class="grid-3">
@@ -606,23 +628,24 @@
                 <span class="field-hint">Exact location jahan rider/delivery jani hai</span>
               </label>
               <label class="field-lbl">
+                Delivery Charges (Rs.)
+                <input id="onlineDeliveryInput" type="number" min="0" value="0" placeholder="e.g. 100" />
+                <span class="field-hint">Online delivery charges bill mein add honge</span>
+              </label>
+              <label class="field-lbl">
                 Google Maps / Pin Link (Optional)
                 <input id="onlineMapLinkInput" type="text" placeholder="Maps link ya lat,lng" />
-                <span class="field-hint">Direct map link ya coordinates</span>
+              </label>
+              <label class="field-lbl">
+                Rider / Desk Agent
+                <input id="onlWaiterInput" type="text" placeholder="Agent / Rider name" />
+              </label>
+              <label class="field-lbl">
+                Online Order Note
+                <input id="onlOrderNoteInput" type="text" placeholder="Instruction (e.g. Call on arrival)" />
               </label>
             </div>
             <div id="onlineLookupBanner" class="hidden"></div>
-          </div>
-
-          <div class="grid-3" style="margin-bottom:12px;">
-            <label class="field-lbl">
-              Rider / Desk Agent
-              <input id="onlWaiterInput" type="text" placeholder="Agent / Rider name" />
-            </label>
-            <label class="field-lbl">
-              Online Order Note
-              <input id="onlOrderNoteInput" type="text" placeholder="Instruction (e.g. Call on arrival)" />
-            </label>
           </div>
 
           <div class="cat-bar" id="onlCatBar"></div>
@@ -633,6 +656,7 @@
           <h2>Online Desk — Accept Order & Print Slip</h2>
           <div id="onlCartItems"><p style="color:var(--muted); font-size:0.88rem;">Abhi koi online item add nahi hua.</p></div>
           <div class="summary-line"><span>Online Details:</span><strong id="onlCartMetaLbl">ONLINE</strong></div>
+          <div class="summary-line"><span>Delivery Charges:</span><strong id="onlCartDeliveryLbl">Rs. 0</strong></div>
           <div class="summary-total"><span>Total Bill:</span><span id="onlCartTotalLbl">Rs. 0</span></div>
           <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; margin-top:10px;">
             <input type="checkbox" id="onlAutoPrint" checked /> Accept karte hi Print open karein
@@ -648,10 +672,7 @@
       <div class="card">
         <div class="card-head-flex">
           <h3>Saved Online Numbers & Exact Locations (Auto-Saved & Synced)</h3>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <input id="onlinePortalSearch" type="text" placeholder="Number ya location search karein..." />
-            <button type="button" class="btn-del" id="btnClearAllOnlineCust">Delete All Numbers</button>
-          </div>
+          <input id="onlinePortalSearch" type="text" placeholder="Number ya location search karein..." />
         </div>
         <div class="table-wrap">
           <table>
@@ -662,7 +683,7 @@
                 <th>Order Dates</th>
                 <th>Exact Location / Address</th>
                 <th>Map / Pin</th>
-                <th>Update / Action</th>
+                <th>Update Location</th>
               </tr>
             </thead>
             <tbody id="onlineCustomersBody"></tbody>
@@ -671,7 +692,7 @@
       </div>
     </section>
 
-    <!-- SHARED PRINT SLIPS & ORDERS -->
+    <!-- SHARED PRINT SLIPS & ORDERS (NO DELETE BUTTONS FOR FAMILY / CASH / ONLINE) -->
     <section id="sharedOrderPrintSection" class="portal-view hidden">
       <div class="grid-3">
         <div class="card">
@@ -699,16 +720,39 @@
         </div>
       </div>
 
+      <!-- ADD ITEM INTO EXISTING PLACED ORDER PANEL -->
+      <div id="appendOrderPanel" class="card add-more-box hidden">
+        <div class="card-head-flex">
+          <h2 id="appendOrderTitle">Add More Items to Order #</h2>
+          <button type="button" class="btn-soft rm-btn" id="btnCloseAppendPanel">Close</button>
+        </div>
+        <p style="font-size:0.82rem; color:var(--ink); margin-bottom:10px;">
+          Customer ne baad mein jo item bola hai wo neeche se select karein — purane order mein add ho kar mukammal parchi dobara print ho jayegi:
+        </p>
+        <div class="grid-3">
+          <label class="field-lbl">
+            Select Menu Item
+            <select id="appendItemSelect"></select>
+          </label>
+          <label class="field-lbl">
+            Quantity
+            <input id="appendItemQty" type="number" min="1" value="1" />
+          </label>
+          <div style="display:flex; align-items:flex-end; gap:8px;">
+            <button type="button" class="btn-ok" id="btnConfirmAppendAndPrint" style="flex:1;">+ Add & Reprint Full Slip</button>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-head-flex">
           <h3 id="ordersQueueTitle">Accepted Orders Queue (Synced)</h3>
-          <button type="button" class="btn-del rm-btn" id="btnDeleteAllOrders">Delete Orders (Zero)</button>
         </div>
         <div id="ordersList"></div>
       </div>
     </section>
 
-    <!-- PORTAL 3: CLIENT / PURCHASER PORTAL -->
+    <!-- PORTAL 4: CLIENT / PURCHASER PORTAL -->
     <section id="purchaserPortal" class="portal-view hidden">
       <div class="card">
         <div class="card-head-flex">
@@ -780,7 +824,7 @@
 
       <div class="card">
         <div class="card-head-flex">
-          <h2>Daily Closing — Aaj Ka Hisab & Day Close</h2>
+          <h2>Daily Closing — Setup-Wise Orders Count & Sale</h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <input id="closingDateInput" type="date" />
             <button type="button" class="btn-ok" id="btnCloseDayNow">Close Day & Save Log</button>
@@ -788,15 +832,15 @@
           </div>
         </div>
         <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-          Day Closing mein Fast Food aur BBQ items ki alag count, orders ki raqam, pizza sizes ki alag quantity + merged Chicken/Mayo/Cheese, aur roll chicken -> chicken plate grams show hote hain.
+          Family Setup, Cash Counter, aur Online ke alag-alag orders count + sale, aur Fast Food vs BBQ items ki alag count yahan show hoti hai.
         </p>
         <div class="kpi-grid">
-          <div class="kpi"><div class="lbl">Total Orders Sale</div><div class="val" id="purTotalSale">Rs. 0</div></div>
+          <div class="kpi"><div class="lbl">Total Orders Sale</div><div class="val" id="purTotalSale">Rs. 0</div><div class="sub" id="purTotalOrdersSub">Total Orders: 0</div></div>
+          <div class="kpi"><div class="lbl">Family Setup</div><div class="val" id="purFamilySale">Rs. 0</div><div class="sub" id="purFamilyOrdersSub">Orders: 0</div></div>
+          <div class="kpi"><div class="lbl">Cash Counter</div><div class="val" id="purCashSale">Rs. 0</div><div class="sub" id="purCashOrdersSub">Orders: 0</div></div>
+          <div class="kpi"><div class="lbl">Online Orders</div><div class="val" id="purOnlineSale">Rs. 0</div><div class="sub" id="purOnlineOrdersSub">Orders: 0</div></div>
           <div class="kpi"><div class="lbl">Fast Food Items Sold</div><div class="val" id="purFastFoodItemsCount">0</div><div class="sub" id="purFastFoodSaleSub">Sale: Rs. 0</div></div>
           <div class="kpi"><div class="lbl">BBQ Items Sold</div><div class="val" id="purBbqItemsCount">0</div><div class="sub" id="purBbqSaleSub">Sale: Rs. 0</div></div>
-          <div class="kpi"><div class="lbl">Family Setup Amount</div><div class="val" id="purFamilySale">Rs. 0</div></div>
-          <div class="kpi"><div class="lbl">Online Setup Amount</div><div class="val" id="purOnlineSale">Rs. 0</div></div>
-          <div class="kpi"><div class="lbl">Cash Counter Amount</div><div class="val" id="purCashSale">Rs. 0</div></div>
         </div>
         <div class="table-wrap">
           <table>
@@ -834,12 +878,11 @@
             <thead>
               <tr>
                 <th>Date</th>
-                <th>Orders</th>
-                <th>Fast Food Items</th>
-                <th>BBQ Items</th>
-                <th>Family</th>
-                <th>Online</th>
-                <th>Cash</th>
+                <th>Total Orders</th>
+                <th>Family (Ord / Sale)</th>
+                <th>Cash (Ord / Sale)</th>
+                <th>Online (Ord / Sale)</th>
+                <th>Fast Food / BBQ Items</th>
                 <th>Day Closing Total</th>
                 <th>Closed At</th>
                 <th>Action</th>
@@ -875,16 +918,17 @@
         </div>
       </div>
 
+      <!-- SEPARATE FAST FOOD TABLE -->
       <div class="card">
         <div class="card-head-flex">
-          <h2>Deal-Broken Item Sold Report + Chicken / Mayo Consumption</h2>
-          <input id="purItemFilter" type="text" placeholder="Item search karein (e.g. Zinger, Pizza, Roll)..." />
+          <h2>1. Fast Food Category — Items Sold, Chicken, Mayo & Other</h2>
+          <input id="purFastFoodFilter" type="text" placeholder="Fast Food item search karein..." />
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Item Name</th>
+                <th>Fast Food Item</th>
                 <th>Station</th>
                 <th>Qty Sold</th>
                 <th>Revenue</th>
@@ -893,13 +937,37 @@
                 <th>Other Recipe</th>
               </tr>
             </thead>
-            <tbody id="purBrokenItemsBody"></tbody>
+            <tbody id="purFastFoodBrokenBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SEPARATE BBQ TABLE -->
+      <div class="card">
+        <div class="card-head-flex">
+          <h2>2. BBQ Category — Items Sold, Chicken, Mayo & Other</h2>
+          <input id="purBbqFilter" type="text" placeholder="BBQ item search karein..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>BBQ Item</th>
+                <th>Station</th>
+                <th>Qty Sold</th>
+                <th>Revenue</th>
+                <th>Chicken</th>
+                <th>Mayo</th>
+                <th>Other Recipe</th>
+              </tr>
+            </thead>
+            <tbody id="purBbqBrokenBody"></tbody>
           </table>
         </div>
       </div>
 
       <div class="card">
-        <h2>Total Recipe & Material Consumption Summary (Roll Chicken -> Chicken Plate | Pizza Chicken/Mayo/Cheese Merged)</h2>
+        <h2>Total Recipe & Material Consumption Summary (Din Mein Total Chicken, Mayo, Cheese Wagera)</h2>
         <div class="table-wrap">
           <table>
             <thead>
@@ -914,35 +982,42 @@
       </div>
     </section>
 
-    <!-- PORTAL 4: SELLER / OWNER ADMIN -->
+    <!-- PORTAL 5: SELLER / OWNER ADMIN -->
     <section id="sellerPortal" class="portal-view hidden">
       <div class="card">
-        <h2>Client & Portal Direct Links</h2>
+        <h2>All 5 Direct Portal Links (Family, Cash, Online, Client/Purchaser & Admin)</h2>
         <p id="linkClientNote" style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;"></p>
 
         <div class="link-box">
-          <strong>Client / Purchaser URL:</strong>
-          <code id="linkPurchaserCode"></code>
-          <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkPurchaserCode">Copy</button>
-          <a id="linkPurchaserOpen" href="#" class="btn-ok rm-btn" style="text-decoration:none;">Open</a>
+          <strong>1. Family Setup Link:</strong>
+          <code id="linkFamilyCode"></code>
+          <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkFamilyCode">Copy</button>
+          <a id="linkFamilyOpen" href="#" class="btn-warn rm-btn" style="text-decoration:none;">Open</a>
         </div>
 
         <div class="link-box">
-          <strong>Reception URL (Family & Cash):</strong>
-          <code id="linkReceptionCode"></code>
-          <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkReceptionCode">Copy</button>
-          <a id="linkReceptionOpen" href="#" class="btn-warn rm-btn" style="text-decoration:none;">Open</a>
+          <strong>2. Cash Counter Link:</strong>
+          <code id="linkCashCode"></code>
+          <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkCashCode">Copy</button>
+          <a id="linkCashOpen" href="#" class="btn-soft rm-btn" style="text-decoration:none;">Open</a>
         </div>
 
         <div class="link-box">
-          <strong>Online Wale Ka URL (Phone, Location & Online Orders):</strong>
+          <strong>3. Online Order Link:</strong>
           <code id="linkOnlineCode"></code>
           <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkOnlineCode">Copy</button>
           <a id="linkOnlineOpen" href="#" class="btn-primary rm-btn" style="text-decoration:none;">Open</a>
         </div>
 
         <div class="link-box">
-          <strong>Aapka Seller Admin Link:</strong>
+          <strong>4. Client / Purchaser Admin Link:</strong>
+          <code id="linkPurchaserCode"></code>
+          <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkPurchaserCode">Copy</button>
+          <a id="linkPurchaserOpen" href="#" class="btn-ok rm-btn" style="text-decoration:none;">Open</a>
+        </div>
+
+        <div class="link-box">
+          <strong>5. Seller Master Admin Link:</strong>
           <code id="linkSellerCode"></code>
           <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkSellerCode">Copy</button>
           <a id="linkSellerOpen" href="#" class="btn-soft rm-btn" style="text-decoration:none;">Open</a>
@@ -1032,9 +1107,10 @@
     (function () {
       const PORTAL_LABELS = {
         SELLER: "SELLER / OWNER PORTAL (Personal Admin)",
-        PURCHASER: "CLIENT / PURCHASER PORTAL (Menu Add/Remove, Closing & Recipe)",
-        ONLINE: "ONLINE ORDER PORTAL (Online Orders Only)",
-        RECEPTION: "RECEPTION PORTAL (Separate Family & Cash Orders)"
+        PURCHASER: "CLIENT / PURCHASER PORTAL (Fast Food & BBQ Separate Reports, Closing & Menu)",
+        ONLINE: "ONLINE ORDER PORTAL (Online Orders + Delivery Charges)",
+        FAMILY: "FAMILY SETUP PORTAL (Family Table Orders Only)",
+        CASH: "CASH COUNTER PORTAL (Cash Counter Orders Only)"
       };
 
       const DEFAULT_MENU_ITEMS = [
@@ -1326,7 +1402,8 @@
         if (q === "seller" || q === "owner" || q === "admin") return "SELLER";
         if (q === "purchaser" || q === "buyer" || q === "client") return "PURCHASER";
         if (q === "online" || q === "delivery") return "ONLINE";
-        return "RECEPTION";
+        if (q === "cash" || q === "counter") return "CASH";
+        return "FAMILY";
       }
 
       function hasExplicitPortalInUrl() {
@@ -1350,12 +1427,14 @@
 
       let activePortal = detectPortalFromUrl();
       const lockedToUrlPortal = hasExplicitPortalInUrl() && activePortal !== "SELLER";
-      let recSetup = "FAMILY";
-      let recCategory = "All";
+      let famCategory = "All";
+      let cashCategory = "All";
       let onlCategory = "All";
-      let recCart = [];
+      let famCart = [];
+      let cashCart = [];
       let onlCart = [];
       let latestOrder = null;
+      let appendTargetOrderId = null;
       let supaClient = null;
       let isApplyingRemote = false;
 
@@ -1410,12 +1489,9 @@
 
       function getPortalOrders() {
         const all = getOrders();
-        if (activePortal === "ONLINE") {
-          return all.filter((o) => o.setup === "ONLINE");
-        }
-        if (activePortal === "RECEPTION") {
-          return all.filter((o) => o.setup === recSetup);
-        }
+        if (activePortal === "ONLINE") return all.filter((o) => o.setup === "ONLINE");
+        if (activePortal === "CASH") return all.filter((o) => o.setup === "CASH");
+        if (activePortal === "FAMILY") return all.filter((o) => o.setup === "FAMILY");
         return all;
       }
 
@@ -1474,20 +1550,13 @@
               if (!clients.some((c) => c.id === activeClientId)) activeClientId = clients[0].id;
               saveClientsLocal();
             }
-            if (Array.isArray(data.orders_json)) {
-              setOrdersLocal(data.orders_json);
-            }
-            if (Array.isArray(data.online_cust_json)) {
-              setOnlineCustLocal(data.online_cust_json);
-            }
-            if (Array.isArray(data.day_closings_json)) {
-              setDayClosingsLocal(data.day_closings_json);
-            }
-            if (Array.isArray(data.menu_json) && data.menu_json.length) {
-              setMenuItemsLocal(data.menu_json);
-            }
+            if (Array.isArray(data.orders_json)) setOrdersLocal(data.orders_json);
+            if (Array.isArray(data.online_cust_json)) setOnlineCustLocal(data.online_cust_json);
+            if (Array.isArray(data.day_closings_json)) setDayClosingsLocal(data.day_closings_json);
+            if (Array.isArray(data.menu_json) && data.menu_json.length) setMenuItemsLocal(data.menu_json);
             isApplyingRemote = false;
-            refreshRecMenu();
+            refreshFamMenu();
+            refreshCashMenu();
             refreshOnlMenu();
             renderClientSelect();
             applyPortalAccess();
@@ -1552,6 +1621,39 @@
         return { fastFoodQty, fastFoodSale, bbqQty, bbqSale };
       }
 
+      function getSetupStatsFromOrders(orders) {
+        let totalSale = 0;
+        let famCount = 0, famSale = 0;
+        let cashCount = 0, cashSale = 0;
+        let onlCount = 0, onlSale = 0;
+
+        (orders || []).forEach((o) => {
+          const amt = Number(o.total || 0);
+          totalSale += amt;
+          if (o.setup === "FAMILY") {
+            famCount += 1;
+            famSale += amt;
+          } else if (o.setup === "CASH") {
+            cashCount += 1;
+            cashSale += amt;
+          } else if (o.setup === "ONLINE") {
+            onlCount += 1;
+            onlSale += amt;
+          }
+        });
+
+        return {
+          totalOrders: (orders || []).length,
+          totalSale,
+          famCount,
+          famSale,
+          cashCount,
+          cashSale,
+          onlCount,
+          onlSale
+        };
+      }
+
       function renderPurchaserMenuManager() {
         const body = document.getElementById("purMenuManageBody");
         if (!body) return;
@@ -1591,7 +1693,8 @@
         });
         setMenuItemsLocal(list);
         pushBranchStateToCloud();
-        refreshRecMenu();
+        refreshFamMenu();
+        refreshCashMenu();
         refreshOnlMenu();
         renderPurchaserMenuManager();
       }
@@ -1604,12 +1707,14 @@
         const updated = list.filter((m) => String(m.id) !== String(id));
         setMenuItemsLocal(updated);
         pushBranchStateToCloud();
-        refreshRecMenu();
+        refreshFamMenu();
+        refreshCashMenu();
         refreshOnlMenu();
         renderPurchaserMenuManager();
       }
 
       function deleteSingleOrder(orderId) {
+        if (activePortal !== "PURCHASER" && activePortal !== "SELLER") return;
         const idStr = String(orderId);
         if (!confirm(`Kya aap Order #${idStr} delete karna chahte hain?`)) return;
         const updated = getOrders().filter((o) => String(o.id) !== idStr);
@@ -1621,31 +1726,9 @@
       }
 
       function deleteAllOrdersForBranch() {
+        if (activePortal !== "PURCHASER" && activePortal !== "SELLER") return;
         const branch = getActiveClient();
-        if (activePortal === "ONLINE") {
-          if (!confirm(`Kya aap "${branch.name}" ke saare ONLINE orders delete karna chahte hain?`)) return;
-          const remaining = getOrders().filter((o) => o.setup !== "ONLINE");
-          setOrdersLocal(remaining);
-          pushBranchStateToCloud();
-          updateAllPreviews(null);
-          renderOrders();
-          renderPurchaserAmounts();
-          alert("Saare ONLINE orders delete ho gaye.");
-          return;
-        }
-        if (activePortal === "RECEPTION") {
-          const label = recSetup === "CASH" ? "CASH COUNTER" : "FAMILY SETUP";
-          if (!confirm(`Kya aap "${branch.name}" ke saare ${label} orders delete karna chahte hain?`)) return;
-          const remaining = getOrders().filter((o) => o.setup !== recSetup);
-          setOrdersLocal(remaining);
-          pushBranchStateToCloud();
-          updateAllPreviews(null);
-          renderOrders();
-          renderPurchaserAmounts();
-          alert(`Saare ${label} orders delete ho gaye.`);
-          return;
-        }
-        if (!confirm(`Kya aap "${branch.name}" ke saare test orders delete karke total sale ZERO karna chahte hain?`)) return;
+        if (!confirm(`Kya aap "${branch.name}" ke saare orders delete karke total sale ZERO karna chahte hain?`)) return;
         setOrdersLocal([]);
         pushBranchStateToCloud();
         updateAllPreviews(null);
@@ -1654,45 +1737,92 @@
         alert("Saare orders delete ho gaye — ab total sale ZERO hai.");
       }
 
+      function openAppendOrderPanel(orderId) {
+        const found = getOrders().find((o) => String(o.id) === String(orderId));
+        if (!found) return;
+        appendTargetOrderId = found.id;
+        const sel = document.getElementById("appendItemSelect");
+        sel.innerHTML = getMenuItems()
+          .map((m) => `<option value="${m.id}">${m.name} — ${formatRs(m.price)}</option>`)
+          .join("");
+        document.getElementById("appendItemQty").value = "1";
+        document.getElementById("appendOrderTitle").textContent =
+          `Add More Items to Order #${found.id} (${found.meta})`;
+        document.getElementById("appendOrderPanel").classList.remove("hidden");
+        document.getElementById("appendOrderPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function confirmAppendItemAndPrint() {
+        if (!appendTargetOrderId) return;
+        const itemId = document.getElementById("appendItemSelect").value;
+        const qtyToAdd = Math.max(1, Number(document.getElementById("appendItemQty").value || 1));
+        const menuItem = getMenuItems().find((m) => String(m.id) === String(itemId));
+        if (!menuItem) return;
+
+        const allOrders = getOrders();
+        const idx = allOrders.findIndex((o) => String(o.id) === String(appendTargetOrderId));
+        if (idx === -1) return;
+
+        const order = { ...allOrders[idx], items: (allOrders[idx].items || []).map((x) => ({ ...x })) };
+        const existingItemIdx = order.items.findIndex((x) => String(x.id) === String(menuItem.id));
+        if (existingItemIdx !== -1) {
+          order.items[existingItemIdx].qty = Number(order.items[existingItemIdx].qty || 1) + qtyToAdd;
+        } else {
+          order.items.push({ ...menuItem, qty: qtyToAdd });
+        }
+
+        const itemsSubtotal = order.items.reduce((s, it) => s + Number(it.price || 0) * Number(it.qty || 1), 0);
+        const delCharge = Number(order.deliveryCharge || 0);
+        order.total = itemsSubtotal + delCharge;
+
+        allOrders[idx] = order;
+        setOrdersLocal(allOrders);
+        pushBranchStateToCloud();
+
+        document.getElementById("appendOrderPanel").classList.add("hidden");
+        appendTargetOrderId = null;
+
+        updateAllPreviews(order);
+        renderOrders();
+        printSlip("FULL");
+      }
+
       function closeDayAndSaveLog() {
         const dateVal = document.getElementById("closingDateInput").value || todayIso();
         const orders = getOrders();
-        let total = 0, fam = 0, onl = 0, cash = 0;
-
-        orders.forEach((o) => {
-          const amt = Number(o.total || 0);
-          total += amt;
-          if (o.setup === "FAMILY") fam += amt;
-          else if (o.setup === "ONLINE") onl += amt;
-          else if (o.setup === "CASH") cash += amt;
-        });
-
+        const stats = getSetupStatsFromOrders(orders);
         const stCounts = getStationCountsFromOrders(orders);
 
         const record = {
           date: dateVal,
-          ordersCount: orders.length,
+          ordersCount: stats.totalOrders,
+          familyOrders: stats.famCount,
+          family: stats.famSale,
+          cashOrders: stats.cashCount,
+          cash: stats.cashSale,
+          onlineOrders: stats.onlCount,
+          online: stats.onlSale,
           fastFoodItems: stCounts.fastFoodQty,
           bbqItems: stCounts.bbqQty,
-          family: fam,
-          online: onl,
-          cash,
-          total,
+          total: stats.totalSale,
           closedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         };
 
         const logs = getDayClosings();
         const idx = logs.findIndex((x) => x.date === dateVal);
-        if (idx !== -1) {
-          logs[idx] = record;
-        } else {
-          logs.unshift(record);
-        }
+        if (idx !== -1) logs[idx] = record;
+        else logs.unshift(record);
         logs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
         setDayClosingsLocal(logs);
         pushBranchStateToCloud();
         renderPurchaserAmounts();
-        alert(`${dateVal} ki Daily Closing (${formatRs(total)}, Fast Food: ${stCounts.fastFoodQty}, BBQ: ${stCounts.bbqQty}) save ho gayi!`);
+        alert(
+          `${dateVal} ki Daily Closing save ho gayi!\n` +
+          `Family: ${stats.famCount} orders (${formatRs(stats.famSale)})\n` +
+          `Cash: ${stats.cashCount} orders (${formatRs(stats.cashSale)})\n` +
+          `Online: ${stats.onlCount} orders (${formatRs(stats.onlSale)})\n` +
+          `Total: ${formatRs(stats.totalSale)}`
+        );
       }
 
       function deleteDayClosingLog(dateStr) {
@@ -1723,7 +1853,7 @@
         try {
           const u = new URL(window.location.href);
           u.searchParams.set("client", getActiveClient().id);
-          if (hasExplicitPortalInUrl() || activePortal !== "RECEPTION") {
+          if (hasExplicitPortalInUrl() || activePortal !== "FAMILY") {
             u.searchParams.set("portal", activePortal.toLowerCase());
           }
           window.history.replaceState({}, "", u.toString());
@@ -1733,22 +1863,26 @@
       function renderPortalLinks() {
         const client = getActiveClient();
         const cid = client.id;
-        const purLink = buildAppUrl(cid, "purchaser");
-        const recLink = buildAppUrl(cid, "reception");
+        const famLink = buildAppUrl(cid, "family");
+        const cashLink = buildAppUrl(cid, "cash");
         const onlLink = buildAppUrl(cid, "online");
+        const purLink = buildAppUrl(cid, "purchaser");
         const selLink = buildAppUrl("", "seller");
 
         document.getElementById("linkClientNote").textContent =
-          `Selected Client: ${client.name} (${cid}) — Client/Purchaser, Reception, aur Online wale ke alag links neeche hain.`;
+          `Selected Client: ${client.name} (${cid}) — Family, Cash, Online, Client Admin, aur Seller Admin ke 5 alag links neeche hain.`;
 
-        document.getElementById("linkPurchaserCode").textContent = purLink;
-        document.getElementById("linkPurchaserOpen").href = purLink;
+        document.getElementById("linkFamilyCode").textContent = famLink;
+        document.getElementById("linkFamilyOpen").href = famLink;
 
-        document.getElementById("linkReceptionCode").textContent = recLink;
-        document.getElementById("linkReceptionOpen").href = recLink;
+        document.getElementById("linkCashCode").textContent = cashLink;
+        document.getElementById("linkCashOpen").href = cashLink;
 
         document.getElementById("linkOnlineCode").textContent = onlLink;
         document.getElementById("linkOnlineOpen").href = onlLink;
+
+        document.getElementById("linkPurchaserCode").textContent = purLink;
+        document.getElementById("linkPurchaserOpen").href = purLink;
 
         document.getElementById("linkSellerCode").textContent = selLink;
         document.getElementById("linkSellerOpen").href = selLink;
@@ -1868,7 +2002,6 @@
               <td>${mapCell}</td>
               <td>
                 <button type="button" class="btn-ok rm-btn save-loc-btn" data-phone="${c.phone}">Save Location</button>
-                <button type="button" class="btn-del rm-btn del-online-cust-btn" data-phone="${c.phone}">Del</button>
               </td>
             </tr>
           `;
@@ -1910,9 +2043,11 @@
         saveClientsLocal();
         pushBranchStateToCloud();
         syncUrlState();
-        recCart = [];
+        famCart = [];
+        cashCart = [];
         onlCart = [];
-        renderCart("REC");
+        renderCart("FAM");
+        renderCart("CASH");
         renderCart("ONL");
         updateAllPreviews(getPortalOrders()[0] || null);
         renderClientSelect();
@@ -1938,9 +2073,11 @@
         saveClientsLocal();
         pushBranchStateToCloud();
         syncUrlState();
-        recCart = [];
+        famCart = [];
+        cashCart = [];
         onlCart = [];
-        renderCart("REC");
+        renderCart("FAM");
+        renderCart("CASH");
         renderCart("ONL");
         updateAllPreviews(getPortalOrders()[0] || null);
         renderClientSelect();
@@ -1959,9 +2096,7 @@
         document.getElementById("hdrTitle").textContent = `${client.name} — POS`;
         document.getElementById("statusBranchText").textContent =
           `Branch: ${client.name} (${client.id}) • Status: ${isBlocked(client) ? "LOCKED/EXPIRED" : "ACTIVE"}`;
-        document.getElementById("statusPortalText").textContent = activePortal === "RECEPTION"
-          ? `RECEPTION PORTAL (${recSetup === "CASH" ? "Cash Counter Only" : "Family Setup Only"})`
-          : PORTAL_LABELS[activePortal];
+        document.getElementById("statusPortalText").textContent = PORTAL_LABELS[activePortal] || activePortal;
 
         document.getElementById("btnQuickAddCustomer").classList.toggle("hidden", !isSeller);
         document.getElementById("btnQuickDelCustomer").classList.toggle("hidden", !isSeller);
@@ -1970,7 +2105,8 @@
         }
 
         const portalIdMap = {
-          RECEPTION: "receptionPortal",
+          FAMILY: "familyPortal",
+          CASH: "cashPortal",
           ONLINE: "onlinePortal",
           PURCHASER: "purchaserPortal",
           SELLER: "sellerPortal"
@@ -1986,18 +2122,24 @@
         }
 
         document.getElementById("lockNotice").classList.add("hidden");
+        const isCounterPortal = (activePortal === "FAMILY" || activePortal === "CASH" || activePortal === "ONLINE");
+
         document.querySelectorAll(".portal-view").forEach((s) => {
           const isTarget = s.id === targetPortalId;
-          const isSharedOrderSec = s.id === "sharedOrderPrintSection" && (activePortal === "RECEPTION" || activePortal === "ONLINE");
+          const isSharedOrderSec = s.id === "sharedOrderPrintSection" && isCounterPortal;
           s.classList.toggle("hidden", !(isTarget || isSharedOrderSec));
         });
 
-        if (activePortal === "RECEPTION" || activePortal === "ONLINE") {
-          document.getElementById("ordersQueueTitle").textContent = activePortal === "ONLINE"
-            ? "Online Orders Queue (Sirf Online Orders)"
-            : (recSetup === "CASH"
-              ? "Cash Counter Queue (Sirf Cash Orders)"
-              : "Family Setup Queue (Sirf Family Orders)");
+        document.getElementById("appendOrderPanel").classList.add("hidden");
+        appendTargetOrderId = null;
+
+        if (isCounterPortal) {
+          document.getElementById("ordersQueueTitle").textContent =
+            activePortal === "ONLINE"
+              ? "Online Orders Queue (Sirf Online Orders)"
+              : (activePortal === "CASH"
+                ? "Cash Counter Queue (Sirf Cash Orders)"
+                : "Family Setup Queue (Sirf Family Orders)");
           updateAllPreviews(getPortalOrders()[0] || null);
           renderOrders();
         }
@@ -2013,7 +2155,7 @@
       }
 
       function initTables() {
-        const sel = document.getElementById("recTableSelect");
+        const sel = document.getElementById("famTableSelect");
         sel.innerHTML = "";
         for (let i = 1; i <= 15; i++) {
           const o = document.createElement("option");
@@ -2021,31 +2163,44 @@
           o.textContent = "Table " + i;
           sel.appendChild(o);
         }
-        sel.addEventListener("change", updateRecMeta);
+        sel.addEventListener("change", updateFamMeta);
       }
 
-      function updateRecMeta() {
-        const waiter = document.getElementById("recWaiterInput").value.trim();
-        const tbl = document.getElementById("recTableSelect").value;
-        const note = document.getElementById("recOrderNoteInput").value.trim();
-        const parts = [recSetup];
-        if (recSetup === "FAMILY") parts.push(tbl);
+      function updateFamMeta() {
+        const waiter = document.getElementById("famWaiterInput").value.trim();
+        const tbl = document.getElementById("famTableSelect").value;
+        const note = document.getElementById("famOrderNoteInput").value.trim();
+        const parts = ["FAMILY", tbl];
         if (waiter) parts.push("Waiter: " + waiter);
         if (note) parts.push(note);
-        document.getElementById("recCartMetaLbl").textContent = parts.join(" • ");
+        document.getElementById("famCartMetaLbl").textContent = parts.join(" • ");
+      }
+
+      function updateCashMeta() {
+        const cust = document.getElementById("cashCustomerInput").value.trim();
+        const staff = document.getElementById("cashStaffInput").value.trim();
+        const note = document.getElementById("cashOrderNoteInput").value.trim();
+        const parts = ["CASH"];
+        if (cust) parts.push("Token/Cust: " + cust);
+        if (staff) parts.push("Cashier: " + staff);
+        if (note) parts.push(note);
+        document.getElementById("cashCartMetaLbl").textContent = parts.join(" • ");
       }
 
       function updateOnlMeta() {
         const phone = normalizePhone(document.getElementById("onlinePhoneInput").value);
         const addr = document.getElementById("onlineAddressInput").value.trim();
+        const delFee = Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0));
         const agent = document.getElementById("onlWaiterInput").value.trim();
         const note = document.getElementById("onlOrderNoteInput").value.trim();
         const parts = ["ONLINE"];
         if (phone) parts.push("Ph: " + phone);
         if (addr) parts.push("Loc: " + addr);
+        if (delFee > 0) parts.push("Del: " + formatRs(delFee));
         if (agent) parts.push("Rider/Desk: " + agent);
         if (note) parts.push(note);
         document.getElementById("onlCartMetaLbl").textContent = parts.join(" • ");
+        renderCart("ONL");
       }
 
       function renderCatsFor(barId, activeCat, onSelect) {
@@ -2089,7 +2244,9 @@
       }
 
       function getBucketCart(bucket) {
-        return bucket === "ONL" ? onlCart : recCart;
+        if (bucket === "ONL") return onlCart;
+        if (bucket === "CASH") return cashCart;
+        return famCart;
       }
 
       function addToCart(id, bucket) {
@@ -2113,25 +2270,32 @@
 
       function removeCartItem(id, bucket) {
         if (bucket === "ONL") onlCart = onlCart.filter((c) => String(c.id) !== String(id));
-        else recCart = recCart.filter((c) => String(c.id) !== String(id));
+        else if (bucket === "CASH") cashCart = cashCart.filter((c) => String(c.id) !== String(id));
+        else famCart = famCart.filter((c) => String(c.id) !== String(id));
         renderCart(bucket);
       }
 
       function renderCart(bucket) {
         const isOnl = bucket === "ONL";
-        const target = isOnl ? onlCart : recCart;
-        const wrap = document.getElementById(isOnl ? "onlCartItems" : "recCartItems");
-        const totalEl = document.getElementById(isOnl ? "onlCartTotalLbl" : "recCartTotalLbl");
+        const isCash = bucket === "CASH";
+        const target = getBucketCart(bucket);
+        const wrap = document.getElementById(isOnl ? "onlCartItems" : (isCash ? "cashCartItems" : "famCartItems"));
+        const totalEl = document.getElementById(isOnl ? "onlCartTotalLbl" : (isCash ? "cashCartTotalLbl" : "famCartTotalLbl"));
+        const delCharge = isOnl ? Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0)) : 0;
+
+        if (isOnl) {
+          document.getElementById("onlCartDeliveryLbl").textContent = formatRs(delCharge);
+        }
 
         if (!target.length) {
           wrap.innerHTML = '<p style="color:var(--muted); font-size:0.88rem;">Abhi koi item add nahi hua.</p>';
-          totalEl.textContent = formatRs(0);
+          totalEl.textContent = formatRs(delCharge);
           return;
         }
-        let total = 0;
+        let subtotal = 0;
         wrap.innerHTML = "";
         target.forEach((c) => {
-          total += c.price * c.qty;
+          subtotal += c.price * c.qty;
           const row = document.createElement("div");
           row.className = "cart-row";
           row.innerHTML = `
@@ -2140,12 +2304,12 @@
               <button type="button" class="qty-btn" data-bucket="${bucket}" data-qty="-1" data-id="${c.id}">-</button>
               <strong>${c.qty}</strong>
               <button type="button" class="qty-btn" data-bucket="${bucket}" data-qty="1" data-id="${c.id}">+</button>
-              <button type="button" class="btn-del rm-btn remove-cart-btn" data-bucket="${bucket}" data-id="${c.id}">Remove</button>
+              <button type="button" class="btn-soft rm-btn remove-cart-btn" data-bucket="${bucket}" data-id="${c.id}">Remove</button>
             </div>
           `;
           wrap.appendChild(row);
         });
-        totalEl.textContent = formatRs(total);
+        totalEl.textContent = formatRs(subtotal + delCharge);
       }
 
       function addRecipeToMap(targetMap, recipeObj, multiplier) {
@@ -2179,11 +2343,13 @@
       }
 
       /*
-       * Change 1: Roll chicken grams add into Chicken Plate (while keeping Roll qty/name separate).
-       * Change 2: Pizza sizes (Large/Regular/Medium/Small) show separate qty/revenue, while Pizza Chicken, Mayo & Cheese merge into a single Pizza summary row/ingredients.
+       * Separate Fast Food & BBQ Category Breakdown:
+       * - Roll chicken grams merge into Chicken Plate (even if Chicken Plate has 0 direct orders; Roll qty stays visible).
+       * - Pizza sizes show separate qty/revenue, while Pizza Chicken + Mayo + Cheese merge into a single Pizza summary row.
        */
       function explodeOrderItems(items) {
-        const broken = {};
+        const fastFoodBroken = {};
+        const bbqBroken = {};
         const recipeTotals = {};
         const menuList = getMenuItems();
 
@@ -2195,6 +2361,23 @@
           mayo: 0,
           cheese: 0
         };
+
+        function addIntoStationBucket(station, keyName, qty, revenue, recMap) {
+          const isBbq = station === "BBQ";
+          const target = isBbq ? bbqBroken : fastFoodBroken;
+          if (!target[keyName]) {
+            target[keyName] = {
+              name: keyName,
+              station: isBbq ? "BBQ" : "FAST_FOOD",
+              qty: 0,
+              revenue: 0,
+              recMap: {}
+            };
+          }
+          target[keyName].qty += qty;
+          target[keyName].revenue += revenue;
+          addRecipeToMap(target[keyName].recMap, recMap, 1);
+        }
 
         items.forEach((it) => {
           const menuObj = menuList.find((m) => String(m.id) === String(it.id)) || it;
@@ -2209,6 +2392,7 @@
             menuObj.breakdown.forEach((sub) => {
               const subQty = Number(sub.qty || 1) * q;
               const subMenu = menuList.find((m) => m.name.toLowerCase() === String(sub.name).toLowerCase());
+              const subStation = subMenu ? subMenu.station : (menuObj.station || "FAST_FOOD");
               const subRecipe = {};
               if (subMenu && subMenu.recipe) {
                 addRecipeToMap(subRecipe, subMenu.recipe, subQty);
@@ -2219,38 +2403,18 @@
                 });
               }
 
-              if (!broken[sub.name]) {
-                broken[sub.name] = {
-                  name: sub.name,
-                  station: subMenu ? subMenu.station : (menuObj.station || "FAST_FOOD"),
-                  qty: 0,
-                  revenue: 0,
-                  recMap: {}
-                };
-              }
-              broken[sub.name].qty += subQty;
-              broken[sub.name].revenue += perSubShare;
-              addRecipeToMap(broken[sub.name].recMap, subRecipe, 1);
+              addIntoStationBucket(subStation, sub.name, subQty, perSubShare, subRecipe);
 
               if (isRollItemName(sub.name)) {
-                const rCh = Number((subRecipe["Chicken (g)"] || 0));
+                const rCh = Number(subRecipe["Chicken (g)"] || 0);
                 if (rCh > 0) rollChickenMergedToPlate += rCh;
               }
             });
           } else {
             const lineRev = Number(menuObj.price || 0) * q;
-            if (!broken[menuObj.name]) {
-              broken[menuObj.name] = {
-                name: menuObj.name,
-                station: menuObj.station || "FAST_FOOD",
-                qty: 0,
-                revenue: 0,
-                recMap: {}
-              };
-            }
-            broken[menuObj.name].qty += q;
-            broken[menuObj.name].revenue += lineRev;
-            addRecipeToMap(broken[menuObj.name].recMap, menuObj.recipe, q);
+            const itemRecScaled = {};
+            addRecipeToMap(itemRecScaled, menuObj.recipe, q);
+            addIntoStationBucket(menuObj.station || "FAST_FOOD", menuObj.name, q, lineRev, itemRecScaled);
 
             if (isRollItemName(menuObj.name)) {
               const rCh = Number((menuObj.recipe && menuObj.recipe["Chicken (g)"]) || 0) * q;
@@ -2269,35 +2433,30 @@
         });
 
         if (rollChickenMergedToPlate > 0) {
-          const plateKey = "Chicken Plate (Roll Chicken Merged)";
-          if (!broken[plateKey]) {
-            broken[plateKey] = {
-              name: plateKey,
-              station: "BBQ",
-              qty: 0,
-              revenue: 0,
-              recMap: {}
-            };
-          }
-          broken[plateKey].recMap["Chicken (g)"] = (broken[plateKey].recMap["Chicken (g)"] || 0) + rollChickenMergedToPlate;
+          addIntoStationBucket(
+            "BBQ",
+            "Chicken Plate (Roll Chicken Merged)",
+            0,
+            0,
+            { "Chicken (g)": rollChickenMergedToPlate }
+          );
         }
 
         if (pizzaMergedIngredients.qty > 0) {
-          const pizzaMergeKey = "Pizza Total (Chicken + Mayo + Cheese Merged)";
-          broken[pizzaMergeKey] = {
-            name: pizzaMergeKey,
-            station: "FAST_FOOD",
-            qty: pizzaMergedIngredients.qty,
-            revenue: pizzaMergedIngredients.revenue,
-            recMap: {
+          addIntoStationBucket(
+            "FAST_FOOD",
+            "Pizza Total (Chicken + Mayo + Cheese Merged)",
+            pizzaMergedIngredients.qty,
+            pizzaMergedIngredients.revenue,
+            {
               "Chicken (g)": pizzaMergedIngredients.chicken,
               "Mayo (g)": pizzaMergedIngredients.mayo,
               "Cheese (g)": pizzaMergedIngredients.cheese
             }
-          };
+          );
         }
 
-        return { broken, recipeTotals, rollChickenMergedToPlate, pizzaMergedIngredients };
+        return { fastFoodBroken, bbqBroken, recipeTotals };
       }
 
       function buildSlipData(order, mode) {
@@ -2328,6 +2487,14 @@
               amtText: formatRs(lineAmt)
             };
           });
+          const delFee = Number(order.deliveryCharge || 0);
+          if (delFee > 0) {
+            slipTotal += delFee;
+            rows.push({
+              label: "Delivery Charges",
+              amtText: formatRs(delFee)
+            });
+          }
         }
 
         const title = mode === "FAST_FOOD"
@@ -2381,16 +2548,19 @@
 
       function placeOrderFrom(bucket) {
         const isOnl = bucket === "ONL";
-        const sourceCart = isOnl ? onlCart : recCart;
-        const feedbackEl = document.getElementById(isOnl ? "onlOrderFeedback" : "recOrderFeedback");
-        const autoPrintEl = document.getElementById(isOnl ? "onlAutoPrint" : "recAutoPrint");
+        const isCash = bucket === "CASH";
+        const sourceCart = getBucketCart(bucket);
+        const feedbackEl = document.getElementById(isOnl ? "onlOrderFeedback" : (isCash ? "cashOrderFeedback" : "famOrderFeedback"));
+        const autoPrintEl = document.getElementById(isOnl ? "onlAutoPrint" : (isCash ? "cashAutoPrint" : "famAutoPrint"));
 
         if (!sourceCart.length) {
           feedbackEl.textContent = "Pehle koi item add karein.";
           return;
         }
 
-        const total = sourceCart.reduce((s, c) => s + c.price * c.qty, 0);
+        const itemsSubtotal = sourceCart.reduce((s, c) => s + c.price * c.qty, 0);
+        const deliveryCharge = isOnl ? Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0)) : 0;
+        const total = itemsSubtotal + deliveryCharge;
         let savedOnlineRec = null;
 
         if (isOnl) {
@@ -2401,11 +2571,15 @@
           );
         }
 
+        const setupName = isOnl ? "ONLINE" : (isCash ? "CASH" : "FAMILY");
+        const metaText = document.getElementById(isOnl ? "onlCartMetaLbl" : (isCash ? "cashCartMetaLbl" : "famCartMetaLbl")).textContent;
+
         const order = {
           id: Math.floor(1000 + Math.random() * 9000),
-          setup: isOnl ? "ONLINE" : recSetup,
-          meta: document.getElementById(isOnl ? "onlCartMetaLbl" : "recCartMetaLbl").textContent,
+          setup: setupName,
+          meta: metaText,
           items: sourceCart.map((c) => ({ ...c })),
+          deliveryCharge,
           total,
           status: "ACCEPTED",
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
@@ -2420,18 +2594,26 @@
           onlCart = [];
           document.getElementById("onlinePhoneInput").value = "";
           document.getElementById("onlineAddressInput").value = "";
+          document.getElementById("onlineDeliveryInput").value = "0";
           document.getElementById("onlineMapLinkInput").value = "";
           document.getElementById("onlWaiterInput").value = "";
           document.getElementById("onlOrderNoteInput").value = "";
           document.getElementById("onlineLookupBanner").classList.add("hidden");
           renderCart("ONL");
           updateOnlMeta();
+        } else if (isCash) {
+          cashCart = [];
+          document.getElementById("cashCustomerInput").value = "";
+          document.getElementById("cashStaffInput").value = "";
+          document.getElementById("cashOrderNoteInput").value = "";
+          renderCart("CASH");
+          updateCashMeta();
         } else {
-          recCart = [];
-          document.getElementById("recWaiterInput").value = "";
-          document.getElementById("recOrderNoteInput").value = "";
-          renderCart("REC");
-          updateRecMeta();
+          famCart = [];
+          document.getElementById("famWaiterInput").value = "";
+          document.getElementById("famOrderNoteInput").value = "";
+          renderCart("FAM");
+          updateFamMeta();
         }
 
         updateAllPreviews(order);
@@ -2454,8 +2636,10 @@
         if (!list.length) {
           if (activePortal === "ONLINE") {
             wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi online order nahi hai.</p>';
+          } else if (activePortal === "CASH") {
+            wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi Cash Counter order nahi hai.</p>';
           } else {
-            wrap.innerHTML = `<p style="color:var(--muted); font-size:0.86rem;">Abhi koi ${recSetup === "CASH" ? "Cash Counter" : "Family Setup"} order nahi hai.</p>`;
+            wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi Family Setup order nahi hai.</p>';
           }
           return;
         }
@@ -2466,12 +2650,14 @@
               <div><span class="badge b-done">${o.status || "ACCEPTED"}</span> • <strong>${formatRs(o.total)}</strong></div>
             </div>
             <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
-              ${o.items.map((i) => `${i.name} (x${i.qty} = ${formatRs(i.price * i.qty)})`).join(", ")} • ${o.time}
+              ${o.items.map((i) => `${i.name} (x${i.qty} = ${formatRs(i.price * i.qty)})`).join(", ")}
+              ${Number(o.deliveryCharge || 0) > 0 ? ` + Delivery: ${formatRs(o.deliveryCharge)}` : ""}
+              • ${o.time}
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn-soft load-kot-btn" data-id="${o.id}">Load Slips</button>
               <button type="button" class="btn-primary quick-print-btn" data-id="${o.id}">Print Slip</button>
-              <button type="button" class="btn-del del-order-btn" data-id="${o.id}">Delete</button>
+              <button type="button" class="btn-warn append-item-btn" data-id="${o.id}">+ Add Item</button>
             </div>
           </div>
         `).join("");
@@ -2479,27 +2665,34 @@
 
       function renderPurchaserAmounts() {
         const orders = getOrders();
-        let total = 0, fam = 0, onl = 0, cash = 0;
-        const allBroken = {};
+        const stats = getSetupStatsFromOrders(orders);
+        const allFastFood = {};
+        const allBbq = {};
         const allRecipe = {};
 
         orders.forEach((o) => {
-          const amt = Number(o.total || 0);
-          total += amt;
-          if (o.setup === "FAMILY") fam += amt;
-          else if (o.setup === "ONLINE") onl += amt;
-          else if (o.setup === "CASH") cash += amt;
-
           const exp = explodeOrderItems(o.items || []);
-          Object.values(exp.broken).forEach((b) => {
-            if (!allBroken[b.name]) {
-              allBroken[b.name] = { ...b, recMap: { ...(b.recMap || {}) } };
+
+          Object.values(exp.fastFoodBroken).forEach((b) => {
+            if (!allFastFood[b.name]) {
+              allFastFood[b.name] = { ...b, recMap: { ...(b.recMap || {}) } };
             } else {
-              allBroken[b.name].qty += b.qty;
-              allBroken[b.name].revenue += b.revenue;
-              addRecipeToMap(allBroken[b.name].recMap, b.recMap, 1);
+              allFastFood[b.name].qty += b.qty;
+              allFastFood[b.name].revenue += b.revenue;
+              addRecipeToMap(allFastFood[b.name].recMap, b.recMap, 1);
             }
           });
+
+          Object.values(exp.bbqBroken).forEach((b) => {
+            if (!allBbq[b.name]) {
+              allBbq[b.name] = { ...b, recMap: { ...(b.recMap || {}) } };
+            } else {
+              allBbq[b.name].qty += b.qty;
+              allBbq[b.name].revenue += b.revenue;
+              addRecipeToMap(allBbq[b.name].recMap, b.recMap, 1);
+            }
+          });
+
           Object.entries(exp.recipeTotals).forEach(([k, v]) => {
             allRecipe[k] = (allRecipe[k] || 0) + v;
           });
@@ -2507,14 +2700,18 @@
 
         const stCounts = getStationCountsFromOrders(orders);
 
-        document.getElementById("purTotalSale").textContent = formatRs(total);
+        document.getElementById("purTotalSale").textContent = formatRs(stats.totalSale);
+        document.getElementById("purTotalOrdersSub").textContent = `Total Orders: ${stats.totalOrders}`;
+        document.getElementById("purFamilySale").textContent = formatRs(stats.famSale);
+        document.getElementById("purFamilyOrdersSub").textContent = `Orders: ${stats.famCount}`;
+        document.getElementById("purCashSale").textContent = formatRs(stats.cashSale);
+        document.getElementById("purCashOrdersSub").textContent = `Orders: ${stats.cashCount}`;
+        document.getElementById("purOnlineSale").textContent = formatRs(stats.onlSale);
+        document.getElementById("purOnlineOrdersSub").textContent = `Orders: ${stats.onlCount}`;
         document.getElementById("purFastFoodItemsCount").textContent = String(stCounts.fastFoodQty);
         document.getElementById("purFastFoodSaleSub").textContent = "Sale: " + formatRs(stCounts.fastFoodSale);
         document.getElementById("purBbqItemsCount").textContent = String(stCounts.bbqQty);
         document.getElementById("purBbqSaleSub").textContent = "Sale: " + formatRs(stCounts.bbqSale);
-        document.getElementById("purFamilySale").textContent = formatRs(fam);
-        document.getElementById("purOnlineSale").textContent = formatRs(onl);
-        document.getElementById("purCashSale").textContent = formatRs(cash);
 
         const body = document.getElementById("purchaserOrdersBody");
         if (!orders.length) {
@@ -2525,7 +2722,7 @@
               <td><strong>#${o.id}</strong></td>
               <td>${o.time}</td>
               <td>${o.meta}</td>
-              <td>${o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}</td>
+              <td>${o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}${Number(o.deliveryCharge || 0) > 0 ? ` (+Del: ${formatRs(o.deliveryCharge)})` : ""}</td>
               <td><strong>${formatRs(o.total)}</strong></td>
               <td><button type="button" class="btn-del rm-btn del-order-btn" data-id="${o.id}">Del</button></td>
             </tr>
@@ -2554,17 +2751,16 @@
               <tr>
                 <td><strong>${d.date}</strong></td>
                 <td>${d.ordersCount}</td>
-                <td><strong>${Number(d.fastFoodItems || 0)}</strong></td>
-                <td><strong>${Number(d.bbqItems || 0)}</strong></td>
-                <td>${formatRs(d.family)}</td>
-                <td>${formatRs(d.online)}</td>
-                <td>${formatRs(d.cash)}</td>
+                <td>${Number(d.familyOrders || 0)} ord / <strong>${formatRs(d.family)}</strong></td>
+                <td>${Number(d.cashOrders || 0)} ord / <strong>${formatRs(d.cash)}</strong></td>
+                <td>${Number(d.onlineOrders || 0)} ord / <strong>${formatRs(d.online)}</strong></td>
+                <td>${Number(d.fastFoodItems || 0)} / ${Number(d.bbqItems || 0)}</td>
                 <td><strong>${formatRs(d.total)}</strong></td>
                 <td>${d.closedAt || "-"}</td>
                 <td><button type="button" class="btn-del rm-btn del-day-close-btn" data-date="${d.date}">Del</button></td>
               </tr>
             `).join("")
-          : '<tr><td colspan="10" style="color:var(--muted);">Abhi koi day closing save nahi hui. Upar "Close Day & Save Log" dabayein.</td></tr>';
+          : '<tr><td colspan="9" style="color:var(--muted);">Abhi koi day closing save nahi hui. Upar "Close Day & Save Log" dabayein.</td></tr>';
 
         const monthMap = {};
         allClosings.forEach((d) => {
@@ -2581,7 +2777,7 @@
             month: ymNow + " (Live Open)",
             days: 1,
             orders: orders.length,
-            sale: total
+            sale: stats.totalSale
           };
         }
 
@@ -2604,15 +2800,16 @@
             `).join("")
           : '<tr><td colspan="4" style="color:var(--muted);">Abhi koi early/annual selling record nahi hai.</td></tr>';
 
-        const q = String(document.getElementById("purItemFilter").value || "").trim().toLowerCase();
-        const bRows = Object.values(allBroken).filter((x) => !q || x.name.toLowerCase().includes(q));
-        document.getElementById("purBrokenItemsBody").innerHTML = bRows.length
-          ? bRows.map((x) => {
+        // 1. Fast Food Category Table
+        const qFf = String(document.getElementById("purFastFoodFilter").value || "").trim().toLowerCase();
+        const ffRows = Object.values(allFastFood).filter((x) => !qFf || x.name.toLowerCase().includes(qFf));
+        document.getElementById("purFastFoodBrokenBody").innerHTML = ffRows.length
+          ? ffRows.map((x) => {
               const buckets = formatRecipeBuckets(x.recMap);
               return `
                 <tr>
                   <td><strong>${x.name}</strong></td>
-                  <td>${x.station}</td>
+                  <td>FAST_FOOD</td>
                   <td><strong>${x.qty}</strong></td>
                   <td>${formatRs(Math.round(x.revenue))}</td>
                   <td><strong>${buckets.chickenText}</strong></td>
@@ -2621,8 +2818,29 @@
                 </tr>
               `;
             }).join("")
-          : '<tr><td colspan="7" style="color:var(--muted);">Aaj koi item sale nahi hui.</td></tr>';
+          : '<tr><td colspan="7" style="color:var(--muted);">Aaj koi Fast Food item sale nahi hui.</td></tr>';
 
+        // 2. BBQ Category Table
+        const qBbq = String(document.getElementById("purBbqFilter").value || "").trim().toLowerCase();
+        const bbqRows = Object.values(allBbq).filter((x) => !qBbq || x.name.toLowerCase().includes(qBbq));
+        document.getElementById("purBbqBrokenBody").innerHTML = bbqRows.length
+          ? bbqRows.map((x) => {
+              const buckets = formatRecipeBuckets(x.recMap);
+              return `
+                <tr>
+                  <td><strong>${x.name}</strong></td>
+                  <td>BBQ</td>
+                  <td><strong>${x.qty}</strong></td>
+                  <td>${formatRs(Math.round(x.revenue))}</td>
+                  <td><strong>${buckets.chickenText}</strong></td>
+                  <td><strong>${buckets.mayoText}</strong></td>
+                  <td>${buckets.otherText}</td>
+                </tr>
+              `;
+            }).join("")
+          : '<tr><td colspan="7" style="color:var(--muted);">Aaj koi BBQ item sale nahi hui.</td></tr>';
+
+        // Total Recipe Consumption Summary
         const rRows = Object.entries(allRecipe);
         document.getElementById("purRecipeUsageBody").innerHTML = rRows.length
           ? rRows.map(([ing, val]) => `<tr><td><strong>${ing}</strong></td><td><strong>${val}</strong></td></tr>`).join("")
@@ -2691,16 +2909,23 @@
         if (!confirm("Kya aap default menu items waapis restore karna chahte hain?")) return;
         setMenuItemsLocal(DEFAULT_MENU_ITEMS);
         pushBranchStateToCloud();
-        refreshRecMenu();
+        refreshFamMenu();
+        refreshCashMenu();
         refreshOnlMenu();
         renderPurchaserMenuManager();
       });
 
-      document.getElementById("purItemFilter").addEventListener("input", renderPurchaserAmounts);
+      document.getElementById("purFastFoodFilter").addEventListener("input", renderPurchaserAmounts);
+      document.getElementById("purBbqFilter").addEventListener("input", renderPurchaserAmounts);
       document.getElementById("btnCloseDayNow").addEventListener("click", closeDayAndSaveLog);
       document.getElementById("monthlyFilterInput").addEventListener("change", renderPurchaserAmounts);
       document.getElementById("btnClearClosingHistory").addEventListener("click", clearAllDayClosingLogs);
       document.getElementById("btnRefreshEarlySelling").addEventListener("click", renderPurchaserAmounts);
+      document.getElementById("btnConfirmAppendAndPrint").addEventListener("click", confirmAppendItemAndPrint);
+      document.getElementById("btnCloseAppendPanel").addEventListener("click", () => {
+        document.getElementById("appendOrderPanel").classList.add("hidden");
+        appendTargetOrderId = null;
+      });
 
       document.addEventListener("click", (e) => {
         const delMenuBtn = e.target.closest(".del-menu-item-btn");
@@ -2730,30 +2955,27 @@
           return;
         }
 
-        const pill = e.target.closest("#receptionSetupPills .pill");
-        if (pill) {
-          recSetup = pill.getAttribute("data-setup") || "FAMILY";
-          document.querySelectorAll("#receptionSetupPills .pill").forEach((p) => p.classList.toggle("active", p === pill));
-          updateRecMeta();
-          applyPortalAccess();
-          return;
-        }
-
         const addBtn = e.target.closest(".add-item-btn");
         if (addBtn) {
-          addToCart(addBtn.getAttribute("data-id"), addBtn.getAttribute("data-bucket") || "REC");
+          addToCart(addBtn.getAttribute("data-id"), addBtn.getAttribute("data-bucket") || "FAM");
           return;
         }
 
         const qtyBtn = e.target.closest(".qty-btn");
         if (qtyBtn) {
-          changeQty(qtyBtn.getAttribute("data-id"), Number(qtyBtn.getAttribute("data-qty")), qtyBtn.getAttribute("data-bucket") || "REC");
+          changeQty(qtyBtn.getAttribute("data-id"), Number(qtyBtn.getAttribute("data-qty")), qtyBtn.getAttribute("data-bucket") || "FAM");
           return;
         }
 
         const rmCartBtn = e.target.closest(".remove-cart-btn");
         if (rmCartBtn) {
-          removeCartItem(rmCartBtn.getAttribute("data-id"), rmCartBtn.getAttribute("data-bucket") || "REC");
+          removeCartItem(rmCartBtn.getAttribute("data-id"), rmCartBtn.getAttribute("data-bucket") || "FAM");
+          return;
+        }
+
+        const appendBtn = e.target.closest(".append-item-btn");
+        if (appendBtn) {
+          openAppendOrderPanel(appendBtn.getAttribute("data-id"));
           return;
         }
 
@@ -2784,16 +3006,6 @@
           setOnlineCustLocal(list);
           pushBranchStateToCloud();
           renderOnlineCustomersPortal();
-          return;
-        }
-
-        const delOnlineCustBtn = e.target.closest(".del-online-cust-btn");
-        if (delOnlineCustBtn) {
-          const ph = normalizePhone(delOnlineCustBtn.getAttribute("data-phone"));
-          setOnlineCustLocal(getOnlineCust().filter((c) => normalizePhone(c.phone) !== ph));
-          pushBranchStateToCloud();
-          renderOnlineCustomersPortal();
-          handleOnlinePhoneLookup(false);
           return;
         }
 
@@ -2870,20 +3082,12 @@
         updateOnlMeta();
       });
       document.getElementById("onlineAddressInput").addEventListener("input", updateOnlMeta);
+      document.getElementById("onlineDeliveryInput").addEventListener("input", updateOnlMeta);
       document.getElementById("onlineMapLinkInput").addEventListener("input", updateOnlMeta);
       document.getElementById("onlWaiterInput").addEventListener("input", updateOnlMeta);
       document.getElementById("onlOrderNoteInput").addEventListener("input", updateOnlMeta);
       document.getElementById("onlinePortalSearch").addEventListener("input", renderOnlineCustomersPortal);
 
-      document.getElementById("btnClearAllOnlineCust").addEventListener("click", () => {
-        if (!confirm("Kya aap saare saved online numbers aur locations delete karna chahte hain?")) return;
-        setOnlineCustLocal([]);
-        pushBranchStateToCloud();
-        renderOnlineCustomersPortal();
-        handleOnlinePhoneLookup(false);
-      });
-
-      document.getElementById("btnDeleteAllOrders").addEventListener("click", deleteAllOrdersForBranch);
       document.getElementById("btnPurDeleteAllOrders").addEventListener("click", deleteAllOrdersForBranch);
 
       document.getElementById("btnQuickAddCustomer").addEventListener("click", () => {
@@ -2949,23 +3153,34 @@
         activeClientId = e.target.value;
         saveClientsLocal();
         syncUrlState();
-        recCart = [];
+        famCart = [];
+        cashCart = [];
         onlCart = [];
-        renderCart("REC");
+        renderCart("FAM");
+        renderCart("CASH");
         renderCart("ONL");
-        refreshRecMenu();
+        refreshFamMenu();
+        refreshCashMenu();
         refreshOnlMenu();
         updateAllPreviews(getPortalOrders()[0] || null);
         applyPortalAccess();
         pullBranchStateFromCloud();
       });
 
-      document.getElementById("btnRecPlaceOrder").addEventListener("click", () => placeOrderFrom("REC"));
+      document.getElementById("btnFamPlaceOrder").addEventListener("click", () => placeOrderFrom("FAM"));
+      document.getElementById("btnCashPlaceOrder").addEventListener("click", () => placeOrderFrom("CASH"));
       document.getElementById("btnOnlPlaceOrder").addEventListener("click", () => placeOrderFrom("ONL"));
-      document.getElementById("btnRecClearCart").addEventListener("click", () => { recCart = []; renderCart("REC"); });
+
+      document.getElementById("btnFamClearCart").addEventListener("click", () => { famCart = []; renderCart("FAM"); });
+      document.getElementById("btnCashClearCart").addEventListener("click", () => { cashCart = []; renderCart("CASH"); });
       document.getElementById("btnOnlClearCart").addEventListener("click", () => { onlCart = []; renderCart("ONL"); });
-      document.getElementById("recWaiterInput").addEventListener("input", updateRecMeta);
-      document.getElementById("recOrderNoteInput").addEventListener("input", updateRecMeta);
+
+      document.getElementById("famWaiterInput").addEventListener("input", updateFamMeta);
+      document.getElementById("famOrderNoteInput").addEventListener("input", updateFamMeta);
+      document.getElementById("cashCustomerInput").addEventListener("input", updateCashMeta);
+      document.getElementById("cashStaffInput").addEventListener("input", updateCashMeta);
+      document.getElementById("cashOrderNoteInput").addEventListener("input", updateCashMeta);
+
       document.getElementById("btnPrintFastFoodKot").addEventListener("click", () => printSlip("FAST_FOOD"));
       document.getElementById("btnPrintBbqKot").addEventListener("click", () => printSlip("BBQ"));
       document.getElementById("btnPrintFullBill").addEventListener("click", () => printSlip("FULL"));
@@ -2978,9 +3193,14 @@
       document.getElementById("closingDateInput").value = todayIso();
       document.getElementById("monthlyFilterInput").value = todayIso().slice(0, 7);
 
-      function refreshRecMenu() {
-        renderCatsFor("recCatBar", recCategory, (c) => { recCategory = c; refreshRecMenu(); });
-        renderMenuFor("recMenuGrid", recCategory, "REC");
+      function refreshFamMenu() {
+        renderCatsFor("famCatBar", famCategory, (c) => { famCategory = c; refreshFamMenu(); });
+        renderMenuFor("famMenuGrid", famCategory, "FAM");
+      }
+
+      function refreshCashMenu() {
+        renderCatsFor("cashCatBar", cashCategory, (c) => { cashCategory = c; refreshCashMenu(); });
+        renderMenuFor("cashMenuGrid", cashCategory, "CASH");
       }
 
       function refreshOnlMenu() {
@@ -2990,11 +3210,14 @@
 
       renderClientSelect();
       initTables();
-      refreshRecMenu();
+      refreshFamMenu();
+      refreshCashMenu();
       refreshOnlMenu();
-      renderCart("REC");
+      renderCart("FAM");
+      renderCart("CASH");
       renderCart("ONL");
-      updateRecMeta();
+      updateFamMeta();
+      updateCashMeta();
       updateOnlMeta();
       applyPortalAccess();
       if (getPortalOrders().length) updateAllPreviews(getPortalOrders()[0]);
