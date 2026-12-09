@@ -513,7 +513,7 @@
   <main class="container">
     <div class="status-strip">
       <span id="statusBranchText">Branch: BFC Food Center</span>
-      <span id="statusBusinessDayText">Active Shift Date: -</span>
+      <span id="statusBusinessDayText">Current Day: -</span>
       <span id="statusPortalText">Portal: FAMILY SETUP PORTAL</span>
       <span id="statusSyncText">Sync: Connecting...</span>
     </div>
@@ -814,21 +814,6 @@
 
     <!-- PORTAL 4: CLIENT / PURCHASER PORTAL -->
     <section id="purchaserPortal" class="portal-view hidden">
-      <!-- FLEXIBLE SHIFT / BUSINESS DAY CONTROL (NO FIXED START/END TIME, NO AUTO 12AM SPLIT) -->
-      <div class="card">
-        <div class="card-head-flex">
-          <h2>Shift / Business Day Control (No Fixed Time • Single Date Until Closed)</h2>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <span class="badge b-done" id="shiftStatusBadge">Active Shift Date: -</span>
-            <input id="shiftDateOverrideInput" type="date" title="Set / Start Shift Date" />
-            <button type="button" class="btn-primary rm-btn" id="btnSetShiftDate">Set / Start This Date</button>
-          </div>
-        </div>
-        <p style="font-size:0.82rem; color:var(--muted);">
-          شروع اور بند ہونے کا کوئی مقررہ وقت نہیں ہے۔ گھڑی کی 12 بجے تاریخ بدلنے پر بھی ڈے خود بخود تبدیل نہیں ہوتا — جب تک آپ ڈے کلوز کر کے نئی تاریخ سیٹ نہ کریں، سب آرڈرز اسی <strong>Active Shift Date</strong> پر چلتے رہتے ہیں۔
-        </p>
-      </div>
-
       <div class="card">
         <div class="card-head-flex">
           <h2>Purchaser Menu Manager — Add / Remove Items</h2>
@@ -899,15 +884,14 @@
 
       <div class="card">
         <div class="card-head-flex">
-          <h2>Daily Closing — Setup-Wise Orders Count & Sale</h2>
+          <h2>Current Open Day — Setup-Wise Orders Count & Sale (<span id="purOpenDayDateLbl">-</span>)</h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <input id="closingDateInput" type="date" />
-            <button type="button" class="btn-ok" id="btnCloseDayNow">Close Day & Save Log</button>
+            <button type="button" class="btn-ok" id="btnCloseDayNow">Day Close (Save & Start Next Day)</button>
             <button type="button" class="btn-del rm-btn" id="btnPurDeleteAllOrders">Delete All Orders (Zero)</button>
           </div>
         </div>
         <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-          Family Setup, Cash Counter, aur Online ke alag-alag orders count + sale, aur Fast Food vs BBQ items ki alag count yahan show hoti hai.
+          جب آپ <strong>Day Close</strong> دبائیں گے تو شروعات سے لے کر اب تک کے سارے آرڈرز اس تاریخ کے ریکارڈ میں نیچے سیو ہو جائیں گے اور نیا دن خود بخود شروع ہو جائے گا۔
         </p>
         <div class="kpi-grid">
           <div class="kpi"><div class="lbl">Total Orders Sale</div><div class="val" id="purTotalSale">Rs. 0</div><div class="sub" id="purTotalOrdersSub">Total Orders: 0</div></div>
@@ -922,7 +906,7 @@
             <thead>
               <tr>
                 <th>Order #</th>
-                <th>Shift Date</th>
+                <th>Date</th>
                 <th>Time</th>
                 <th>Setup & Details</th>
                 <th>Items</th>
@@ -937,7 +921,7 @@
 
       <div class="card">
         <div class="card-head-flex">
-          <h2>Monthly Day-by-Day Closing History</h2>
+          <h2>Day-by-Day Closing History (Date-Wise Closed Days)</h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <input id="monthlyFilterInput" type="month" />
             <button type="button" class="btn-del rm-btn" id="btnClearClosingHistory">Clear Day Logs</button>
@@ -953,7 +937,7 @@
           <table>
             <thead>
               <tr>
-                <th>Shift Date</th>
+                <th>Date</th>
                 <th>Total Orders</th>
                 <th>Family (Ord / Sale)</th>
                 <th>Cash (Ord / Sale)</th>
@@ -1555,7 +1539,7 @@
       function onlineCustKey() { return "bfc_3r_online_cust_" + getActiveClient().id; }
       function dayClosingsKey() { return "bfc_3r_day_closings_" + getActiveClient().id; }
       function menuKey() { return "bfc_3r_menu_v2_" + getActiveClient().id; }
-      function shiftDateKey() { return "bfc_3r_shift_date_" + getActiveClient().id; }
+      function openDayDateKey() { return "bfc_3r_open_day_date_" + getActiveClient().id; }
 
       function getCalendarIso(dateObj = new Date()) {
         const d = new Date(dateObj);
@@ -1565,38 +1549,38 @@
         return `${y}-${m}-${day}`;
       }
 
+      function nextCalendarDayIso(isoStr) {
+        const parts = String(isoStr || "").split("-").map(Number);
+        if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+          const dt = new Date(parts[0], parts[1] - 1, parts[2] + 1);
+          return getCalendarIso(dt);
+        }
+        const dt = new Date();
+        dt.setDate(dt.getDate() + 1);
+        return getCalendarIso(dt);
+      }
+
       /*
-       * No fixed open/close time and no auto 12:00 AM split:
-       * Active shift date stays whatever date was started/set until explicitly closed/changed.
+       * Simple Day Close workflow:
+       * Orders accumulate from whenever work started until user clicks "Day Close".
+       * Clicking "Day Close" saves that day's summary under its date, clears open orders to zero,
+       * and automatically advances the open day date so the next day starts immediately.
        */
-      function getActiveShiftDate() {
-        let saved = localStorage.getItem(shiftDateKey());
-        if (!saved) {
-          saved = getCalendarIso(new Date());
-          localStorage.setItem(shiftDateKey(), saved);
+      function getOpenDayDate() {
+        let d = localStorage.getItem(openDayDateKey());
+        if (!d) {
+          d = getCalendarIso(new Date());
+          localStorage.setItem(openDayDateKey(), d);
         }
-        return saved;
+        return d;
       }
 
-      function setActiveShiftDate(isoDate) {
-        if (!isoDate) return;
-        localStorage.setItem(shiftDateKey(), String(isoDate));
-        renderShiftBanner();
-        document.getElementById("closingDateInput").value = String(isoDate);
-        document.getElementById("shiftDateOverrideInput").value = String(isoDate);
-        renderPurchaserAmounts();
-      }
-
-      function renderShiftBanner() {
-        const activeDate = getActiveShiftDate();
+      function renderOpenDayLabel() {
+        const d = getOpenDayDate();
         const topEl = document.getElementById("statusBusinessDayText");
-        if (topEl) {
-          topEl.textContent = `Active Shift Date: ${activeDate} (No Auto 12AM Change)`;
-        }
-        const badgeEl = document.getElementById("shiftStatusBadge");
-        if (badgeEl) {
-          badgeEl.textContent = `Active Shift Date: ${activeDate}`;
-        }
+        if (topEl) topEl.textContent = `Open Day: ${d}`;
+        const purLbl = document.getElementById("purOpenDayDateLbl");
+        if (purLbl) purLbl.textContent = d;
       }
 
       function getOrders() { return JSON.parse(localStorage.getItem(ordersKey()) || "[]"); }
@@ -1711,7 +1695,7 @@
         } catch (_) {}
       }
 
-      function todayIso() { return getActiveShiftDate(); }
+      function todayIso() { return getOpenDayDate(); }
       function formatRs(n) { return "Rs. " + Number(n || 0).toLocaleString(); }
       function normalizePhone(raw) { return String(raw || "").replace(/[^0-9+]/g, "").trim(); }
 
@@ -1936,14 +1920,20 @@
         printSlip("FULL");
       }
 
+      /*
+       * Clicking "Day Close":
+       * 1) Saves all accumulated orders from start to close under the open day's date.
+       * 2) Clears current open orders so the next day starts fresh at zero.
+       * 3) Advances open day date automatically so hand-to-hand order entry works right away.
+       */
       function closeDayAndSaveLog() {
-        const dateVal = document.getElementById("closingDateInput").value || todayIso();
+        const closedDate = getOpenDayDate();
         const orders = getOrders();
         const stats = getSetupStatsFromOrders(orders);
         const stCounts = getStationCountsFromOrders(orders);
 
         const record = {
-          date: dateVal,
+          date: closedDate,
           ordersCount: stats.totalOrders,
           familyOrders: stats.famCount,
           family: stats.famSale,
@@ -1958,19 +1948,26 @@
         };
 
         const logs = getDayClosings();
-        const idx = logs.findIndex((x) => x.date === dateVal);
+        const idx = logs.findIndex((x) => x.date === closedDate);
         if (idx !== -1) logs[idx] = record;
         else logs.unshift(record);
         logs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
         setDayClosingsLocal(logs);
+
+        const nextDay = nextCalendarDayIso(closedDate);
+        localStorage.setItem(openDayDateKey(), nextDay);
+        setOrdersLocal([]);
+
         pushBranchStateToCloud();
+        updateAllPreviews(null);
+        renderOrders();
+        renderCounterSetupSummary();
         renderPurchaserAmounts();
+
         alert(
-          `${dateVal} ki Daily Closing save ho gayi!\n` +
-          `Family: ${stats.famCount} orders (${formatRs(stats.famSale)})\n` +
-          `Cash: ${stats.cashCount} orders (${formatRs(stats.cashSale)})\n` +
-          `Online: ${stats.onlCount} orders (${formatRs(stats.onlSale)})\n` +
-          `Total: ${formatRs(stats.totalSale)}`
+          `${closedDate} ka Day Close ho gaya!\n` +
+          `Total Sale: ${formatRs(stats.totalSale)} (${stats.totalOrders} orders)\n` +
+          `Ab ${nextDay} ka naya din auto start ho gaya hai — aap seedha order le sakte hain.`
         );
       }
 
@@ -2217,7 +2214,7 @@
         localStorage.removeItem("bfc_3r_online_cust_" + target.id);
         localStorage.removeItem("bfc_3r_day_closings_" + target.id);
         localStorage.removeItem("bfc_3r_menu_v2_" + target.id);
-        localStorage.removeItem("bfc_3r_shift_date_" + target.id);
+        localStorage.removeItem("bfc_3r_open_day_date_" + target.id);
         clients = clients.filter((x) => x.id !== target.id);
         if (activeClientId === target.id) activeClientId = clients[0].id;
         saveClientsLocal();
@@ -2247,7 +2244,7 @@
         document.getElementById("statusBranchText").textContent =
           `Branch: ${client.name} (${client.id}) • Status: ${isBlocked(client) ? "LOCKED/EXPIRED" : "ACTIVE"}`;
         document.getElementById("statusPortalText").textContent = PORTAL_LABELS[activePortal] || activePortal;
-        renderShiftBanner();
+        renderOpenDayLabel();
 
         document.getElementById("btnQuickAddCustomer").classList.toggle("hidden", !isSeller);
         document.getElementById("btnQuickDelCustomer").classList.toggle("hidden", !isSeller);
@@ -2298,8 +2295,6 @@
         if (activePortal === "ONLINE") {
           renderOnlineCustomersPortal();
         } else if (activePortal === "PURCHASER") {
-          document.getElementById("shiftDateOverrideInput").value = getActiveShiftDate();
-          document.getElementById("closingDateInput").value = getActiveShiftDate();
           renderPurchaserMenuManager();
           renderPurchaserAmounts();
         } else if (activePortal === "SELLER") {
@@ -2723,7 +2718,7 @@
         const setupName = isOnl ? "ONLINE" : (isCash ? "CASH" : "FAMILY");
         const metaText = document.getElementById(isOnl ? "onlCartMetaLbl" : (isCash ? "cashCartMetaLbl" : "famCartMetaLbl")).textContent;
         const nowObj = new Date();
-        const bizDay = getActiveShiftDate();
+        const bizDay = getOpenDayDate();
 
         const order = {
           id: Math.floor(1000 + Math.random() * 9000),
@@ -2775,7 +2770,7 @@
         const extraOnlineMsg = savedOnlineRec
           ? ` | Number ${savedOnlineRec.phone} (${savedOnlineRec.orderCount}x) & location saved!`
           : "";
-        feedbackEl.textContent = `Order #${order.id} (${formatRs(total)}) save ho gaya! [Shift: ${bizDay}]${extraOnlineMsg}`;
+        feedbackEl.textContent = `Order #${order.id} (${formatRs(total)}) save ho gaya! [Day: ${bizDay}]${extraOnlineMsg}`;
 
         if (autoPrintEl.checked) {
           printSlip("FULL");
@@ -2805,7 +2800,7 @@
             <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
               ${o.items.map((i) => `${i.name} (x${i.qty} = ${formatRs(i.price * i.qty)})`).join(", ")}
               ${Number(o.deliveryCharge || 0) > 0 ? ` + Delivery: ${formatRs(o.deliveryCharge)}` : ""}
-              • ${o.time}${o.businessDate ? ` • Shift: ${o.businessDate}` : ""}
+              • ${o.time}${o.businessDate ? ` • Day: ${o.businessDate}` : ""}
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn-soft load-kot-btn" data-id="${o.id}">Load Slips</button>
@@ -2817,7 +2812,7 @@
       }
 
       function renderPurchaserAmounts() {
-        renderShiftBanner();
+        renderOpenDayLabel();
         const orders = getOrders();
         const stats = getSetupStatsFromOrders(orders);
         const allFastFood = {};
@@ -2915,7 +2910,7 @@
                 <td><button type="button" class="btn-del rm-btn del-day-close-btn" data-date="${d.date}">Del</button></td>
               </tr>
             `).join("")
-          : '<tr><td colspan="9" style="color:var(--muted);">Abhi koi day closing save nahi hui. Upar "Close Day & Save Log" dabayein.</td></tr>';
+          : '<tr><td colspan="9" style="color:var(--muted);">Abhi koi day closing save nahi hui. Upar "Day Close" dabayein.</td></tr>';
 
         const monthMap = {};
         allClosings.forEach((d) => {
@@ -2926,14 +2921,11 @@
           monthMap[ym].sale += Number(d.total || 0);
         });
 
-        if (allClosings.length === 0 && orders.length > 0) {
-          const ymNow = todayIso().slice(0, 7);
-          monthMap[ymNow] = {
-            month: ymNow + " (Live Open)",
-            days: 1,
-            orders: orders.length,
-            sale: stats.totalSale
-          };
+        if (orders.length > 0) {
+          const ymNow = todayIso().slice(0, 7) + " (Open)";
+          if (!monthMap[ymNow]) monthMap[ymNow] = { month: ymNow, days: 1, orders: 0, sale: 0 };
+          monthMap[ymNow].orders += orders.length;
+          monthMap[ymNow].sale += stats.totalSale;
         }
 
         const monthRows = Object.values(monthMap).sort((a, b) => String(b.month).localeCompare(String(a.month)));
@@ -2972,7 +2964,7 @@
                 </tr>
               `;
             }).join("")
-          : '<tr><td colspan="7" style="color:var(--muted);">Aaj koi Fast Food item sale nahi hui.</td></tr>';
+          : '<tr><td colspan="7" style="color:var(--muted);">Koi Fast Food item sale nahi hui.</td></tr>';
 
         const qBbq = String(document.getElementById("purBbqFilter").value || "").trim().toLowerCase();
         const bbqRows = Object.values(allBbq).filter((x) => !qBbq || x.name.toLowerCase().includes(qBbq));
@@ -2991,12 +2983,12 @@
                 </tr>
               `;
             }).join("")
-          : '<tr><td colspan="7" style="color:var(--muted);">Aaj koi BBQ item sale nahi hui.</td></tr>';
+          : '<tr><td colspan="7" style="color:var(--muted);">Koi BBQ item sale nahi hui.</td></tr>';
 
         const rRows = Object.entries(allRecipe);
         document.getElementById("purRecipeUsageBody").innerHTML = rRows.length
           ? rRows.map(([ing, val]) => `<tr><td><strong>${ing}</strong></td><td><strong>${val}</strong></td></tr>`).join("")
-          : '<tr><td colspan="2" style="color:var(--muted);">Aaj koi recipe usage record nahi hai.</td></tr>';
+          : '<tr><td colspan="2" style="color:var(--muted);">Koi recipe usage record nahi hai.</td></tr>';
       }
 
       function renderSellerAdmin() {
@@ -3035,15 +3027,6 @@
         activePortal = e.target.value;
         syncUrlState();
         applyPortalAccess();
-      });
-
-      document.getElementById("btnSetShiftDate").addEventListener("click", () => {
-        const chosen = document.getElementById("shiftDateOverrideInput").value;
-        if (!chosen) {
-          alert("Pehle koi date select karein.");
-          return;
-        }
-        setActiveShiftDate(chosen);
       });
 
       document.getElementById("btnManualSync").addEventListener("click", () => {
@@ -3353,12 +3336,10 @@
       const expDef = new Date();
       expDef.setDate(expDef.getDate() + 30);
       const expStr = expDef.toISOString().slice(0, 10);
-      const initialShiftDate = getActiveShiftDate();
+      const initialOpenDay = getOpenDayDate();
       document.getElementById("newClientExpiry").value = expStr;
       document.getElementById("quickCustExpiry").value = expStr;
-      document.getElementById("shiftDateOverrideInput").value = initialShiftDate;
-      document.getElementById("closingDateInput").value = initialShiftDate;
-      document.getElementById("monthlyFilterInput").value = initialShiftDate.slice(0, 7);
+      document.getElementById("monthlyFilterInput").value = initialOpenDay.slice(0, 7);
 
       function refreshFamMenu() {
         renderCatsFor("famCatBar", famCategory, (c) => { famCategory = c; refreshFamMenu(); });
