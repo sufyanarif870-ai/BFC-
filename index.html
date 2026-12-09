@@ -513,7 +513,7 @@
   <main class="container">
     <div class="status-strip">
       <span id="statusBranchText">Branch: BFC Food Center</span>
-      <span id="statusBusinessDayText">Business Day (6PM–3AM): -</span>
+      <span id="statusBusinessDayText">Active Shift Date: -</span>
       <span id="statusPortalText">Portal: FAMILY SETUP PORTAL</span>
       <span id="statusSyncText">Sync: Connecting...</span>
     </div>
@@ -814,17 +814,18 @@
 
     <!-- PORTAL 4: CLIENT / PURCHASER PORTAL -->
     <section id="purchaserPortal" class="portal-view hidden">
-      <!-- BUSINESS SHIFT SCHEDULE (6:00 PM OPEN -> 3:00 AM CLOSE, NO 12AM SPLIT) -->
+      <!-- FLEXIBLE SHIFT / BUSINESS DAY CONTROL (NO FIXED START/END TIME, NO AUTO 12AM SPLIT) -->
       <div class="card">
         <div class="card-head-flex">
-          <h2>Shift Timing Control (Open 6:00 PM — Close 3:00 AM Next Day)</h2>
+          <h2>Shift / Business Day Control (No Fixed Time • Single Date Until Closed)</h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span class="badge b-done" id="shiftStatusBadge">Active Shift Date: -</span>
-            <button type="button" class="btn-ok rm-btn" id="btnToggleAutoShift">Auto Shift: ON</button>
+            <input id="shiftDateOverrideInput" type="date" title="Set / Start Shift Date" />
+            <button type="button" class="btn-primary rm-btn" id="btnSetShiftDate">Set / Start This Date</button>
           </div>
         </div>
         <p style="font-size:0.82rem; color:var(--muted);">
-          Restaurant شام <strong>6:00 PM</strong> پر کھلتا ہے اور رات/صبح <strong>3:00 AM</strong> پر بند ہوتا ہے۔ رات 12:00 بجے تاریخ بدلنے پر دن ٹوٹتا نہیں بلکہ 12:00 AM سے 3:00 AM تک کی سیل بھی <strong>پچھلے دن کی شام 6:00 PM والی تاریخ</strong> میں ہی شمار اور کلوز ہوتی ہے۔
+          شروع اور بند ہونے کا کوئی مقررہ وقت نہیں ہے۔ گھڑی کی 12 بجے تاریخ بدلنے پر بھی ڈے خود بخود تبدیل نہیں ہوتا — جب تک آپ ڈے کلوز کر کے نئی تاریخ سیٹ نہ کریں، سب آرڈرز اسی <strong>Active Shift Date</strong> پر چلتے رہتے ہیں۔
         </p>
       </div>
 
@@ -921,7 +922,7 @@
             <thead>
               <tr>
                 <th>Order #</th>
-                <th>Business Day</th>
+                <th>Shift Date</th>
                 <th>Time</th>
                 <th>Setup & Details</th>
                 <th>Items</th>
@@ -952,7 +953,7 @@
           <table>
             <thead>
               <tr>
-                <th>Business Date</th>
+                <th>Shift Date</th>
                 <th>Total Orders</th>
                 <th>Family (Ord / Sale)</th>
                 <th>Cash (Ord / Sale)</th>
@@ -1554,63 +1555,47 @@
       function onlineCustKey() { return "bfc_3r_online_cust_" + getActiveClient().id; }
       function dayClosingsKey() { return "bfc_3r_day_closings_" + getActiveClient().id; }
       function menuKey() { return "bfc_3r_menu_v2_" + getActiveClient().id; }
-      function autoShiftKey() { return "bfc_3r_autoshift_" + getActiveClient().id; }
+      function shiftDateKey() { return "bfc_3r_shift_date_" + getActiveClient().id; }
 
-      function isAutoShiftEnabled() {
-        const raw = localStorage.getItem(autoShiftKey());
-        return raw === null ? true : raw === "true";
-      }
-
-      function setAutoShiftEnabled(val) {
-        localStorage.setItem(autoShiftKey(), String(Boolean(val)));
-        renderShiftBanner();
-      }
-
-      /*
-       * Restaurant Business Day Logic:
-       * Shift opens at 6:00 PM (18:00) and closes at 3:00 AM (03:00) next day.
-       * Hours 00:00 through 02:59 belong to the PREVIOUS calendar date's business day.
-       * Example: Dec 9 6:00 PM -> Dec 10 2:59 AM all belong to Business Day "2026-12-09".
-       */
-      function getBusinessDayIso(dateObj = new Date()) {
+      function getCalendarIso(dateObj = new Date()) {
         const d = new Date(dateObj);
-        if (d.getHours() < 3) {
-          d.setDate(d.getDate() - 1);
-        }
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, "0");
         const day = String(d.getDate()).padStart(2, "0");
         return `${y}-${m}-${day}`;
       }
 
-      function getShiftWindowLabel(dateObj = new Date()) {
-        const hr = dateObj.getHours();
-        const bizDate = getBusinessDayIso(dateObj);
-        if (hr >= 18) {
-          return `${bizDate} (Open 6PM • Before 12AM)`;
+      /*
+       * No fixed open/close time and no auto 12:00 AM split:
+       * Active shift date stays whatever date was started/set until explicitly closed/changed.
+       */
+      function getActiveShiftDate() {
+        let saved = localStorage.getItem(shiftDateKey());
+        if (!saved) {
+          saved = getCalendarIso(new Date());
+          localStorage.setItem(shiftDateKey(), saved);
         }
-        if (hr < 3) {
-          return `${bizDate} (Post-12AM -> Counted in ${bizDate}, Closes 3AM)`;
-        }
-        return `${bizDate} (Next Shift Opens 6:00 PM)`;
+        return saved;
+      }
+
+      function setActiveShiftDate(isoDate) {
+        if (!isoDate) return;
+        localStorage.setItem(shiftDateKey(), String(isoDate));
+        renderShiftBanner();
+        document.getElementById("closingDateInput").value = String(isoDate);
+        document.getElementById("shiftDateOverrideInput").value = String(isoDate);
+        renderPurchaserAmounts();
       }
 
       function renderShiftBanner() {
-        const now = new Date();
-        const bizDate = getBusinessDayIso(now);
-        const autoOn = isAutoShiftEnabled();
+        const activeDate = getActiveShiftDate();
         const topEl = document.getElementById("statusBusinessDayText");
         if (topEl) {
-          topEl.textContent = `Business Day (6PM–3AM): ${bizDate} ${autoOn ? "[Auto ON]" : "[Manual]"}`;
+          topEl.textContent = `Active Shift Date: ${activeDate} (No Auto 12AM Change)`;
         }
         const badgeEl = document.getElementById("shiftStatusBadge");
         if (badgeEl) {
-          badgeEl.textContent = `Active Shift Date: ${getShiftWindowLabel(now)}`;
-        }
-        const btnEl = document.getElementById("btnToggleAutoShift");
-        if (btnEl) {
-          btnEl.textContent = autoOn ? "Auto Shift (6PM–3AM): ON" : "Auto Shift (6PM–3AM): OFF";
-          btnEl.className = autoOn ? "btn-ok rm-btn" : "btn-soft rm-btn";
+          badgeEl.textContent = `Active Shift Date: ${activeDate}`;
         }
       }
 
@@ -1726,7 +1711,7 @@
         } catch (_) {}
       }
 
-      function todayIso() { return getBusinessDayIso(new Date()); }
+      function todayIso() { return getActiveShiftDate(); }
       function formatRs(n) { return "Rs. " + Number(n || 0).toLocaleString(); }
       function normalizePhone(raw) { return String(raw || "").replace(/[^0-9+]/g, "").trim(); }
 
@@ -1981,7 +1966,7 @@
         pushBranchStateToCloud();
         renderPurchaserAmounts();
         alert(
-          `${dateVal} (Shift 6PM–3AM) ki Daily Closing save ho gayi!\n` +
+          `${dateVal} ki Daily Closing save ho gayi!\n` +
           `Family: ${stats.famCount} orders (${formatRs(stats.famSale)})\n` +
           `Cash: ${stats.cashCount} orders (${formatRs(stats.cashSale)})\n` +
           `Online: ${stats.onlCount} orders (${formatRs(stats.onlSale)})\n` +
@@ -2175,7 +2160,7 @@
       function isBlocked(c) {
         if (!c) return false;
         if (c.status === "LOCKED" || c.status === "EXPIRED") return true;
-        if (c.expiry && c.expiry < todayIso()) return true;
+        if (c.expiry && c.expiry < getCalendarIso(new Date())) return true;
         return false;
       }
 
@@ -2199,7 +2184,7 @@
           name: cleanName,
           plan: String(plan || "Monthly Pro").trim() || "Monthly Pro",
           fee: Number(fee || 0),
-          expiry: expiry || todayIso(),
+          expiry: expiry || getCalendarIso(new Date()),
           status: status || "ACTIVE"
         };
         clients.push(nc);
@@ -2232,6 +2217,7 @@
         localStorage.removeItem("bfc_3r_online_cust_" + target.id);
         localStorage.removeItem("bfc_3r_day_closings_" + target.id);
         localStorage.removeItem("bfc_3r_menu_v2_" + target.id);
+        localStorage.removeItem("bfc_3r_shift_date_" + target.id);
         clients = clients.filter((x) => x.id !== target.id);
         if (activeClientId === target.id) activeClientId = clients[0].id;
         saveClientsLocal();
@@ -2312,6 +2298,8 @@
         if (activePortal === "ONLINE") {
           renderOnlineCustomersPortal();
         } else if (activePortal === "PURCHASER") {
+          document.getElementById("shiftDateOverrideInput").value = getActiveShiftDate();
+          document.getElementById("closingDateInput").value = getActiveShiftDate();
           renderPurchaserMenuManager();
           renderPurchaserAmounts();
         } else if (activePortal === "SELLER") {
@@ -2735,7 +2723,7 @@
         const setupName = isOnl ? "ONLINE" : (isCash ? "CASH" : "FAMILY");
         const metaText = document.getElementById(isOnl ? "onlCartMetaLbl" : (isCash ? "cashCartMetaLbl" : "famCartMetaLbl")).textContent;
         const nowObj = new Date();
-        const bizDay = getBusinessDayIso(nowObj);
+        const bizDay = getActiveShiftDate();
 
         const order = {
           id: Math.floor(1000 + Math.random() * 9000),
@@ -2787,7 +2775,7 @@
         const extraOnlineMsg = savedOnlineRec
           ? ` | Number ${savedOnlineRec.phone} (${savedOnlineRec.orderCount}x) & location saved!`
           : "";
-        feedbackEl.textContent = `Order #${order.id} (${formatRs(total)}) save ho gaya! [Day: ${bizDay}]${extraOnlineMsg}`;
+        feedbackEl.textContent = `Order #${order.id} (${formatRs(total)}) save ho gaya! [Shift: ${bizDay}]${extraOnlineMsg}`;
 
         if (autoPrintEl.checked) {
           printSlip("FULL");
@@ -2817,7 +2805,7 @@
             <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
               ${o.items.map((i) => `${i.name} (x${i.qty} = ${formatRs(i.price * i.qty)})`).join(", ")}
               ${Number(o.deliveryCharge || 0) > 0 ? ` + Delivery: ${formatRs(o.deliveryCharge)}` : ""}
-              • ${o.time}${o.businessDate ? ` • Day: ${o.businessDate}` : ""}
+              • ${o.time}${o.businessDate ? ` • Shift: ${o.businessDate}` : ""}
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn-soft load-kot-btn" data-id="${o.id}">Load Slips</button>
@@ -3012,6 +3000,7 @@
       }
 
       function renderSellerAdmin() {
+        const calToday = getCalendarIso(new Date());
         const active = clients.filter((c) => !isBlocked(c)).length;
         const locked = clients.filter((c) => isBlocked(c)).length;
         const mrr = clients.filter((c) => !isBlocked(c)).reduce((s, c) => s + Number(c.fee || 0), 0);
@@ -3048,10 +3037,13 @@
         applyPortalAccess();
       });
 
-      document.getElementById("btnToggleAutoShift").addEventListener("click", () => {
-        setAutoShiftEnabled(!isAutoShiftEnabled());
-        document.getElementById("closingDateInput").value = todayIso();
-        renderPurchaserAmounts();
+      document.getElementById("btnSetShiftDate").addEventListener("click", () => {
+        const chosen = document.getElementById("shiftDateOverrideInput").value;
+        if (!chosen) {
+          alert("Pehle koi date select karein.");
+          return;
+        }
+        setActiveShiftDate(chosen);
       });
 
       document.getElementById("btnManualSync").addEventListener("click", () => {
@@ -3200,8 +3192,9 @@
         if (subBtn) {
           const c = clients.find((x) => x.id === subBtn.getAttribute("data-id"));
           if (c) {
+            const calToday = getCalendarIso(new Date());
             c.status = isBlocked(c) ? "ACTIVE" : "LOCKED";
-            if (c.status === "ACTIVE" && c.expiry < todayIso()) {
+            if (c.status === "ACTIVE" && c.expiry < calToday) {
               const d = new Date(); d.setDate(d.getDate() + 30); c.expiry = d.toISOString().slice(0, 10);
             }
             saveClientsLocal(); pushBranchStateToCloud(); renderClientSelect(); renderSellerAdmin();
@@ -3213,7 +3206,8 @@
         if (add30Btn) {
           const c = clients.find((x) => x.id === add30Btn.getAttribute("data-id"));
           if (c) {
-            const base = (c.expiry && c.expiry >= todayIso()) ? new Date(c.expiry) : new Date();
+            const calToday = getCalendarIso(new Date());
+            const base = (c.expiry && c.expiry >= calToday) ? new Date(c.expiry) : new Date();
             base.setDate(base.getDate() + 30);
             c.expiry = base.toISOString().slice(0, 10);
             c.status = "ACTIVE";
@@ -3359,10 +3353,12 @@
       const expDef = new Date();
       expDef.setDate(expDef.getDate() + 30);
       const expStr = expDef.toISOString().slice(0, 10);
+      const initialShiftDate = getActiveShiftDate();
       document.getElementById("newClientExpiry").value = expStr;
       document.getElementById("quickCustExpiry").value = expStr;
-      document.getElementById("closingDateInput").value = todayIso();
-      document.getElementById("monthlyFilterInput").value = todayIso().slice(0, 7);
+      document.getElementById("shiftDateOverrideInput").value = initialShiftDate;
+      document.getElementById("closingDateInput").value = initialShiftDate;
+      document.getElementById("monthlyFilterInput").value = initialShiftDate.slice(0, 7);
 
       function refreshFamMenu() {
         renderCatsFor("famCatBar", famCategory, (c) => { famCategory = c; refreshFamMenu(); });
@@ -3391,7 +3387,6 @@
       updateCashMeta();
       updateOnlMeta();
       applyPortalAccess();
-      setInterval(renderShiftBanner, 60000);
       if (getPortalOrders().length) updateAllPreviews(getPortalOrders()[0]);
 
       pullBranchStateFromCloud();
