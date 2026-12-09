@@ -146,6 +146,24 @@
     .card-head-flex h2, .card-head-flex h3 { margin-bottom: 0; }
     .card h3 { font-size: 0.9rem; margin-bottom: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
 
+    .portal-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .mini-stat {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .mini-stat .m-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+    .mini-stat .m-val { font-size: 1.05rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
+
     .field-lbl {
       display: flex;
       flex-direction: column;
@@ -439,6 +457,14 @@
         padding-bottom: 6px;
         margin-bottom: 8px;
       }
+      .receipt-logo-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        margin-bottom: 4px;
+      }
       .receipt-row {
         display: flex;
         justify-content: space-between;
@@ -487,6 +513,7 @@
   <main class="container">
     <div class="status-strip">
       <span id="statusBranchText">Branch: BFC Food Center</span>
+      <span id="statusBusinessDayText">Business Day (6PM–3AM): -</span>
       <span id="statusPortalText">Portal: FAMILY SETUP PORTAL</span>
       <span id="statusSyncText">Sync: Connecting...</span>
     </div>
@@ -561,6 +588,17 @@
             <button class="btn-soft" id="btnFamClearCart" type="button">Clear All</button>
           </div>
           <p id="famOrderFeedback" style="margin-top:8px; font-size:0.82rem; color:var(--ok); font-weight:700;"></p>
+
+          <div class="portal-summary-strip">
+            <div class="mini-stat">
+              <div class="m-lbl">Family Orders Gaye</div>
+              <div class="m-val" id="famPortalOrdersCount">0</div>
+            </div>
+            <div class="mini-stat">
+              <div class="m-lbl">Family Setup Sale</div>
+              <div class="m-val" id="famPortalSaleVal">Rs. 0</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -602,6 +640,17 @@
             <button class="btn-soft" id="btnCashClearCart" type="button">Clear All</button>
           </div>
           <p id="cashOrderFeedback" style="margin-top:8px; font-size:0.82rem; color:var(--ok); font-weight:700;"></p>
+
+          <div class="portal-summary-strip">
+            <div class="mini-stat">
+              <div class="m-lbl">Cash Orders Gaye</div>
+              <div class="m-val" id="cashPortalOrdersCount">0</div>
+            </div>
+            <div class="mini-stat">
+              <div class="m-lbl">Cash Counter Sale</div>
+              <div class="m-val" id="cashPortalSaleVal">Rs. 0</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -666,6 +715,17 @@
             <button class="btn-soft" id="btnOnlClearCart" type="button">Clear All</button>
           </div>
           <p id="onlOrderFeedback" style="margin-top:8px; font-size:0.82rem; color:var(--ok); font-weight:700;"></p>
+
+          <div class="portal-summary-strip">
+            <div class="mini-stat">
+              <div class="m-lbl">Online Orders Gaye</div>
+              <div class="m-val" id="onlPortalOrdersCount">0</div>
+            </div>
+            <div class="mini-stat">
+              <div class="m-lbl">Online Setup Sale</div>
+              <div class="m-val" id="onlPortalSaleVal">Rs. 0</div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -692,7 +752,7 @@
       </div>
     </section>
 
-    <!-- SHARED PRINT SLIPS & ORDERS (NO DELETE BUTTONS FOR FAMILY / CASH / ONLINE) -->
+    <!-- SHARED PRINT SLIPS & ORDERS -->
     <section id="sharedOrderPrintSection" class="portal-view hidden">
       <div class="grid-3">
         <div class="card">
@@ -754,6 +814,20 @@
 
     <!-- PORTAL 4: CLIENT / PURCHASER PORTAL -->
     <section id="purchaserPortal" class="portal-view hidden">
+      <!-- BUSINESS SHIFT SCHEDULE (6:00 PM OPEN -> 3:00 AM CLOSE, NO 12AM SPLIT) -->
+      <div class="card">
+        <div class="card-head-flex">
+          <h2>Shift Timing Control (Open 6:00 PM — Close 3:00 AM Next Day)</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="badge b-done" id="shiftStatusBadge">Active Shift Date: -</span>
+            <button type="button" class="btn-ok rm-btn" id="btnToggleAutoShift">Auto Shift: ON</button>
+          </div>
+        </div>
+        <p style="font-size:0.82rem; color:var(--muted);">
+          Restaurant شام <strong>6:00 PM</strong> پر کھلتا ہے اور رات/صبح <strong>3:00 AM</strong> پر بند ہوتا ہے۔ رات 12:00 بجے تاریخ بدلنے پر دن ٹوٹتا نہیں بلکہ 12:00 AM سے 3:00 AM تک کی سیل بھی <strong>پچھلے دن کی شام 6:00 PM والی تاریخ</strong> میں ہی شمار اور کلوز ہوتی ہے۔
+        </p>
+      </div>
+
       <div class="card">
         <div class="card-head-flex">
           <h2>Purchaser Menu Manager — Add / Remove Items</h2>
@@ -847,6 +921,7 @@
             <thead>
               <tr>
                 <th>Order #</th>
+                <th>Business Day</th>
                 <th>Time</th>
                 <th>Setup & Details</th>
                 <th>Items</th>
@@ -877,7 +952,7 @@
           <table>
             <thead>
               <tr>
-                <th>Date</th>
+                <th>Business Date</th>
                 <th>Total Orders</th>
                 <th>Family (Ord / Sale)</th>
                 <th>Cash (Ord / Sale)</th>
@@ -1089,7 +1164,16 @@
 
   <div id="order-receipt">
     <div class="receipt-box">
-      <div class="receipt-header"><strong id="rcptTitle">RECEIPT</strong></div>
+      <div class="receipt-header">
+        <div class="receipt-logo-wrap">
+          <svg width="44" height="44" viewBox="0 0 48 48" aria-label="BFC Logo">
+            <circle cx="24" cy="24" r="22" fill="#000" />
+            <circle cx="24" cy="24" r="19" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 2" />
+            <text x="24" y="28" text-anchor="middle" fill="#fff" font-family="monospace" font-size="13" font-weight="bold">BFC</text>
+          </svg>
+          <strong id="rcptTitle">BFC FOOD CENTER</strong>
+        </div>
+      </div>
       <div class="receipt-row"><span id="rcptLeft"></span><span id="rcptRight"></span></div>
       <div class="receipt-items" id="rcptItems"></div>
       <div class="receipt-total"><span id="rcptFootLbl">TOTAL AMOUNT</span><span id="rcptFootVal">Rs. 0</span></div>
@@ -1470,6 +1554,65 @@
       function onlineCustKey() { return "bfc_3r_online_cust_" + getActiveClient().id; }
       function dayClosingsKey() { return "bfc_3r_day_closings_" + getActiveClient().id; }
       function menuKey() { return "bfc_3r_menu_v2_" + getActiveClient().id; }
+      function autoShiftKey() { return "bfc_3r_autoshift_" + getActiveClient().id; }
+
+      function isAutoShiftEnabled() {
+        const raw = localStorage.getItem(autoShiftKey());
+        return raw === null ? true : raw === "true";
+      }
+
+      function setAutoShiftEnabled(val) {
+        localStorage.setItem(autoShiftKey(), String(Boolean(val)));
+        renderShiftBanner();
+      }
+
+      /*
+       * Restaurant Business Day Logic:
+       * Shift opens at 6:00 PM (18:00) and closes at 3:00 AM (03:00) next day.
+       * Hours 00:00 through 02:59 belong to the PREVIOUS calendar date's business day.
+       * Example: Dec 9 6:00 PM -> Dec 10 2:59 AM all belong to Business Day "2026-12-09".
+       */
+      function getBusinessDayIso(dateObj = new Date()) {
+        const d = new Date(dateObj);
+        if (d.getHours() < 3) {
+          d.setDate(d.getDate() - 1);
+        }
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function getShiftWindowLabel(dateObj = new Date()) {
+        const hr = dateObj.getHours();
+        const bizDate = getBusinessDayIso(dateObj);
+        if (hr >= 18) {
+          return `${bizDate} (Open 6PM • Before 12AM)`;
+        }
+        if (hr < 3) {
+          return `${bizDate} (Post-12AM -> Counted in ${bizDate}, Closes 3AM)`;
+        }
+        return `${bizDate} (Next Shift Opens 6:00 PM)`;
+      }
+
+      function renderShiftBanner() {
+        const now = new Date();
+        const bizDate = getBusinessDayIso(now);
+        const autoOn = isAutoShiftEnabled();
+        const topEl = document.getElementById("statusBusinessDayText");
+        if (topEl) {
+          topEl.textContent = `Business Day (6PM–3AM): ${bizDate} ${autoOn ? "[Auto ON]" : "[Manual]"}`;
+        }
+        const badgeEl = document.getElementById("shiftStatusBadge");
+        if (badgeEl) {
+          badgeEl.textContent = `Active Shift Date: ${getShiftWindowLabel(now)}`;
+        }
+        const btnEl = document.getElementById("btnToggleAutoShift");
+        if (btnEl) {
+          btnEl.textContent = autoOn ? "Auto Shift (6PM–3AM): ON" : "Auto Shift (6PM–3AM): OFF";
+          btnEl.className = autoOn ? "btn-ok rm-btn" : "btn-soft rm-btn";
+        }
+      }
 
       function getOrders() { return JSON.parse(localStorage.getItem(ordersKey()) || "[]"); }
       function setOrdersLocal(v) { localStorage.setItem(ordersKey(), JSON.stringify(v)); }
@@ -1583,7 +1726,7 @@
         } catch (_) {}
       }
 
-      function todayIso() { return new Date().toISOString().slice(0, 10); }
+      function todayIso() { return getBusinessDayIso(new Date()); }
       function formatRs(n) { return "Rs. " + Number(n || 0).toLocaleString(); }
       function normalizePhone(raw) { return String(raw || "").replace(/[^0-9+]/g, "").trim(); }
 
@@ -1654,6 +1797,24 @@
         };
       }
 
+      function renderCounterSetupSummary() {
+        const stats = getSetupStatsFromOrders(getOrders());
+        const famOrdEl = document.getElementById("famPortalOrdersCount");
+        const famSaleEl = document.getElementById("famPortalSaleVal");
+        if (famOrdEl) famOrdEl.textContent = String(stats.famCount);
+        if (famSaleEl) famSaleEl.textContent = formatRs(stats.famSale);
+
+        const cashOrdEl = document.getElementById("cashPortalOrdersCount");
+        const cashSaleEl = document.getElementById("cashPortalSaleVal");
+        if (cashOrdEl) cashOrdEl.textContent = String(stats.cashCount);
+        if (cashSaleEl) cashSaleEl.textContent = formatRs(stats.cashSale);
+
+        const onlOrdEl = document.getElementById("onlPortalOrdersCount");
+        const onlSaleEl = document.getElementById("onlPortalSaleVal");
+        if (onlOrdEl) onlOrdEl.textContent = String(stats.onlCount);
+        if (onlSaleEl) onlSaleEl.textContent = formatRs(stats.onlSale);
+      }
+
       function renderPurchaserMenuManager() {
         const body = document.getElementById("purMenuManageBody");
         if (!body) return;
@@ -1722,6 +1883,7 @@
         pushBranchStateToCloud();
         updateAllPreviews(getPortalOrders()[0] || null);
         renderOrders();
+        renderCounterSetupSummary();
         renderPurchaserAmounts();
       }
 
@@ -1733,6 +1895,7 @@
         pushBranchStateToCloud();
         updateAllPreviews(null);
         renderOrders();
+        renderCounterSetupSummary();
         renderPurchaserAmounts();
         alert("Saare orders delete ho gaye — ab total sale ZERO hai.");
       }
@@ -1784,6 +1947,7 @@
 
         updateAllPreviews(order);
         renderOrders();
+        renderCounterSetupSummary();
         printSlip("FULL");
       }
 
@@ -1817,7 +1981,7 @@
         pushBranchStateToCloud();
         renderPurchaserAmounts();
         alert(
-          `${dateVal} ki Daily Closing save ho gayi!\n` +
+          `${dateVal} (Shift 6PM–3AM) ki Daily Closing save ho gayi!\n` +
           `Family: ${stats.famCount} orders (${formatRs(stats.famSale)})\n` +
           `Cash: ${stats.cashCount} orders (${formatRs(stats.cashSale)})\n` +
           `Online: ${stats.onlCount} orders (${formatRs(stats.onlSale)})\n` +
@@ -2097,6 +2261,7 @@
         document.getElementById("statusBranchText").textContent =
           `Branch: ${client.name} (${client.id}) • Status: ${isBlocked(client) ? "LOCKED/EXPIRED" : "ACTIVE"}`;
         document.getElementById("statusPortalText").textContent = PORTAL_LABELS[activePortal] || activePortal;
+        renderShiftBanner();
 
         document.getElementById("btnQuickAddCustomer").classList.toggle("hidden", !isSeller);
         document.getElementById("btnQuickDelCustomer").classList.toggle("hidden", !isSeller);
@@ -2134,6 +2299,7 @@
         appendTargetOrderId = null;
 
         if (isCounterPortal) {
+          renderCounterSetupSummary();
           document.getElementById("ordersQueueTitle").textContent =
             activePortal === "ONLINE"
               ? "Online Orders Queue (Sirf Online Orders)"
@@ -2342,11 +2508,6 @@
         };
       }
 
-      /*
-       * Separate Fast Food & BBQ Category Breakdown:
-       * - Roll chicken grams merge into Chicken Plate (even if Chicken Plate has 0 direct orders; Roll qty stays visible).
-       * - Pizza sizes show separate qty/revenue, while Pizza Chicken + Mayo + Cheese merge into a single Pizza summary row.
-       */
       function explodeOrderItems(items) {
         const fastFoodBroken = {};
         const bbqBroken = {};
@@ -2573,16 +2734,19 @@
 
         const setupName = isOnl ? "ONLINE" : (isCash ? "CASH" : "FAMILY");
         const metaText = document.getElementById(isOnl ? "onlCartMetaLbl" : (isCash ? "cashCartMetaLbl" : "famCartMetaLbl")).textContent;
+        const nowObj = new Date();
+        const bizDay = getBusinessDayIso(nowObj);
 
         const order = {
           id: Math.floor(1000 + Math.random() * 9000),
           setup: setupName,
+          businessDate: bizDay,
           meta: metaText,
           items: sourceCart.map((c) => ({ ...c })),
           deliveryCharge,
           total,
           status: "ACCEPTED",
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          time: nowObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         };
 
         const list = getOrders();
@@ -2618,11 +2782,12 @@
 
         updateAllPreviews(order);
         renderOrders();
+        renderCounterSetupSummary();
 
         const extraOnlineMsg = savedOnlineRec
           ? ` | Number ${savedOnlineRec.phone} (${savedOnlineRec.orderCount}x) & location saved!`
           : "";
-        feedbackEl.textContent = `Order #${order.id} (${formatRs(total)}) save ho gaya!${extraOnlineMsg}`;
+        feedbackEl.textContent = `Order #${order.id} (${formatRs(total)}) save ho gaya! [Day: ${bizDay}]${extraOnlineMsg}`;
 
         if (autoPrintEl.checked) {
           printSlip("FULL");
@@ -2652,7 +2817,7 @@
             <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
               ${o.items.map((i) => `${i.name} (x${i.qty} = ${formatRs(i.price * i.qty)})`).join(", ")}
               ${Number(o.deliveryCharge || 0) > 0 ? ` + Delivery: ${formatRs(o.deliveryCharge)}` : ""}
-              • ${o.time}
+              • ${o.time}${o.businessDate ? ` • Day: ${o.businessDate}` : ""}
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn-soft load-kot-btn" data-id="${o.id}">Load Slips</button>
@@ -2664,6 +2829,7 @@
       }
 
       function renderPurchaserAmounts() {
+        renderShiftBanner();
         const orders = getOrders();
         const stats = getSetupStatsFromOrders(orders);
         const allFastFood = {};
@@ -2715,11 +2881,12 @@
 
         const body = document.getElementById("purchaserOrdersBody");
         if (!orders.length) {
-          body.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Abhi koi order amount record nahi hai.</td></tr>';
+          body.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Abhi koi order amount record nahi hai.</td></tr>';
         } else {
           body.innerHTML = orders.map((o) => `
             <tr>
               <td><strong>#${o.id}</strong></td>
+              <td>${o.businessDate || todayIso()}</td>
               <td>${o.time}</td>
               <td>${o.meta}</td>
               <td>${o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}${Number(o.deliveryCharge || 0) > 0 ? ` (+Del: ${formatRs(o.deliveryCharge)})` : ""}</td>
@@ -2800,7 +2967,6 @@
             `).join("")
           : '<tr><td colspan="4" style="color:var(--muted);">Abhi koi early/annual selling record nahi hai.</td></tr>';
 
-        // 1. Fast Food Category Table
         const qFf = String(document.getElementById("purFastFoodFilter").value || "").trim().toLowerCase();
         const ffRows = Object.values(allFastFood).filter((x) => !qFf || x.name.toLowerCase().includes(qFf));
         document.getElementById("purFastFoodBrokenBody").innerHTML = ffRows.length
@@ -2820,7 +2986,6 @@
             }).join("")
           : '<tr><td colspan="7" style="color:var(--muted);">Aaj koi Fast Food item sale nahi hui.</td></tr>';
 
-        // 2. BBQ Category Table
         const qBbq = String(document.getElementById("purBbqFilter").value || "").trim().toLowerCase();
         const bbqRows = Object.values(allBbq).filter((x) => !qBbq || x.name.toLowerCase().includes(qBbq));
         document.getElementById("purBbqBrokenBody").innerHTML = bbqRows.length
@@ -2840,7 +3005,6 @@
             }).join("")
           : '<tr><td colspan="7" style="color:var(--muted);">Aaj koi BBQ item sale nahi hui.</td></tr>';
 
-        // Total Recipe Consumption Summary
         const rRows = Object.entries(allRecipe);
         document.getElementById("purRecipeUsageBody").innerHTML = rRows.length
           ? rRows.map(([ing, val]) => `<tr><td><strong>${ing}</strong></td><td><strong>${val}</strong></td></tr>`).join("")
@@ -2882,6 +3046,12 @@
         activePortal = e.target.value;
         syncUrlState();
         applyPortalAccess();
+      });
+
+      document.getElementById("btnToggleAutoShift").addEventListener("click", () => {
+        setAutoShiftEnabled(!isAutoShiftEnabled());
+        document.getElementById("closingDateInput").value = todayIso();
+        renderPurchaserAmounts();
       });
 
       document.getElementById("btnManualSync").addEventListener("click", () => {
@@ -3131,6 +3301,7 @@
         pushBranchStateToCloud();
         updateAllPreviews(null);
         renderOrders();
+        renderCounterSetupSummary();
         renderPurchaserAmounts();
         renderOnlineCustomersPortal();
         renderSellerAdmin();
@@ -3220,6 +3391,7 @@
       updateCashMeta();
       updateOnlMeta();
       applyPortalAccess();
+      setInterval(renderShiftBanner, 60000);
       if (getPortalOrders().length) updateAllPreviews(getPortalOrders()[0]);
 
       pullBranchStateFromCloud();
