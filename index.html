@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#b91c1c" />
-  <title>BFC Food Center — Full POS + Daily Stock Carry-Forward</title>
+  <title>BFC Food Center — Full POS + Stock + Payment Ledger</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -320,6 +320,27 @@
       margin-bottom: 12px;
     }
 
+    .pay-ledger-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pay-stat-box {
+      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+    }
+    .pay-stat-box.paid-box { background: #f0fdf4; border-color: #86efac; }
+    .pay-stat-box.unpaid-box { background: #fef2f2; border-color: #fca5a5; }
+    .pay-stat-box .p-lbl { font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .pay-stat-box .p-val { font-size: 1.08rem; font-weight: 900; margin-top: 2px; }
+    .pay-stat-box.paid-box .p-val { color: var(--ok); }
+    .pay-stat-box.unpaid-box .p-val { color: var(--bad); }
+    .pay-stat-box .p-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
     .repeat-alert {
       margin-top: 8px;
       padding: 8px 10px;
@@ -408,11 +429,19 @@
 
     .order-card {
       border: 1px solid var(--line);
-      border-left: 4px solid var(--brand);
+      border-left: 5px solid var(--brand);
       border-radius: 10px;
       padding: 10px;
       margin-bottom: 10px;
       background: #fff;
+    }
+    .order-card.order-paid {
+      border-left-color: var(--ok);
+      background: #fcfffd;
+    }
+    .order-card.order-unpaid {
+      border-left-color: var(--bad);
+      background: #fffafa;
     }
 
     .order-head {
@@ -754,6 +783,13 @@
               <div id="famCartItems"><p style="color:var(--muted); font-size:0.86rem;">Abhi koi item add nahi hua.</p></div>
               <div class="summary-line"><span>Setup / Table:</span><strong id="famCartMetaLbl">FAMILY • Table 1</strong></div>
               <div class="summary-total"><span>Total Bill:</span><span id="famCartTotalLbl">Rs. 0</span></div>
+              <label class="field-lbl" style="margin-top:8px;">
+                Payment Status (Sirf System Ledger Ke Liye)
+                <select id="famPaymentStatusSelect" style="font-weight:700;">
+                  <option value="UNPAID" selected>UNPAID / BALANCE DUE (Baad mein dega)</option>
+                  <option value="PAID">PAID (Payment Clear Ho Gayi)</option>
+                </select>
+              </label>
               <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; margin-top:10px;">
                 <input type="checkbox" id="famAutoPrint" checked style="width:auto;" /> Accept karte hi Auto Print open karein
               </label>
@@ -811,6 +847,13 @@
               <div id="cashCartItems"><p style="color:var(--muted); font-size:0.86rem;">Abhi koi item add nahi hua.</p></div>
               <div class="summary-line"><span>Counter Info:</span><strong id="cashCartMetaLbl">CASH</strong></div>
               <div class="summary-total"><span>Total Bill:</span><span id="cashCartTotalLbl">Rs. 0</span></div>
+              <label class="field-lbl" style="margin-top:8px;">
+                Payment Status (Sirf System Ledger Ke Liye)
+                <select id="cashPaymentStatusSelect" style="font-weight:700;">
+                  <option value="PAID" selected>PAID (Payment Clear Ho Gayi)</option>
+                  <option value="UNPAID">UNPAID / BALANCE DUE (Payment Baqi Hai)</option>
+                </select>
+              </label>
               <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; margin-top:10px;">
                 <input type="checkbox" id="cashAutoPrint" checked style="width:auto;" /> Accept karte hi Auto Print open karein
               </label>
@@ -916,6 +959,13 @@
               <div class="summary-line"><span>Online Details:</span><strong id="onlCartMetaLbl">ONLINE</strong></div>
               <div class="summary-line"><span>Delivery Charges:</span><strong id="onlCartDeliveryLbl">Rs. 0</strong></div>
               <div class="summary-total"><span>Total Bill:</span><span id="onlCartTotalLbl">Rs. 0</span></div>
+              <label class="field-lbl" style="margin-top:8px;">
+                Payment Status (Sirf System Ledger Ke Liye)
+                <select id="onlPaymentStatusSelect" style="font-weight:700;">
+                  <option value="UNPAID" selected>UNPAID / COD PENDING (Rider se aani hai)</option>
+                  <option value="PAID">PAID (Online / Advance Clear)</option>
+                </select>
+              </label>
               <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; margin-top:10px;">
                 <input type="checkbox" id="onlAutoPrint" checked style="width:auto;" /> Accept karte hi Auto Print open karein
               </label>
@@ -945,7 +995,7 @@
         </div>
       </section>
 
-      <!-- SHARED PRINT SLIPS & ORDERS -->
+      <!-- SHARED PRINT SLIPS & ORDERS + LIVE PAYMENT LEDGER -->
       <section id="sharedOrderPrintSection" class="portal-view hidden">
         <div class="grid-3">
           <div class="card">
@@ -989,8 +1039,30 @@
 
         <div class="card">
           <div class="card-head-flex">
-            <h3 id="ordersQueueTitle">Accepted Orders Queue (Synced)</h3>
+            <div>
+              <h3 id="ordersQueueTitle">Live Payment Ledger & Accepted Orders (Sirf System Par Show Hoga)</h3>
+              <p style="font-size:0.76rem; color:var(--muted);">Print parchi par PAID/UNPAID nahi likha jayega — yahan system par dekhein aur payment aane par <strong>Mark Paid</strong> daba dein.</p>
+            </div>
+            <select id="paymentFilterSelect" style="max-width:210px; font-weight:700;">
+              <option value="ALL">Show All (Paid + Unpaid)</option>
+              <option value="UNPAID">Sirf UNPAID / Balance Due</option>
+              <option value="PAID">Sirf PAID / Clear Orders</option>
+            </select>
           </div>
+
+          <div class="pay-ledger-strip">
+            <div class="pay-stat-box paid-box">
+              <div class="p-lbl">PAID (Clear Ho Gaya)</div>
+              <div class="p-val" id="ledgerPaidAmt">Rs. 0</div>
+              <div class="p-sub" id="ledgerPaidCount">0 Orders Paid</div>
+            </div>
+            <div class="pay-stat-box unpaid-box">
+              <div class="p-lbl">UNPAID / BALANCE DUE (Baqi)</div>
+              <div class="p-val" id="ledgerUnpaidAmt">Rs. 0</div>
+              <div class="p-sub" id="ledgerUnpaidCount">0 Orders Unpaid</div>
+            </div>
+          </div>
+
           <div id="ordersList"></div>
         </div>
       </section>
@@ -1077,6 +1149,7 @@
           </div>
           <div class="kpi-grid">
             <div class="kpi"><div class="lbl">Total Orders Sale</div><div class="val" id="purTotalSale">Rs. 0</div><div class="sub" id="purTotalOrdersSub">Total Orders: 0</div></div>
+            <div class="kpi"><div class="lbl">Paid vs Unpaid (Live)</div><div class="val" id="purPaidSummaryVal">Rs. 0</div><div class="sub" id="purUnpaidSummarySub">Unpaid: Rs. 0</div></div>
             <div class="kpi"><div class="lbl">Family Setup</div><div class="val" id="purFamilySale">Rs. 0</div><div class="sub" id="purFamilyOrdersSub">Orders: 0</div></div>
             <div class="kpi"><div class="lbl">Cash Counter</div><div class="val" id="purCashSale">Rs. 0</div><div class="sub" id="purCashOrdersSub">Orders: 0</div></div>
             <div class="kpi"><div class="lbl">Online Orders</div><div class="val" id="purOnlineSale">Rs. 0</div><div class="sub" id="purOnlineOrdersSub">Orders: 0</div></div>
@@ -1091,9 +1164,10 @@
                   <th>Date</th>
                   <th>Time</th>
                   <th>Setup & Details</th>
+                  <th>Payment Ledger</th>
                   <th>Items</th>
                   <th>Order Amount (Rs.)</th>
-                  <th>Delete</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody id="purchaserOrdersBody"></tbody>
@@ -1657,7 +1731,7 @@
         { id: 711, name: "Mutton Shahi White Karahi (Full)", cat: "Karahi & Rice", station: "BBQ", price: 3600, recipe: { "Beef Patty (g)": 1000, "Mayo / Cream (g)": 140 } },
         { id: 712, name: "Mutton Shahi White Karahi (Half)", cat: "Karahi & Rice", station: "BBQ", price: 1800, recipe: { "Beef Patty (g)": 500, "Mayo / Cream (g)": 80 } },
         { id: 713, name: "Beef Shahi Karahi (Full)", cat: "Karahi & Rice", station: "BBQ", price: 2400, recipe: { "Beef Patty (g)": 1000, "Oil / Ghee (g)": 140 } },
-        { id: 714, name: "Beef Shahi Karahi (Half)", cat: "Karahi & Rice", price: 1300, recipe: { "Beef Patty (g)": 500, "Oil / Ghee (g)": 80 } },
+        { id: 714, name: "Beef Shahi Karahi (Half)", cat: "Karahi & Rice", station: "BBQ", price: 1300, recipe: { "Beef Patty (g)": 500, "Oil / Ghee (g)": 80 } },
         { id: 715, name: "Balochi Chanp (Full)", cat: "Karahi & Rice", station: "BBQ", price: 3200, recipe: { "Beef Patty (g)": 900, "Oil / Ghee (g)": 120 } },
         { id: 716, name: "Balochi Chanp (Half)", cat: "Karahi & Rice", station: "BBQ", price: 1700, recipe: { "Beef Patty (g)": 450, "Oil / Ghee (g)": 70 } },
         { id: 717, name: "Chicken Boneless Handi (Full)", cat: "Karahi & Rice", station: "BBQ", price: 2600, recipe: { "Chicken (g)": 900, "Mayo / Cream (g)": 120 } },
@@ -1829,6 +1903,26 @@
 
       function setMenuItemsLocal(v) {
         localStorage.setItem(menuKey(), JSON.stringify(v));
+      }
+
+      function isOrderPaid(o) {
+        return String((o && o.paymentStatus) || "PAID").toUpperCase() === "PAID";
+      }
+
+      function toggleOrderPaymentStatus(orderId) {
+        const all = getOrders();
+        const idx = all.findIndex((o) => String(o.id) === String(orderId));
+        if (idx === -1) return;
+        const currentlyPaid = isOrderPaid(all[idx]);
+        all[idx] = {
+          ...all[idx],
+          paymentStatus: currentlyPaid ? "UNPAID" : "PAID",
+          paidAt: currentlyPaid ? "" : new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        };
+        setOrdersLocal(all);
+        pushBranchStateToCloud();
+        renderOrders();
+        renderPurchaserAmounts();
       }
 
       function getPortalOrders() {
@@ -2082,6 +2176,8 @@
 
       function getSetupStatsFromOrders(orders) {
         let totalSale = 0;
+        let paidSale = 0, paidCount = 0;
+        let unpaidSale = 0, unpaidCount = 0;
         let famCount = 0, famSale = 0;
         let cashCount = 0, cashSale = 0;
         let onlCount = 0, onlSale = 0;
@@ -2089,6 +2185,13 @@
         (orders || []).forEach((o) => {
           const amt = Number(o.total || 0);
           totalSale += amt;
+          if (isOrderPaid(o)) {
+            paidSale += amt;
+            paidCount += 1;
+          } else {
+            unpaidSale += amt;
+            unpaidCount += 1;
+          }
           if (o.setup === "FAMILY") { famCount += 1; famSale += amt; }
           else if (o.setup === "CASH") { cashCount += 1; cashSale += amt; }
           else if (o.setup === "ONLINE") { onlCount += 1; onlSale += amt; }
@@ -2097,6 +2200,8 @@
         return {
           totalOrders: (orders || []).length,
           totalSale,
+          paidSale, paidCount,
+          unpaidSale, unpaidCount,
           famCount, famSale,
           cashCount, cashSale,
           onlCount, onlSale
@@ -2620,10 +2725,10 @@
           refreshAllMenus();
           document.getElementById("ordersQueueTitle").textContent =
             activePortal === "ONLINE"
-              ? "Online Orders Queue (Sirf Online Orders)"
+              ? "Online Payment Ledger & Orders (Sirf System Par Show Hoga)"
               : (activePortal === "CASH"
-                ? "Cash Counter Queue (Sirf Cash Orders)"
-                : "Family Setup Queue (Sirf Family Orders)");
+                ? "Cash Payment Ledger & Orders (Sirf System Par Show Hoga)"
+                : "Family Table Payment Ledger & Orders (Sirf System Par Show Hoga)");
           updateAllPreviews(getPortalOrders()[0] || null);
           renderOrders();
         }
@@ -2951,6 +3056,7 @@
         return { fastFoodBroken, bbqBroken, recipeTotals };
       }
 
+      // NOTE: Print slip does NOT show PAID/UNPAID — kept strictly on system screen only
       function buildSlipData(order, mode) {
         const client = getActiveClient();
         const menuList = getMenuItems();
@@ -3035,6 +3141,7 @@
         const sourceCart = getBucketCart(bucket);
         const feedbackEl = document.getElementById(isOnl ? "onlOrderFeedback" : (isCash ? "cashOrderFeedback" : "famOrderFeedback"));
         const autoPrintEl = document.getElementById(isOnl ? "onlAutoPrint" : (isCash ? "cashAutoPrint" : "famAutoPrint"));
+        const payStatusEl = document.getElementById(isOnl ? "onlPaymentStatusSelect" : (isCash ? "cashPaymentStatusSelect" : "famPaymentStatusSelect"));
 
         if (!sourceCart.length) {
           feedbackEl.textContent = "Pehle koi item add karein.";
@@ -3044,6 +3151,7 @@
         const itemsSubtotal = sourceCart.reduce((s, c) => s + c.price * c.qty, 0);
         const deliveryCharge = isOnl ? Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0)) : 0;
         const total = itemsSubtotal + deliveryCharge;
+        const paymentStatus = (payStatusEl && payStatusEl.value === "PAID") ? "PAID" : "UNPAID";
         let savedOnlineRec = null;
 
         if (isOnl) {
@@ -3058,6 +3166,7 @@
         const metaText = document.getElementById(isOnl ? "onlCartMetaLbl" : (isCash ? "cashCartMetaLbl" : "famCartMetaLbl")).textContent;
         const nowObj = new Date();
         const bizDay = getOpenDayDate();
+        const timeStr = nowObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
         const order = {
           id: Math.floor(1000 + Math.random() * 9000),
@@ -3067,8 +3176,10 @@
           items: sourceCart.map((c) => ({ ...c })),
           deliveryCharge,
           total,
+          paymentStatus,
+          paidAt: paymentStatus === "PAID" ? timeStr : "",
           status: "ACCEPTED",
-          time: nowObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          time: timeStr
         };
 
         const list = getOrders();
@@ -3085,6 +3196,7 @@
           document.getElementById("onlWaiterInput").value = "";
           document.getElementById("onlOrderNoteInput").value = "";
           document.getElementById("onlineLookupBanner").classList.add("hidden");
+          if (payStatusEl) payStatusEl.value = "UNPAID";
           renderCart("ONL");
           updateOnlMeta();
         } else if (isCash) {
@@ -3092,12 +3204,14 @@
           document.getElementById("cashCustomerInput").value = "";
           document.getElementById("cashStaffInput").value = "";
           document.getElementById("cashOrderNoteInput").value = "";
+          if (payStatusEl) payStatusEl.value = "PAID";
           renderCart("CASH");
           updateCashMeta();
         } else {
           famCart = [];
           document.getElementById("famWaiterInput").value = "";
           document.getElementById("famOrderNoteInput").value = "";
+          if (payStatusEl) payStatusEl.value = "UNPAID";
           renderCart("FAM");
           updateFamMeta();
         }
@@ -3106,10 +3220,11 @@
         renderOrders();
         renderCounterSetupSummary();
 
+        const payText = paymentStatus === "PAID" ? "PAID (Clear)" : "UNPAID / Balance Due";
         const extraOnlineMsg = savedOnlineRec
           ? ` | Number ${savedOnlineRec.phone} (${savedOnlineRec.orderCount}x) & location saved!`
           : "";
-        feedbackEl.textContent = `Order #${order.id} (${formatRs(total)}) save ho gaya! [Day: ${bizDay}]${extraOnlineMsg}`;
+        feedbackEl.textContent = `Order #${order.id} (${formatRs(total)}) [${payText}] save ho gaya!${extraOnlineMsg}`;
 
         if (autoPrintEl.checked) {
           printSlip("FULL");
@@ -3117,31 +3232,73 @@
       }
 
       function renderOrders() {
-        const list = getPortalOrders();
+        const allPortalOrders = getPortalOrders();
         const wrap = document.getElementById("ordersList");
         if (!wrap) return;
+
+        let paidAmt = 0, paidCount = 0;
+        let unpaidAmt = 0, unpaidCount = 0;
+        allPortalOrders.forEach((o) => {
+          const amt = Number(o.total || 0);
+          if (isOrderPaid(o)) {
+            paidAmt += amt;
+            paidCount += 1;
+          } else {
+            unpaidAmt += amt;
+            unpaidCount += 1;
+          }
+        });
+
+        const paidAmtEl = document.getElementById("ledgerPaidAmt");
+        const paidCntEl = document.getElementById("ledgerPaidCount");
+        const unpaidAmtEl = document.getElementById("ledgerUnpaidAmt");
+        const unpaidCntEl = document.getElementById("ledgerUnpaidCount");
+        if (paidAmtEl) paidAmtEl.textContent = formatRs(paidAmt);
+        if (paidCntEl) paidCntEl.textContent = `${paidCount} Order${paidCount === 1 ? "" : "s"} Paid`;
+        if (unpaidAmtEl) unpaidAmtEl.textContent = formatRs(unpaidAmt);
+        if (unpaidCntEl) unpaidCntEl.textContent = `${unpaidCount} Order${unpaidCount === 1 ? "" : "s"} Unpaid`;
+
+        const payFilterEl = document.getElementById("paymentFilterSelect");
+        const filterVal = payFilterEl ? payFilterEl.value : "ALL";
+        const list = allPortalOrders.filter((o) => {
+          if (filterVal === "PAID") return isOrderPaid(o);
+          if (filterVal === "UNPAID") return !isOrderPaid(o);
+          return true;
+        });
+
         if (!list.length) {
-          wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi order nahi hai.</p>';
+          wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Is filter mein koi order nahi hai.</p>';
           return;
         }
-        wrap.innerHTML = list.map((o) => `
-          <div class="order-card">
-            <div class="order-head">
-              <div><strong>#${o.id}</strong> • <span class="badge b-new">${o.setup}</span> • <span>${o.meta}</span></div>
-              <div><span class="badge b-done">${o.status || "ACCEPTED"}</span> • <strong>${formatRs(o.total)}</strong></div>
+        wrap.innerHTML = list.map((o) => {
+          const paid = isOrderPaid(o);
+          const payBadge = paid
+            ? `<span class="badge b-done">PAID ${o.paidAt ? "(" + o.paidAt + ")" : ""}</span>`
+            : `<span class="badge b-exp">UNPAID / BALANCE DUE (${formatRs(o.total)})</span>`;
+          const toggleBtn = paid
+            ? `<button type="button" class="btn-soft rm-btn toggle-pay-btn" data-id="${o.id}">Mark Unpaid</button>`
+            : `<button type="button" class="btn-ok rm-btn toggle-pay-btn" data-id="${o.id}">Mark Paid (Clear)</button>`;
+
+          return `
+            <div class="order-card ${paid ? "order-paid" : "order-unpaid"}">
+              <div class="order-head">
+                <div><strong>#${o.id}</strong> • <span class="badge b-new">${o.setup}</span> • <span>${o.meta}</span></div>
+                <div>${payBadge} • <strong>${formatRs(o.total)}</strong></div>
+              </div>
+              <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
+                ${o.items.map((i) => `${i.name} (x${i.qty} = ${formatRs(i.price * i.qty)})`).join(", ")}
+                ${Number(o.deliveryCharge || 0) > 0 ? ` + Delivery: ${formatRs(o.deliveryCharge)}` : ""}
+                • ${o.time}${o.businessDate ? ` • Day: ${o.businessDate}` : ""}
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${toggleBtn}
+                <button type="button" class="btn-soft load-kot-btn" data-id="${o.id}">Load Slips</button>
+                <button type="button" class="btn-primary quick-print-btn" data-id="${o.id}">Print Slip</button>
+                <button type="button" class="btn-warn append-item-btn" data-id="${o.id}">+ Add Item</button>
+              </div>
             </div>
-            <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
-              ${o.items.map((i) => `${i.name} (x${i.qty} = ${formatRs(i.price * i.qty)})`).join(", ")}
-              ${Number(o.deliveryCharge || 0) > 0 ? ` + Delivery: ${formatRs(o.deliveryCharge)}` : ""}
-              • ${o.time}${o.businessDate ? ` • Day: ${o.businessDate}` : ""}
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn-soft load-kot-btn" data-id="${o.id}">Load Slips</button>
-              <button type="button" class="btn-primary quick-print-btn" data-id="${o.id}">Print Slip</button>
-              <button type="button" class="btn-warn append-item-btn" data-id="${o.id}">+ Add Item</button>
-            </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
 
       function renderPurchaserAmounts() {
@@ -3179,6 +3336,8 @@
 
         document.getElementById("purTotalSale").textContent = formatRs(stats.totalSale);
         document.getElementById("purTotalOrdersSub").textContent = `Total Orders: ${stats.totalOrders}`;
+        document.getElementById("purPaidSummaryVal").textContent = "Paid: " + formatRs(stats.paidSale);
+        document.getElementById("purUnpaidSummarySub").textContent = `Unpaid: ${formatRs(stats.unpaidSale)} (${stats.unpaidCount} ord)`;
         document.getElementById("purFamilySale").textContent = formatRs(stats.famSale);
         document.getElementById("purFamilyOrdersSub").textContent = `Orders: ${stats.famCount}`;
         document.getElementById("purCashSale").textContent = formatRs(stats.cashSale);
@@ -3192,18 +3351,25 @@
 
         const body = document.getElementById("purchaserOrdersBody");
         body.innerHTML = orders.length
-          ? orders.map((o) => `
-              <tr>
-                <td><strong>#${o.id}</strong></td>
-                <td>${o.businessDate || todayIso()}</td>
-                <td>${o.time}</td>
-                <td>${o.meta}</td>
-                <td>${o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}${Number(o.deliveryCharge || 0) > 0 ? ` (+Del: ${formatRs(o.deliveryCharge)})` : ""}</td>
-                <td><strong>${formatRs(o.total)}</strong></td>
-                <td><button type="button" class="btn-del rm-btn del-order-btn" data-id="${o.id}">Del</button></td>
-              </tr>
-            `).join("")
-          : '<tr><td colspan="7" style="color:var(--muted);">Abhi koi order amount record nahi hai.</td></tr>';
+          ? orders.map((o) => {
+              const paid = isOrderPaid(o);
+              return `
+                <tr>
+                  <td><strong>#${o.id}</strong></td>
+                  <td>${o.businessDate || todayIso()}</td>
+                  <td>${o.time}</td>
+                  <td>${o.meta}</td>
+                  <td><span class="badge ${paid ? "b-done" : "b-exp"}">${paid ? "PAID" : "UNPAID"}</span></td>
+                  <td>${o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}${Number(o.deliveryCharge || 0) > 0 ? ` (+Del: ${formatRs(o.deliveryCharge)})` : ""}</td>
+                  <td><strong>${formatRs(o.total)}</strong></td>
+                  <td>
+                    <button type="button" class="${paid ? "btn-soft" : "btn-ok"} rm-btn toggle-pay-btn" data-id="${o.id}">${paid ? "Unpaid" : "Mark Paid"}</button>
+                    <button type="button" class="btn-del rm-btn del-order-btn" data-id="${o.id}">Del</button>
+                  </td>
+                </tr>
+              `;
+            }).join("")
+          : '<tr><td colspan="8" style="color:var(--muted);">Abhi koi order amount record nahi hai.</td></tr>';
 
         const allClosings = getDayClosings();
         const mFilter = String(document.getElementById("monthlyFilterInput").value || "").trim();
@@ -3356,6 +3522,8 @@
         applyPortalAccess();
       });
 
+      document.getElementById("paymentFilterSelect").addEventListener("change", renderOrders);
+
       document.getElementById("btnManualSync").addEventListener("click", () => {
         pullBranchStateFromCloud();
       });
@@ -3400,6 +3568,12 @@
       });
 
       document.addEventListener("click", (e) => {
+        const togglePayBtn = e.target.closest(".toggle-pay-btn");
+        if (togglePayBtn) {
+          toggleOrderPaymentStatus(togglePayBtn.getAttribute("data-id"));
+          return;
+        }
+
         const delStockBtn = e.target.closest(".del-stock-in-btn");
         if (delStockBtn) {
           const id = delStockBtn.getAttribute("data-id");
