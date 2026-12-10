@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#b91c1c" />
-  <title>BFC Food Center — POS (Sidebar Layout + Paratha & Chapati)</title>
+  <title>BFC Food Center — Full POS + Daily Stock Carry-Forward</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -47,7 +47,6 @@
       }
     }
 
-    /* LEFT SIDEBAR (Logo + Portals + Categories) */
     .left-sidebar {
       background: #ffffff;
       border-right: 1px solid var(--line);
@@ -174,17 +173,9 @@
       border: 1px solid transparent;
     }
 
-    .cat-btn:hover {
-      background: #f1f5f9;
-    }
+    .cat-btn:hover { background: #f1f5f9; }
+    .cat-btn.active { background: var(--brand); color: #fff; font-weight: 700; }
 
-    .cat-btn.active {
-      background: var(--brand);
-      color: #fff;
-      font-weight: 700;
-    }
-
-    /* MAIN WORKSPACE */
     .main-area {
       padding: 12px 14px 56px;
       display: flex;
@@ -229,7 +220,6 @@
       align-items: center;
     }
 
-    /* 2-COL POS WORKSPACE (CENTER ITEMS + RIGHT PRINT/CART PANEL) */
     .pos-workspace {
       display: grid;
       grid-template-columns: 1fr var(--right-w);
@@ -238,9 +228,7 @@
     }
 
     @media (max-width: 1100px) {
-      .pos-workspace {
-        grid-template-columns: 1fr;
-      }
+      .pos-workspace { grid-template-columns: 1fr; }
     }
 
     .right-panel {
@@ -252,26 +240,13 @@
     }
 
     @media (max-width: 1100px) {
-      .right-panel {
-        position: static;
-      }
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 14px;
-      align-items: start;
+      .right-panel { position: static; }
     }
 
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 10px;
-    }
-
-    @media (max-width: 860px) {
-      .grid-2 { grid-template-columns: 1fr; }
     }
 
     .card {
@@ -409,11 +384,7 @@
       color: var(--ink);
       font-weight: 800;
     }
-    .rm-btn {
-      padding: 4px 8px;
-      font-size: 0.74rem;
-      border-radius: 6px;
-    }
+    .rm-btn { padding: 4px 8px; font-size: 0.74rem; border-radius: 6px; }
 
     .print-quick-bar {
       display: grid;
@@ -548,9 +519,7 @@
         padding: 0 !important;
         background: #fff !important;
       }
-      body > *:not(#order-receipt) {
-        display: none !important;
-      }
+      body > *:not(#order-receipt) { display: none !important; }
       #order-receipt {
         display: block !important;
         position: static !important;
@@ -560,51 +529,18 @@
         font-family: monospace;
         padding: 4px;
       }
-      .receipt-box {
-        max-width: 300px;
-        margin: 0 auto;
-        border: 1px dashed #000;
-        padding: 8px;
-      }
-      .receipt-header {
-        text-align: center;
-        border-bottom: 1px dashed #000;
-        padding-bottom: 6px;
-        margin-bottom: 8px;
-      }
-      .receipt-logo-wrap {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        margin-bottom: 4px;
-      }
-      .receipt-row {
-        display: flex;
-        justify-content: space-between;
-        font-size: 13px;
-        margin: 4px 0;
-      }
-      .receipt-items {
-        border-top: 1px dashed #000;
-        border-bottom: 1px dashed #000;
-        padding: 6px 0;
-        margin: 8px 0;
-      }
-      .receipt-total {
-        display: flex;
-        justify-content: space-between;
-        font-size: 15px;
-        font-weight: bold;
-        margin-top: 8px;
-      }
+      .receipt-box { max-width: 300px; margin: 0 auto; border: 1px dashed #000; padding: 8px; }
+      .receipt-header { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 8px; }
+      .receipt-logo-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; margin-bottom: 4px; }
+      .receipt-row { display: flex; justify-content: space-between; font-size: 13px; margin: 4px 0; }
+      .receipt-items { border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 6px 0; margin: 8px 0; }
+      .receipt-total { display: flex; justify-content: space-between; font-size: 15px; font-weight: bold; margin-top: 8px; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- LEFT SIDEBAR (Logo + Portals + Branch + Categories on Side) -->
+    <!-- LEFT SIDEBAR -->
     <aside class="left-sidebar">
       <div class="side-brand">
         <div class="side-logo-badge">BFC</div>
@@ -620,6 +556,7 @@
           <option value="FAMILY">Family Setup Portal</option>
           <option value="CASH">Cash Counter Portal</option>
           <option value="ONLINE">Online Order Portal</option>
+          <option value="STOCK">Client Stock Ledger (Daily)</option>
           <option value="PURCHASER">Client / Purchaser Portal</option>
           <option value="SELLER">Seller Admin Portal</option>
         </select>
@@ -637,9 +574,8 @@
       </div>
     </aside>
 
-    <!-- RIGHT / MAIN CONTENT AREA -->
+    <!-- MAIN CONTENT AREA -->
     <main class="main-area">
-      <!-- TOP REGISTER BAR (Day Close + Live Summary) -->
       <div class="register-top-strip">
         <div class="reg-metrics">
           <div class="reg-pill"><span>Branch:</span><strong id="statusBranchText">BFC Food Center</strong></div>
@@ -650,7 +586,7 @@
         </div>
         <div class="reg-actions">
           <span class="badge b-new" id="statusPortalText">FAMILY SETUP PORTAL</span>
-          <button class="btn-ok rm-btn" id="btnTopDayClose" type="button">Day Close</button>
+          <button class="btn-ok rm-btn" id="btnTopDayClose" type="button">Day Close & Carry Forward</button>
         </div>
       </div>
 
@@ -686,6 +622,109 @@
         <h3>Subscription Expired / Locked</h3>
         <p id="lockReasonText" style="margin:6px 0 12px;"></p>
       </div>
+
+      <!-- DEDICATED CLIENT STOCK PORTAL (?portal=stock) -->
+      <section id="stockPortal" class="portal-view hidden">
+        <div class="card">
+          <div class="card-head-flex">
+            <div>
+              <h2>Client Daily Stock Ledger — Aaya, Use Hua & Pending (<span id="stockOpenDayLbl">-</span>)</h2>
+              <p style="font-size:0.8rem; color:var(--muted);">
+                Pichle din ka pending maal aaj ke <strong>Opening Carry-Forward</strong> mein auto add ho jata hai. Day Close karne par aaj ka bacha hua maal agle din mein auto move ho jata hai.
+              </p>
+            </div>
+            <button type="button" class="btn-ok" id="btnStockDayClose">Day Close & Move Pending to Next Day</button>
+          </div>
+
+          <form id="addStockInForm" class="grid-3" style="margin-bottom:12px;">
+            <label class="field-lbl">
+              Material / Maal Name
+              <select id="stockMatSelect">
+                <option value="Chicken (g)">Chicken (g)</option>
+                <option value="Oil / Ghee (g)">Oil / Ghee (g)</option>
+                <option value="Mayo (g)">Mayo (g)</option>
+                <option value="Mayo / Cream (g)">Mayo / Cream (g)</option>
+                <option value="Bun / Paratha (pcs)">Bun / Paratha (pcs)</option>
+                <option value="Beef Patty (g)">Beef Patty (g)</option>
+                <option value="Cheese (g)">Cheese (g)</option>
+                <option value="Fries (g)">Fries (g)</option>
+              </select>
+            </label>
+            <label class="field-lbl">
+              Aaya Hua Maal (Stock In Quantity)
+              <input id="stockInQtyInput" type="number" min="1" step="any" placeholder="e.g. 5000" required />
+              <span class="field-hint">Jaise 5000g chicken ya 2000g oil aaya</span>
+            </label>
+            <label class="field-lbl">
+              Supplier / Note (Optional)
+              <input id="stockInNoteInput" type="text" placeholder="e.g. Subah ki supply" />
+            </label>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="submit" class="btn-primary" style="width:100%;">+ Add Aaya Hua Maal</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Material</th>
+                  <th>Prev Pending (Carry-Forward)</th>
+                  <th>Aaj Aaya (Stock In)</th>
+                  <th>Total Available</th>
+                  <th>Aaj Use Hua (Orders)</th>
+                  <th>Pending / Bacha Hua</th>
+                </tr>
+              </thead>
+              <tbody id="dailyStockSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-flex">
+            <h3>Aaj Ki Stock Aamad Entries (Aaya Hua Maal Log)</h3>
+            <button type="button" class="btn-del rm-btn" id="btnClearTodayStockIn">Clear Today Stock In</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Material</th>
+                  <th>Qty Aaya</th>
+                  <th>Note</th>
+                  <th>Delete</th>
+                </tr>
+              </thead>
+              <tbody id="todayStockInBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-flex">
+            <h3>Day-by-Day Stock History (Date-Wise Aaya, Use Hua & Pending Bacha)</h3>
+            <button type="button" class="btn-del rm-btn" id="btnClearStockHistory">Clear Stock History</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Material</th>
+                  <th>Opening Carry-Fwd</th>
+                  <th>Aaya (In)</th>
+                  <th>Use Hua (Out)</th>
+                  <th>Pending Bacha (Next Day)</th>
+                </tr>
+              </thead>
+              <tbody id="stockHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
       <!-- PORTAL 1: FAMILY SETUP -->
       <section id="familyPortal" class="portal-view">
@@ -1186,7 +1225,7 @@
       <!-- PORTAL 5: SELLER / OWNER ADMIN -->
       <section id="sellerPortal" class="portal-view hidden">
         <div class="card">
-          <h2>All 5 Direct Portal Links (Family, Cash, Online, Client/Purchaser & Admin)</h2>
+          <h2>All Direct Portal Links (Family, Cash, Online, Stock Ledger, Client Admin & Seller Admin)</h2>
           <p id="linkClientNote" style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;"></p>
 
           <div class="link-box">
@@ -1211,14 +1250,21 @@
           </div>
 
           <div class="link-box">
-            <strong>4. Client / Purchaser Admin Link:</strong>
+            <strong>4. Client Daily Stock Ledger Link:</strong>
+            <code id="linkStockCode"></code>
+            <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkStockCode">Copy</button>
+            <a id="linkStockOpen" href="#" class="btn-ok rm-btn" style="text-decoration:none;">Open</a>
+          </div>
+
+          <div class="link-box">
+            <strong>5. Client / Purchaser Admin Link:</strong>
             <code id="linkPurchaserCode"></code>
             <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkPurchaserCode">Copy</button>
             <a id="linkPurchaserOpen" href="#" class="btn-ok rm-btn" style="text-decoration:none;">Open</a>
           </div>
 
           <div class="link-box">
-            <strong>5. Seller Master Admin Link:</strong>
+            <strong>6. Seller Master Admin Link:</strong>
             <code id="linkSellerCode"></code>
             <button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkSellerCode">Copy</button>
             <a id="linkSellerOpen" href="#" class="btn-soft rm-btn" style="text-decoration:none;">Open</a>
@@ -1320,6 +1366,7 @@
         SELLER: "SELLER / OWNER PORTAL",
         PURCHASER: "CLIENT / PURCHASER PORTAL",
         ONLINE: "ONLINE ORDER PORTAL",
+        STOCK: "CLIENT DAILY STOCK LEDGER",
         FAMILY: "FAMILY SETUP PORTAL",
         CASH: "CASH COUNTER PORTAL"
       };
@@ -1337,6 +1384,17 @@
         "Broast",
         "Pizza & Fries",
         "Karahi & Rice"
+      ];
+
+      const STOCK_MATERIALS = [
+        "Chicken (g)",
+        "Oil / Ghee (g)",
+        "Mayo (g)",
+        "Mayo / Cream (g)",
+        "Bun / Paratha (pcs)",
+        "Beef Patty (g)",
+        "Cheese (g)",
+        "Fries (g)"
       ];
 
       const DEFAULT_MENU_ITEMS = [
@@ -1599,7 +1657,7 @@
         { id: 711, name: "Mutton Shahi White Karahi (Full)", cat: "Karahi & Rice", station: "BBQ", price: 3600, recipe: { "Beef Patty (g)": 1000, "Mayo / Cream (g)": 140 } },
         { id: 712, name: "Mutton Shahi White Karahi (Half)", cat: "Karahi & Rice", station: "BBQ", price: 1800, recipe: { "Beef Patty (g)": 500, "Mayo / Cream (g)": 80 } },
         { id: 713, name: "Beef Shahi Karahi (Full)", cat: "Karahi & Rice", station: "BBQ", price: 2400, recipe: { "Beef Patty (g)": 1000, "Oil / Ghee (g)": 140 } },
-        { id: 714, name: "Beef Shahi Karahi (Half)", cat: "Karahi & Rice", station: "BBQ", price: 1300, recipe: { "Beef Patty (g)": 500, "Oil / Ghee (g)": 80 } },
+        { id: 714, name: "Beef Shahi Karahi (Half)", cat: "Karahi & Rice", price: 1300, recipe: { "Beef Patty (g)": 500, "Oil / Ghee (g)": 80 } },
         { id: 715, name: "Balochi Chanp (Full)", cat: "Karahi & Rice", station: "BBQ", price: 3200, recipe: { "Beef Patty (g)": 900, "Oil / Ghee (g)": 120 } },
         { id: 716, name: "Balochi Chanp (Half)", cat: "Karahi & Rice", station: "BBQ", price: 1700, recipe: { "Beef Patty (g)": 450, "Oil / Ghee (g)": 70 } },
         { id: 717, name: "Chicken Boneless Handi (Full)", cat: "Karahi & Rice", station: "BBQ", price: 2600, recipe: { "Chicken (g)": 900, "Mayo / Cream (g)": 120 } },
@@ -1640,6 +1698,7 @@
         if (q === "seller" || q === "owner" || q === "admin") return "SELLER";
         if (q === "purchaser" || q === "buyer" || q === "client") return "PURCHASER";
         if (q === "online" || q === "delivery") return "ONLINE";
+        if (q === "stock" || q === "inventory" || q === "maal") return "STOCK";
         if (q === "cash" || q === "counter") return "CASH";
         return "FAMILY";
       }
@@ -1707,6 +1766,9 @@
       function dayClosingsKey() { return "bfc_3r_day_closings_" + getActiveClient().id; }
       function menuKey() { return "bfc_3r_menu_v2_" + getActiveClient().id; }
       function openDayDateKey() { return "bfc_3r_open_day_date_" + getActiveClient().id; }
+      function stockCarryKey() { return "bfc_3r_stock_carry_" + getActiveClient().id; }
+      function stockInKey() { return "bfc_3r_stock_in_" + getActiveClient().id; }
+      function stockHistoryKey() { return "bfc_3r_stock_hist_" + getActiveClient().id; }
 
       function getCalendarIso(dateObj = new Date()) {
         const d = new Date(dateObj);
@@ -1742,6 +1804,8 @@
         if (topEl) topEl.textContent = d;
         const purLbl = document.getElementById("purOpenDayDateLbl");
         if (purLbl) purLbl.textContent = d;
+        const stLbl = document.getElementById("stockOpenDayLbl");
+        if (stLbl) stLbl.textContent = d;
       }
 
       function getOrders() { return JSON.parse(localStorage.getItem(ordersKey()) || "[]"); }
@@ -1750,6 +1814,13 @@
       function setOnlineCustLocal(v) { localStorage.setItem(onlineCustKey(), JSON.stringify(v)); }
       function getDayClosings() { return JSON.parse(localStorage.getItem(dayClosingsKey()) || "[]"); }
       function setDayClosingsLocal(v) { localStorage.setItem(dayClosingsKey(), JSON.stringify(v)); }
+
+      function getStockCarry() { return JSON.parse(localStorage.getItem(stockCarryKey()) || "{}"); }
+      function setStockCarryLocal(v) { localStorage.setItem(stockCarryKey(), JSON.stringify(v)); }
+      function getStockInEntries() { return JSON.parse(localStorage.getItem(stockInKey()) || "[]"); }
+      function setStockInEntriesLocal(v) { localStorage.setItem(stockInKey(), JSON.stringify(v)); }
+      function getStockHistory() { return JSON.parse(localStorage.getItem(stockHistoryKey()) || "[]"); }
+      function setStockHistoryLocal(v) { localStorage.setItem(stockHistoryKey(), JSON.stringify(v)); }
 
       function getMenuItems() {
         const raw = JSON.parse(localStorage.getItem(menuKey()) || "null");
@@ -1766,6 +1837,123 @@
         if (activePortal === "CASH") return all.filter((o) => o.setup === "CASH");
         if (activePortal === "FAMILY") return all.filter((o) => o.setup === "FAMILY");
         return all;
+      }
+
+      function computeDailyStockRows() {
+        const carryMap = getStockCarry();
+        const inEntries = getStockInEntries();
+        const orders = getOrders();
+
+        const inMap = {};
+        inEntries.forEach((e) => {
+          inMap[e.material] = (inMap[e.material] || 0) + Number(e.qty || 0);
+        });
+
+        const usedMap = {};
+        const menuList = getMenuItems();
+        orders.forEach((o) => {
+          (o.items || []).forEach((it) => {
+            const m = menuList.find((x) => String(x.id) === String(it.id)) || it;
+            const q = Number(it.qty || 1);
+            Object.entries(m.recipe || {}).forEach(([ing, val]) => {
+              usedMap[ing] = (usedMap[ing] || 0) + Number(val || 0) * q;
+            });
+          });
+        });
+
+        const allMats = Array.from(new Set([
+          ...STOCK_MATERIALS,
+          ...Object.keys(carryMap),
+          ...Object.keys(inMap),
+          ...Object.keys(usedMap)
+        ]));
+
+        return allMats.map((mat) => {
+          const prevPending = Number(carryMap[mat] || 0);
+          const stockIn = Number(inMap[mat] || 0);
+          const totalAvail = prevPending + stockIn;
+          const used = Number(usedMap[mat] || 0);
+          const pending = totalAvail - used;
+          return { material: mat, prevPending, stockIn, totalAvail, used, pending };
+        });
+      }
+
+      function renderStockPortal() {
+        renderOpenDayLabel();
+        const rows = computeDailyStockRows();
+        const sumBody = document.getElementById("dailyStockSummaryBody");
+        if (sumBody) {
+          sumBody.innerHTML = rows.map((r) => `
+            <tr>
+              <td><strong>${r.material}</strong></td>
+              <td>${r.prevPending}</td>
+              <td><strong>${r.stockIn}</strong></td>
+              <td>${r.totalAvail}</td>
+              <td>${r.used}</td>
+              <td><span class="badge ${r.pending >= 0 ? "b-done" : "b-exp"}">${r.pending}</span></td>
+            </tr>
+          `).join("");
+        }
+
+        const inEntries = getStockInEntries();
+        const todayBody = document.getElementById("todayStockInBody");
+        if (todayBody) {
+          todayBody.innerHTML = inEntries.length
+            ? inEntries.map((e) => `
+                <tr>
+                  <td>${e.date}</td>
+                  <td>${e.time}</td>
+                  <td><strong>${e.material}</strong></td>
+                  <td><strong>${e.qty}</strong></td>
+                  <td>${e.note || "-"}</td>
+                  <td><button type="button" class="btn-del rm-btn del-stock-in-btn" data-id="${e.id}">Del</button></td>
+                </tr>
+              `).join("")
+            : '<tr><td colspan="6" style="color:var(--muted);">Aaj ka koi aaya hua maal entry nahi hui.</td></tr>';
+        }
+
+        const hist = getStockHistory();
+        const histBody = document.getElementById("stockHistoryBody");
+        if (histBody) {
+          histBody.innerHTML = hist.length
+            ? hist.map((h) => `
+                <tr>
+                  <td><strong>${h.date}</strong></td>
+                  <td>${h.material}</td>
+                  <td>${h.prevPending}</td>
+                  <td>${h.stockIn}</td>
+                  <td>${h.used}</td>
+                  <td><strong>${h.pending}</strong></td>
+                </tr>
+              `).join("")
+            : '<tr><td colspan="6" style="color:var(--muted);">Day Close hone par date-wise stock history yahan save hogi.</td></tr>';
+        }
+      }
+
+      function commitStockCarryForwardOnDayClose(closedDate) {
+        const rows = computeDailyStockRows();
+        const hist = getStockHistory();
+        const nextCarry = {};
+
+        rows.forEach((r) => {
+          if (r.prevPending !== 0 || r.stockIn !== 0 || r.used !== 0 || r.pending !== 0) {
+            hist.unshift({
+              date: closedDate,
+              material: r.material,
+              prevPending: r.prevPending,
+              stockIn: r.stockIn,
+              used: r.used,
+              pending: r.pending
+            });
+          }
+          if (r.pending !== 0) {
+            nextCarry[r.material] = r.pending;
+          }
+        });
+
+        setStockHistoryLocal(hist.slice(0, 500));
+        setStockCarryLocal(nextCarry);
+        setStockInEntriesLocal([]);
       }
 
       async function pushBranchStateToCloud() {
@@ -1901,27 +2089,17 @@
         (orders || []).forEach((o) => {
           const amt = Number(o.total || 0);
           totalSale += amt;
-          if (o.setup === "FAMILY") {
-            famCount += 1;
-            famSale += amt;
-          } else if (o.setup === "CASH") {
-            cashCount += 1;
-            cashSale += amt;
-          } else if (o.setup === "ONLINE") {
-            onlCount += 1;
-            onlSale += amt;
-          }
+          if (o.setup === "FAMILY") { famCount += 1; famSale += amt; }
+          else if (o.setup === "CASH") { cashCount += 1; cashSale += amt; }
+          else if (o.setup === "ONLINE") { onlCount += 1; onlSale += amt; }
         });
 
         return {
           totalOrders: (orders || []).length,
           totalSale,
-          famCount,
-          famSale,
-          cashCount,
-          cashSale,
-          onlCount,
-          onlSale
+          famCount, famSale,
+          cashCount, cashSale,
+          onlCount, onlSale
         };
       }
 
@@ -2109,6 +2287,8 @@
         logs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
         setDayClosingsLocal(logs);
 
+        commitStockCarryForwardOnDayClose(closedDate);
+
         const nextDay = nextCalendarDayIso(closedDate);
         localStorage.setItem(openDayDateKey(), nextDay);
         setOrdersLocal([]);
@@ -2118,11 +2298,12 @@
         renderOrders();
         renderCounterSetupSummary();
         renderPurchaserAmounts();
+        renderStockPortal();
 
         alert(
           `${closedDate} ka Day Close ho gaya!\n` +
-          `Total Sale: ${formatRs(stats.totalSale)} (${stats.totalOrders} orders)\n` +
-          `Ab ${nextDay} ka naya din auto start ho gaya hai — aap seedha order le sakte hain.`
+          `Sale: ${formatRs(stats.totalSale)} (${stats.totalOrders} orders)\n` +
+          `Bacha hua maal ${nextDay} ke Opening Carry-Forward mein auto move ho gaya hai.`
         );
       }
 
@@ -2167,11 +2348,12 @@
         const famLink = buildAppUrl(cid, "family");
         const cashLink = buildAppUrl(cid, "cash");
         const onlLink = buildAppUrl(cid, "online");
+        const stockLink = buildAppUrl(cid, "stock");
         const purLink = buildAppUrl(cid, "purchaser");
         const selLink = buildAppUrl("", "seller");
 
         document.getElementById("linkClientNote").textContent =
-          `Selected Client: ${client.name} (${cid}) — Family, Cash, Online, Client Admin, aur Seller Admin ke 5 alag links neeche hain.`;
+          `Selected Client: ${client.name} (${cid}) — Alag Stock Ledger link aur baqi portals ke links neeche hain.`;
 
         document.getElementById("linkFamilyCode").textContent = famLink;
         document.getElementById("linkFamilyOpen").href = famLink;
@@ -2181,6 +2363,9 @@
 
         document.getElementById("linkOnlineCode").textContent = onlLink;
         document.getElementById("linkOnlineOpen").href = onlLink;
+
+        document.getElementById("linkStockCode").textContent = stockLink;
+        document.getElementById("linkStockOpen").href = stockLink;
 
         document.getElementById("linkPurchaserCode").textContent = purLink;
         document.getElementById("linkPurchaserOpen").href = purLink;
@@ -2344,16 +2529,10 @@
         saveClientsLocal();
         pushBranchStateToCloud();
         syncUrlState();
-        famCart = [];
-        cashCart = [];
-        onlCart = [];
-        renderCart("FAM");
-        renderCart("CASH");
-        renderCart("ONL");
+        famCart = []; cashCart = []; onlCart = [];
+        renderCart("FAM"); renderCart("CASH"); renderCart("ONL");
         updateAllPreviews(getPortalOrders()[0] || null);
-        renderClientSelect();
-        renderSellerAdmin();
-        applyPortalAccess();
+        renderClientSelect(); renderSellerAdmin(); applyPortalAccess();
         return nc;
       }
 
@@ -2370,21 +2549,18 @@
         localStorage.removeItem("bfc_3r_day_closings_" + target.id);
         localStorage.removeItem("bfc_3r_menu_v2_" + target.id);
         localStorage.removeItem("bfc_3r_open_day_date_" + target.id);
+        localStorage.removeItem("bfc_3r_stock_carry_" + target.id);
+        localStorage.removeItem("bfc_3r_stock_in_" + target.id);
+        localStorage.removeItem("bfc_3r_stock_hist_" + target.id);
         clients = clients.filter((x) => x.id !== target.id);
         if (activeClientId === target.id) activeClientId = clients[0].id;
         saveClientsLocal();
         pushBranchStateToCloud();
         syncUrlState();
-        famCart = [];
-        cashCart = [];
-        onlCart = [];
-        renderCart("FAM");
-        renderCart("CASH");
-        renderCart("ONL");
+        famCart = []; cashCart = []; onlCart = [];
+        renderCart("FAM"); renderCart("CASH"); renderCart("ONL");
         updateAllPreviews(getPortalOrders()[0] || null);
-        renderClientSelect();
-        renderSellerAdmin();
-        applyPortalAccess();
+        renderClientSelect(); renderSellerAdmin(); applyPortalAccess();
       }
 
       function applyPortalAccess() {
@@ -2412,6 +2588,7 @@
           FAMILY: "familyPortal",
           CASH: "cashPortal",
           ONLINE: "onlinePortal",
+          STOCK: "stockPortal",
           PURCHASER: "purchaserPortal",
           SELLER: "sellerPortal"
         };
@@ -2452,6 +2629,8 @@
         }
         if (activePortal === "ONLINE") {
           renderOnlineCustomersPortal();
+        } else if (activePortal === "STOCK") {
+          renderStockPortal();
         } else if (activePortal === "PURCHASER") {
           renderPurchaserMenuManager();
           renderPurchaserAmounts();
@@ -2786,27 +2965,18 @@
           rows = filteredItems.map((it) => {
             const lineAmt = Number(it.price || 0) * Number(it.qty || 1);
             slipTotal += lineAmt;
-            return {
-              label: `${it.qty}x ${it.name} (@${it.price})`,
-              amtText: formatRs(lineAmt)
-            };
+            return { label: `${it.qty}x ${it.name} (@${it.price})`, amtText: formatRs(lineAmt) };
           });
         } else {
           rows = order.items.map((it) => {
             const lineAmt = Number(it.price || 0) * Number(it.qty || 1);
             slipTotal += lineAmt;
-            return {
-              label: `${it.qty}x ${it.name} (@${it.price})`,
-              amtText: formatRs(lineAmt)
-            };
+            return { label: `${it.qty}x ${it.name} (@${it.price})`, amtText: formatRs(lineAmt) };
           });
           const delFee = Number(order.deliveryCharge || 0);
           if (delFee > 0) {
             slipTotal += delFee;
-            rows.push({
-              label: "Delivery Charges",
-              amtText: formatRs(delFee)
-            });
+            rows.push({ label: "Delivery Charges", amtText: formatRs(delFee) });
           }
         }
 
@@ -2951,13 +3121,7 @@
         const wrap = document.getElementById("ordersList");
         if (!wrap) return;
         if (!list.length) {
-          if (activePortal === "ONLINE") {
-            wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi online order nahi hai.</p>';
-          } else if (activePortal === "CASH") {
-            wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi Cash Counter order nahi hai.</p>';
-          } else {
-            wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi Family Setup order nahi hai.</p>';
-          }
+          wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi order nahi hai.</p>';
           return;
         }
         wrap.innerHTML = list.map((o) => `
@@ -2990,27 +3154,22 @@
 
         orders.forEach((o) => {
           const exp = explodeOrderItems(o.items || []);
-
           Object.values(exp.fastFoodBroken).forEach((b) => {
-            if (!allFastFood[b.name]) {
-              allFastFood[b.name] = { ...b, recMap: { ...(b.recMap || {}) } };
-            } else {
+            if (!allFastFood[b.name]) allFastFood[b.name] = { ...b, recMap: { ...(b.recMap || {}) } };
+            else {
               allFastFood[b.name].qty += b.qty;
               allFastFood[b.name].revenue += b.revenue;
               addRecipeToMap(allFastFood[b.name].recMap, b.recMap, 1);
             }
           });
-
           Object.values(exp.bbqBroken).forEach((b) => {
-            if (!allBbq[b.name]) {
-              allBbq[b.name] = { ...b, recMap: { ...(b.recMap || {}) } };
-            } else {
+            if (!allBbq[b.name]) allBbq[b.name] = { ...b, recMap: { ...(b.recMap || {}) } };
+            else {
               allBbq[b.name].qty += b.qty;
               allBbq[b.name].revenue += b.revenue;
               addRecipeToMap(allBbq[b.name].recMap, b.recMap, 1);
             }
           });
-
           Object.entries(exp.recipeTotals).forEach(([k, v]) => {
             allRecipe[k] = (allRecipe[k] || 0) + v;
           });
@@ -3032,21 +3191,19 @@
         document.getElementById("purBbqSaleSub").textContent = "Sale: " + formatRs(stCounts.bbqSale);
 
         const body = document.getElementById("purchaserOrdersBody");
-        if (!orders.length) {
-          body.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Abhi koi order amount record nahi hai.</td></tr>';
-        } else {
-          body.innerHTML = orders.map((o) => `
-            <tr>
-              <td><strong>#${o.id}</strong></td>
-              <td>${o.businessDate || todayIso()}</td>
-              <td>${o.time}</td>
-              <td>${o.meta}</td>
-              <td>${o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}${Number(o.deliveryCharge || 0) > 0 ? ` (+Del: ${formatRs(o.deliveryCharge)})` : ""}</td>
-              <td><strong>${formatRs(o.total)}</strong></td>
-              <td><button type="button" class="btn-del rm-btn del-order-btn" data-id="${o.id}">Del</button></td>
-            </tr>
-          `).join("");
-        }
+        body.innerHTML = orders.length
+          ? orders.map((o) => `
+              <tr>
+                <td><strong>#${o.id}</strong></td>
+                <td>${o.businessDate || todayIso()}</td>
+                <td>${o.time}</td>
+                <td>${o.meta}</td>
+                <td>${o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")}${Number(o.deliveryCharge || 0) > 0 ? ` (+Del: ${formatRs(o.deliveryCharge)})` : ""}</td>
+                <td><strong>${formatRs(o.total)}</strong></td>
+                <td><button type="button" class="btn-del rm-btn del-order-btn" data-id="${o.id}">Del</button></td>
+              </tr>
+            `).join("")
+          : '<tr><td colspan="7" style="color:var(--muted);">Abhi koi order amount record nahi hai.</td></tr>';
 
         const allClosings = getDayClosings();
         const mFilter = String(document.getElementById("monthlyFilterInput").value || "").trim();
@@ -3079,7 +3236,7 @@
                 <td><button type="button" class="btn-del rm-btn del-day-close-btn" data-date="${d.date}">Del</button></td>
               </tr>
             `).join("")
-          : '<tr><td colspan="9" style="color:var(--muted);">Abhi koi day closing save nahi hui. Upar "Day Close" dabayein.</td></tr>';
+          : '<tr><td colspan="9" style="color:var(--muted);">Abhi koi day closing save nahi hui.</td></tr>';
 
         const monthMap = {};
         allClosings.forEach((d) => {
@@ -3089,49 +3246,26 @@
           monthMap[ym].orders += Number(d.ordersCount || 0);
           monthMap[ym].sale += Number(d.total || 0);
         });
-
         if (orders.length > 0) {
           const ymNow = todayIso().slice(0, 7) + " (Open)";
           if (!monthMap[ymNow]) monthMap[ymNow] = { month: ymNow, days: 1, orders: 0, sale: 0 };
           monthMap[ymNow].orders += orders.length;
           monthMap[ymNow].sale += stats.totalSale;
         }
-
         const monthRows = Object.values(monthMap).sort((a, b) => String(b.month).localeCompare(String(a.month)));
-        const earlySale = monthRows.reduce((s, m) => s + Number(m.sale || 0), 0);
-        const earlyOrders = monthRows.reduce((s, m) => s + Number(m.orders || 0), 0);
-
-        document.getElementById("earlyTotalSelling").textContent = formatRs(earlySale);
-        document.getElementById("earlyTotalOrders").textContent = String(earlyOrders);
+        document.getElementById("earlyTotalSelling").textContent = formatRs(monthRows.reduce((s, m) => s + Number(m.sale || 0), 0));
+        document.getElementById("earlyTotalOrders").textContent = String(monthRows.reduce((s, m) => s + Number(m.orders || 0), 0));
         document.getElementById("earlyMonthsCount").textContent = String(monthRows.length);
-
         document.getElementById("earlySellingBody").innerHTML = monthRows.length
-          ? monthRows.map((m) => `
-              <tr>
-                <td><strong>${m.month}</strong></td>
-                <td>${m.days}</td>
-                <td>${m.orders}</td>
-                <td><strong>${formatRs(m.sale)}</strong></td>
-              </tr>
-            `).join("")
-          : '<tr><td colspan="4" style="color:var(--muted);">Abhi koi early/annual selling record nahi hai.</td></tr>';
+          ? monthRows.map((m) => `<tr><td><strong>${m.month}</strong></td><td>${m.days}</td><td>${m.orders}</td><td><strong>${formatRs(m.sale)}</strong></td></tr>`).join("")
+          : '<tr><td colspan="4" style="color:var(--muted);">Abhi koi early selling record nahi hai.</td></tr>';
 
         const qFf = String(document.getElementById("purFastFoodFilter").value || "").trim().toLowerCase();
         const ffRows = Object.values(allFastFood).filter((x) => !qFf || x.name.toLowerCase().includes(qFf));
         document.getElementById("purFastFoodBrokenBody").innerHTML = ffRows.length
           ? ffRows.map((x) => {
               const buckets = formatRecipeBuckets(x.recMap);
-              return `
-                <tr>
-                  <td><strong>${x.name}</strong></td>
-                  <td>FAST_FOOD</td>
-                  <td><strong>${x.qty}</strong></td>
-                  <td>${formatRs(Math.round(x.revenue))}</td>
-                  <td><strong>${buckets.chickenText}</strong></td>
-                  <td><strong>${buckets.mayoText}</strong></td>
-                  <td>${buckets.otherText}</td>
-                </tr>
-              `;
+              return `<tr><td><strong>${x.name}</strong></td><td>FAST_FOOD</td><td><strong>${x.qty}</strong></td><td>${formatRs(Math.round(x.revenue))}</td><td><strong>${buckets.chickenText}</strong></td><td><strong>${buckets.mayoText}</strong></td><td>${buckets.otherText}</td></tr>`;
             }).join("")
           : '<tr><td colspan="7" style="color:var(--muted);">Koi Fast Food item sale nahi hui.</td></tr>';
 
@@ -3140,17 +3274,7 @@
         document.getElementById("purBbqBrokenBody").innerHTML = bbqRows.length
           ? bbqRows.map((x) => {
               const buckets = formatRecipeBuckets(x.recMap);
-              return `
-                <tr>
-                  <td><strong>${x.name}</strong></td>
-                  <td>BBQ</td>
-                  <td><strong>${x.qty}</strong></td>
-                  <td>${formatRs(Math.round(x.revenue))}</td>
-                  <td><strong>${buckets.chickenText}</strong></td>
-                  <td><strong>${buckets.mayoText}</strong></td>
-                  <td>${buckets.otherText}</td>
-                </tr>
-              `;
+              return `<tr><td><strong>${x.name}</strong></td><td>BBQ</td><td><strong>${x.qty}</strong></td><td>${formatRs(Math.round(x.revenue))}</td><td><strong>${buckets.chickenText}</strong></td><td><strong>${buckets.mayoText}</strong></td><td>${buckets.otherText}</td></tr>`;
             }).join("")
           : '<tr><td colspan="7" style="color:var(--muted);">Koi BBQ item sale nahi hui.</td></tr>';
 
@@ -3190,6 +3314,41 @@
           `;
         }).join("");
       }
+
+      document.getElementById("addStockInForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const mat = document.getElementById("stockMatSelect").value;
+        const qty = Number(document.getElementById("stockInQtyInput").value || 0);
+        const note = document.getElementById("stockInNoteInput").value.trim();
+        if (!mat || qty <= 0) return;
+
+        const list = getStockInEntries();
+        list.unshift({
+          id: Date.now() + "-" + Math.floor(Math.random() * 100),
+          date: getOpenDayDate(),
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          material: mat,
+          qty,
+          note
+        });
+        setStockInEntriesLocal(list);
+        e.target.reset();
+        renderStockPortal();
+      });
+
+      document.getElementById("btnClearTodayStockIn").addEventListener("click", () => {
+        if (!confirm("Kya aap aaj ki stock aamad entries clear karna chahte hain?")) return;
+        setStockInEntriesLocal([]);
+        renderStockPortal();
+      });
+
+      document.getElementById("btnClearStockHistory").addEventListener("click", () => {
+        if (!confirm("Kya aap day-by-day stock history clear karna chahte hain?")) return;
+        setStockHistoryLocal([]);
+        renderStockPortal();
+      });
+
+      document.getElementById("btnStockDayClose").addEventListener("click", closeDayAndSaveLog);
 
       document.getElementById("portalSelect").addEventListener("change", (e) => {
         activePortal = e.target.value;
@@ -3241,6 +3400,14 @@
       });
 
       document.addEventListener("click", (e) => {
+        const delStockBtn = e.target.closest(".del-stock-in-btn");
+        if (delStockBtn) {
+          const id = delStockBtn.getAttribute("data-id");
+          setStockInEntriesLocal(getStockInEntries().filter((x) => String(x.id) !== String(id)));
+          renderStockPortal();
+          return;
+        }
+
         const delMenuBtn = e.target.closest(".del-menu-item-btn");
         if (delMenuBtn) {
           deleteMenuItemById(delMenuBtn.getAttribute("data-id"));
@@ -3439,16 +3606,20 @@
 
       document.getElementById("btnWipeActiveBranchData").addEventListener("click", () => {
         const branch = getActiveClient();
-        if (!confirm(`Kya aap "${branch.name}" ka saara data (orders + online numbers + day closings) zero karna chahte hain?`)) return;
+        if (!confirm(`Kya aap "${branch.name}" ka saara data (orders + online numbers + day closings + stock) zero karna chahte hain?`)) return;
         setOrdersLocal([]);
         setOnlineCustLocal([]);
         setDayClosingsLocal([]);
+        setStockCarryLocal({});
+        setStockInEntriesLocal([]);
+        setStockHistoryLocal([]);
         pushBranchStateToCloud();
         updateAllPreviews(null);
         renderOrders();
         renderCounterSetupSummary();
         renderPurchaserAmounts();
         renderOnlineCustomersPortal();
+        renderStockPortal();
         renderSellerAdmin();
         alert("Current branch ka saara data ZERO ho gaya hai.");
       });
@@ -3469,12 +3640,8 @@
         activeClientId = e.target.value;
         saveClientsLocal();
         syncUrlState();
-        famCart = [];
-        cashCart = [];
-        onlCart = [];
-        renderCart("FAM");
-        renderCart("CASH");
-        renderCart("ONL");
+        famCart = []; cashCart = []; onlCart = [];
+        renderCart("FAM"); renderCart("CASH"); renderCart("ONL");
         refreshAllMenus();
         updateAllPreviews(getPortalOrders()[0] || null);
         applyPortalAccess();
