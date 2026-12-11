@@ -726,10 +726,13 @@
             <div>
               <h2>Client Daily Stock Ledger — Aaya, Use Hua & Pending (<span id="stockOpenDayLbl">2026-12-11</span>)</h2>
               <p style="font-size:0.8rem; color:var(--muted);">
-                Pichle din ka pending maal aaj ke <strong>Opening Carry-Forward</strong> mein auto add ho jata hai.
+                Pichle din ka pending maal aaj ke <strong>Opening Carry-Forward</strong> mein auto add ho jata hai. Kisi bhi row ka Prev Pending clear karne ke liye <strong>Clear</strong> ya sab ke liye <strong>Reset Prev Pending</strong> dabayein.
               </p>
             </div>
-            <button type="button" class="btn-ok" id="btnStockDayClose">Day Close & Move Pending to Next Day</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-del" id="btnResetAllPrevPending">Reset Prev Pending</button>
+              <button type="button" class="btn-ok" id="btnStockDayClose">Day Close & Move Pending to Next Day</button>
+            </div>
           </div>
 
           <form id="addStockInForm" class="grid-3" style="margin-bottom:12px;">
@@ -769,6 +772,7 @@
                   <th>Total Available</th>
                   <th>Aaj Use Hua</th>
                   <th>Pending Bacha</th>
+                  <th>Prev Pending Action</th>
                 </tr>
               </thead>
               <tbody id="dailyStockSummaryBody"></tbody>
@@ -813,6 +817,7 @@
                   <th>Aaya (In)</th>
                   <th>Use Hua (Out)</th>
                   <th>Pending Bacha</th>
+                  <th>Delete</th>
                 </tr>
               </thead>
               <tbody id="stockHistoryBody"></tbody>
@@ -1661,7 +1666,6 @@
       ];
 
       const DEFAULT_MENU_ITEMS = [
-        // Zinger
         { id: 101, name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 480, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
         { id: 102, name: "Zinger Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 520, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Cheese (g)": 25, "Bun / Paratha (pcs)": 1 } },
         { id: 103, name: "Zinger Double Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 530, recipe: { "Zinger Burger Chicken (g)": 140, "Mayo (g)": 25, "Cheese (g)": 45, "Bun / Paratha (pcs)": 1 } },
@@ -1675,7 +1679,6 @@
         { id: 113, name: "Crispy Zinger Roll", cat: "Zinger", station: "FAST_FOOD", price: 250, recipe: { "Zinger Burger Chicken (g)": 100, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
         { id: 114, name: "Crispy Zinger Cheese Roll", cat: "Zinger", station: "FAST_FOOD", price: 320, recipe: { "Zinger Burger Chicken (g)": 100, "Mayo (g)": 15, "Cheese (g)": 20, "Bun / Paratha (pcs)": 1 } },
 
-        // Burger
         { id: 301, name: "Chicken Burger", cat: "Burger", station: "FAST_FOOD", price: 360, recipe: { "Chicken (g)": 100, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
         { id: 302, name: "Chicken Cheese Burger", cat: "Burger", station: "FAST_FOOD", price: 420, recipe: { "Chicken (g)": 100, "Mayo (g)": 15, "Cheese (g)": 20, "Bun / Paratha (pcs)": 1 } },
         { id: 303, name: "Chicken Double Decker Burger", cat: "Burger", station: "FAST_FOOD", price: 520, recipe: { "Chicken (g)": 190, "Mayo (g)": 25, "Bun / Paratha (pcs)": 1 } },
@@ -1696,7 +1699,6 @@
         { id: 318, name: "Zinger Lava Burger", cat: "Burger", station: "FAST_FOOD", price: 600, recipe: { "Zinger Burger Chicken (g)": 150, "Mayo (g)": 30, "Cheese (g)": 30, "Bun / Paratha (pcs)": 1 } },
         { id: 319, name: "Zinger Pizza Burger (Special)", cat: "Burger", station: "FAST_FOOD", price: 520, recipe: { "Zinger Burger Chicken (g)": 140, "Mayo (g)": 25, "Cheese (g)": 35, "Bun / Paratha (pcs)": 1 } },
 
-        // Sandwich
         { id: 501, name: "Club Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 430, recipe: { "Chicken (g)": 120, "Mayo (g)": 25 } },
         { id: 502, name: "Chicken Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 360, recipe: { "Chicken (g)": 110, "Mayo (g)": 20 } },
         { id: 503, name: "Chicken Calzone", cat: "Sandwich", station: "FAST_FOOD", price: 560, recipe: { "Chicken (g)": 150, "Cheese (g)": 60 } },
@@ -1711,7 +1713,6 @@
         { id: 512, name: "Special Pizza Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 620, recipe: { "Chicken (g)": 160, "Cheese (g)": 50 } },
         { id: 513, name: "Creamy Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 480, recipe: { "Chicken (g)": 140, "Mayo / Cream (g)": 35 } },
 
-        // Broast
         { id: 534, name: "Full Broast", cat: "Broast", station: "FAST_FOOD", price: 1900, recipe: { "Chicken (g)": 1000, "Oil / Ghee (g)": 80 } },
         { id: 535, name: "Half Broast", cat: "Broast", station: "FAST_FOOD", price: 950, recipe: { "Chicken (g)": 500, "Oil / Ghee (g)": 45 } },
         { id: 514, name: "Quarter Broast (Chest)", cat: "Broast", station: "FAST_FOOD", price: 480, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 25 } },
@@ -1735,7 +1736,6 @@
         { id: 532, name: "Chicken Popcorn (8 Pcs)", cat: "Broast", station: "FAST_FOOD", price: 420, recipe: { "Chicken (g)": 160, "Oil / Ghee (g)": 20 } },
         { id: 533, name: "Crispy Drum Stick (1 Pc)", cat: "Broast", station: "FAST_FOOD", price: 140, recipe: { "Chicken (g)": 80, "Oil / Ghee (g)": 10 } },
 
-        // Roll
         { id: 401, name: "Chicken Roll", cat: "Roll", station: "FAST_FOOD", price: 180, recipe: { "Chicken (g)": 85, "Mayo (g)": 15, "Bun / Paratha (pcs)": 1 } },
         { id: 402, name: "Chicken Mayo Roll", cat: "Roll", station: "FAST_FOOD", price: 220, recipe: { "Chicken (g)": 90, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
         { id: 403, name: "Chicken Cheese Roll", cat: "Roll", station: "FAST_FOOD", price: 230, recipe: { "Chicken (g)": 90, "Mayo (g)": 15, "Cheese (g)": 20, "Bun / Paratha (pcs)": 1 } },
@@ -1761,7 +1761,6 @@
         { id: 426, name: "Chicken Mexican Roll", cat: "Roll", station: "FAST_FOOD", price: 300, recipe: { "Chicken (g)": 110, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
         { id: 427, name: "Shawarma Roll", cat: "Roll", station: "FAST_FOOD", price: 280, recipe: { "Chicken (g)": 110, "Mayo (g)": 20, "Bun / Paratha (pcs)": 1 } },
 
-        // BBQ
         { id: 201, name: "Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 480, recipe: { "Tikka Chicken (g)": 250, "Oil / Ghee (g)": 20 } },
         { id: 202, name: "Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 420, recipe: { "Tikka Chicken (g)": 220, "Oil / Ghee (g)": 20 } },
         { id: 203, name: "Tawa Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 580, recipe: { "Tikka Chicken (g)": 250, "Oil / Ghee (g)": 30 } },
@@ -1788,7 +1787,6 @@
         { id: 225, name: "Special Chapli Kabab (125g)", cat: "BBQ", station: "BBQ", price: 200, recipe: { "Beef Patty (g)": 125, "Oil / Ghee (g)": 20 } },
         { id: 226, name: "Special Chapli Kabab (Regular)", cat: "BBQ", station: "BBQ", price: 120, recipe: { "Beef Patty (g)": 80, "Oil / Ghee (g)": 15 } },
 
-        // Fry
         { id: 1001, name: "Chicken Fry", cat: "Fry", station: "FAST_FOOD", price: 420, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 40 } },
         { id: 1002, name: "Lemon Fry", cat: "Fry", station: "FAST_FOOD", price: 440, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 40 } },
         { id: 1003, name: "Chicken White Fry", cat: "Fry", station: "FAST_FOOD", price: 460, recipe: { "Chicken (g)": 250, "Mayo / Cream (g)": 35 } },
@@ -1804,7 +1802,6 @@
         { id: 1013, name: "Chana", cat: "Fry", station: "BBQ", price: 150, recipe: { "Oil / Ghee (g)": 20 } },
         { id: 1014, name: "Shami Kabab", cat: "Fry", station: "BBQ", price: 60, recipe: { "Beef Patty (g)": 70, "Oil / Ghee (g)": 10 } },
 
-        // Karahi
         { id: 701, name: "Chicken Karahi (Full)", cat: "Karahi", station: "BBQ", price: 2200, recipe: { "Chicken Karahi Chicken (g)": 1050, "Oil / Ghee (g)": 150 } },
         { id: 702, name: "Chicken Karahi (Half)", cat: "Karahi", station: "BBQ", price: 1200, recipe: { "Chicken Karahi Chicken (g)": 550, "Oil / Ghee (g)": 90 } },
         { id: 703, name: "Chicken White Karahi (Full)", cat: "Karahi", station: "BBQ", price: 2400, recipe: { "Chicken Karahi Chicken (g)": 1050, "Mayo / Cream (g)": 140 } },
@@ -1847,7 +1844,6 @@
         { id: 738, name: "Chicken Fried Rice", cat: "Karahi", station: "FAST_FOOD", price: 280, recipe: { "Chicken (g)": 100, "Oil / Ghee (g)": 20 } },
         { id: 739, name: "Egg Fried Rice", cat: "Karahi", station: "FAST_FOOD", price: 280, recipe: { "Oil / Ghee (g)": 20 } },
 
-        // Pizza
         { id: 601, name: "Pizza (Large)", cat: "Pizza", station: "FAST_FOOD", price: 1000, recipe: { "Chicken (g)": 200, "Mayo (g)": 45, "Cheese (g)": 130 } },
         { id: 602, name: "Pizza (Regular)", cat: "Pizza", station: "FAST_FOOD", price: 700, recipe: { "Chicken (g)": 140, "Mayo (g)": 30, "Cheese (g)": 90 } },
         { id: 603, name: "Pizza (Small)", cat: "Pizza", station: "FAST_FOOD", price: 400, recipe: { "Chicken (g)": 90, "Mayo (g)": 20, "Cheese (g)": 60 } },
@@ -1862,7 +1858,6 @@
         { id: 1407, name: "Meat Topping (Reg / Small)", cat: "Pizza", station: "FAST_FOOD", price: 100, recipe: { "Chicken (g)": 70 } },
         { id: 1408, name: "Dip Sauce", cat: "Pizza", station: "FAST_FOOD", price: 50, recipe: {} },
 
-        // Fries
         { id: 604, name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 150, recipe: { "Fries (g)": 140 } },
         { id: 605, name: "Masala Fries", cat: "Fries", station: "FAST_FOOD", price: 180, recipe: { "Fries (g)": 150 } },
         { id: 606, name: "Mayo Fries", cat: "Fries", station: "FAST_FOOD", price: 260, recipe: { "Fries (g)": 160, "Mayo (g)": 30 } },
@@ -1875,7 +1870,6 @@
         { id: 613, name: "Lava Pizza Fries (Regular)", cat: "Fries", station: "FAST_FOOD", price: 520, recipe: { "Fries (g)": 200, "Cheese (g)": 60, "Mayo (g)": 30 } },
         { id: 614, name: "Lava Pizza Fries (Large)", cat: "Fries", station: "FAST_FOOD", price: 620, recipe: { "Fries (g)": 280, "Cheese (g)": 80, "Mayo (g)": 40 } },
 
-        // Paratha (incl. Cold Drink)
         { id: 1015, name: "Chapati", cat: "Paratha", station: "BBQ", price: 20, recipe: { "Bun / Paratha (pcs)": 1 } },
         { id: 1016, name: "Paratha", cat: "Paratha", station: "BBQ", price: 60, recipe: { "Bun / Paratha (pcs)": 1, "Oil / Ghee (g)": 25 } },
         { id: 1017, name: "Puri Paratha", cat: "Paratha", station: "BBQ", price: 60, recipe: { "Bun / Paratha (pcs)": 1, "Oil / Ghee (g)": 30 } },
@@ -1897,7 +1891,6 @@
         { id: 1203, name: "Ice Cream Family Pack (6 Scoop)", cat: "Paratha", station: "FAST_FOOD", price: 650, recipe: {} },
         { id: 1204, name: "Special Lab-e-Shireen (1 Cup)", cat: "Paratha", station: "FAST_FOOD", price: 250, recipe: {} },
 
-        // Deals
         { id: 1, name: "Deal 01 (1 Zinger Burger + 1 Chicken Mayo Roll + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 630, recipe: { "Zinger Burger Chicken (g)": 120, "Chicken (g)": 90, "Mayo (g)": 35, "Bun / Paratha (pcs)": 2, "Fries (g)": 100 } },
         { id: 2, name: "Deal 02 (1 BBQ Sandwich + 1 Chicken Juicy Roll + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 680, recipe: { "Chicken (g)": 240, "Mayo (g)": 40, "Bun / Paratha (pcs)": 2, "Fries (g)": 100 } },
         { id: 3, name: "Deal 03 (1 Crispy Sandwich + 1 Chicken Roll + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 600, recipe: { "Chicken (g)": 190, "Mayo (g)": 30, "Bun / Paratha (pcs)": 2, "Fries (g)": 100 } },
@@ -2115,6 +2108,27 @@
       function setStockInEntriesLocal(v) { localStorage.setItem(stockInKey(), JSON.stringify(v)); }
       function getStockHistory() { return JSON.parse(localStorage.getItem(stockHistoryKey()) || "[]"); }
       function setStockHistoryLocal(v) { localStorage.setItem(stockHistoryKey(), JSON.stringify(v)); }
+
+      function clearSinglePrevPending(matName) {
+        const carry = getStockCarry();
+        delete carry[matName];
+        setStockCarryLocal(carry);
+        renderStockPortal();
+      }
+
+      function resetAllPrevPending() {
+        if (!confirm("Kya aap saare materials ka Prev Pending carry-forward zero karna chahte hain?")) return;
+        setStockCarryLocal({});
+        renderStockPortal();
+      }
+
+      function deleteSingleStockHistory(idx) {
+        const hist = getStockHistory();
+        if (idx < 0 || idx >= hist.length) return;
+        hist.splice(idx, 1);
+        setStockHistoryLocal(hist);
+        renderStockPortal();
+      }
 
       function getMenuItems() {
         const raw = JSON.parse(localStorage.getItem(menuKey()) || "null");
@@ -2473,6 +2487,7 @@
               <td>${r.totalAvail}</td>
               <td>${r.used}</td>
               <td><span class="badge ${r.pending >= 0 ? "b-done" : "b-exp"}">${r.pending}</span></td>
+              <td>${r.prevPending !== 0 ? `<button type="button" class="btn-del rm-btn clear-prev-btn" data-mat="${r.material.replace(/"/g, "&quot;")}">Clear</button>` : "-"}</td>
             </tr>
           `).join("");
         }
@@ -2498,7 +2513,7 @@
         const histBody = document.getElementById("stockHistoryBody");
         if (histBody) {
           histBody.innerHTML = hist.length
-            ? hist.map((h) => `
+            ? hist.map((h, idx) => `
                 <tr>
                   <td><strong>${h.date}</strong></td>
                   <td>${h.material}</td>
@@ -2506,9 +2521,10 @@
                   <td>${h.stockIn}</td>
                   <td>${h.used}</td>
                   <td><strong>${h.pending}</strong></td>
+                  <td><button type="button" class="btn-del rm-btn del-stock-hist-btn" data-idx="${idx}">Del</button></td>
                 </tr>
               `).join("")
-            : '<tr><td colspan="6" style="color:var(--muted);">Day Close hone par date-wise stock history yahan save hogi.</td></tr>';
+            : '<tr><td colspan="7" style="color:var(--muted);">Day Close hone par date-wise stock history yahan save hogi.</td></tr>';
         }
       }
 
@@ -3824,6 +3840,7 @@
         renderStockPortal();
       });
 
+      document.getElementById("btnResetAllPrevPending").addEventListener("click", resetAllPrevPending);
       document.getElementById("btnClearTodayStockIn").addEventListener("click", () => { if (confirm("Clear today stock entries?")) { setStockInEntriesLocal([]); renderStockPortal(); } });
       document.getElementById("btnClearStockHistory").addEventListener("click", () => { if (confirm("Clear stock history?")) { setStockHistoryLocal([]); renderStockPortal(); } });
       document.getElementById("btnStockDayClose").addEventListener("click", closeDayAndSaveLog);
@@ -3873,6 +3890,12 @@
       document.getElementById("btnCloseAppendPanel").addEventListener("click", () => { document.getElementById("appendOrderPanel").classList.add("hidden"); appendTargetOrderId = null; });
 
       document.addEventListener("click", (e) => {
+        const clearPrevBtn = e.target.closest(".clear-prev-btn");
+        if (clearPrevBtn) { clearSinglePrevPending(clearPrevBtn.getAttribute("data-mat")); return; }
+
+        const delStockHistBtn = e.target.closest(".del-stock-hist-btn");
+        if (delStockHistBtn) { deleteSingleStockHistory(Number(delStockHistBtn.getAttribute("data-idx"))); return; }
+
         const togglePayBtn = e.target.closest(".toggle-pay-btn");
         if (togglePayBtn) { toggleOrderPaymentStatus(togglePayBtn.getAttribute("data-id")); return; }
 
