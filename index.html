@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#b91c1c" />
-  <title>BFC — Bholo Food Center POS + Auto Dual Print</title>
+  <title>BFC — Bholo Food Center POS + Combined Print</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -86,11 +86,6 @@
       justify-content: center;
       overflow: hidden;
       flex-shrink: 0;
-    }
-    .side-logo-badge img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
     }
 
     .side-brand h1 { font-size: 0.96rem; font-weight: 800; line-height: 1.2; color: #facc15; }
@@ -274,7 +269,6 @@
       font-weight: 700;
       color: var(--ink);
     }
-    .field-hint { font-size: 0.7rem; font-weight: 500; color: var(--muted); }
 
     .online-box {
       background: #fffbeb;
@@ -353,7 +347,6 @@
 
     .item-cat { font-size: 0.7rem; color: var(--brand); font-weight: 700; }
     .item-name { font-size: 0.88rem; font-weight: 700; }
-    .item-sub { font-size: 0.72rem; color: var(--muted); }
     .item-price { font-size: 0.9rem; font-weight: 800; }
 
     .cart-row {
@@ -375,7 +368,7 @@
 
     .print-quick-bar {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
       margin-top: 10px;
       padding-top: 10px;
@@ -502,10 +495,12 @@
     .hidden { display: none !important; }
     #order-receipt { display: none; }
 
-    /* THERMAL 80MM RECEIPT STYLES MATCHING CLIENT SAMPLE SLIP */
+    /* THERMAL 80MM RECEIPT STYLES */
     @media print {
-      @page { margin: 2mm; }
+      @page { margin: 0; }
       html, body {
+        width: 100% !important;
+        min-width: 100% !important;
         height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -519,24 +514,33 @@
         display: block !important;
         position: static !important;
         width: 100% !important;
+        max-width: 100% !important;
         background: #fff !important;
         color: #000 !important;
         font-family: Arial, Helvetica, sans-serif;
-        padding: 2px;
+        padding: 4px 6px;
       }
       .t-slip {
         width: 100%;
-        max-width: 288px;
+        max-width: 300px;
+        min-width: 240px;
         margin: 0 auto;
         color: #000;
-        font-size: 12px;
-        line-height: 1.35;
+        font-size: 13px;
+        line-height: 1.38;
+      }
+      .t-slip-break {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 2px dashed #000;
+        break-before: page;
+        page-break-before: always;
       }
       .t-center { text-align: center; }
       .t-brand-big {
         font-size: 18px;
         font-weight: 900;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.4px;
         text-transform: uppercase;
       }
       .t-logo-box {
@@ -549,7 +553,7 @@
         print-color-adjust: exact !important;
       }
       .t-addr {
-        font-size: 11.5px;
+        font-size: 12px;
         margin-top: 2px;
       }
       .t-sub-title {
@@ -564,11 +568,12 @@
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        font-size: 11px;
+        font-size: 11.5px;
+        gap: 6px;
         margin-bottom: 6px;
       }
       .t-meta-left { text-align: left; }
-      .t-meta-right { text-align: right; }
+      .t-meta-right { text-align: right; white-space: nowrap; }
       .t-table {
         width: 100%;
         border-collapse: collapse;
@@ -579,15 +584,16 @@
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
         color: #000 !important;
-        font-size: 11px;
+        font-size: 11.5px;
         font-weight: 800;
         padding: 4px 3px;
         border-top: 1px solid #000;
         border-bottom: 1px solid #000;
+        white-space: normal;
       }
       .t-table td {
         padding: 4px 3px;
-        font-size: 11.5px;
+        font-size: 12px;
         border-bottom: 1px dashed #666;
         white-space: normal;
       }
@@ -596,7 +602,7 @@
       .t-totals-row {
         display: flex;
         justify-content: space-between;
-        font-size: 11.5px;
+        font-size: 12px;
         font-weight: 700;
         padding: 4px 0;
         border-bottom: 1px dashed #000;
@@ -604,7 +610,7 @@
       .t-amt-line {
         display: flex;
         justify-content: space-between;
-        font-size: 12px;
+        font-size: 12.5px;
         padding: 3px 0;
       }
       .t-net-line {
@@ -632,12 +638,12 @@
       .t-pay-row {
         display: flex;
         justify-content: space-between;
-        font-size: 11.5px;
+        font-size: 12px;
         padding: 2px 2px;
       }
       .t-footer {
         text-align: center;
-        font-size: 11px;
+        font-size: 11.5px;
         margin-top: 8px;
         padding-top: 6px;
         border-top: 1px dashed #000;
@@ -858,7 +864,7 @@
 
           <div class="right-panel">
             <div class="card">
-              <h2>Family Setup — Cart & Auto Dual Print</h2>
+              <h2>Family Setup — Cart & Combined Print</h2>
               <div id="famCartItems"><p style="color:var(--muted); font-size:0.86rem;">Abhi koi item add nahi hua.</p></div>
               <div class="summary-line"><span>Setup / Table:</span><strong id="famCartMetaLbl">FAMILY • Table 1</strong></div>
               <div class="summary-total"><span>Net Amount:</span><span id="famCartTotalLbl">Rs. 0</span></div>
@@ -876,16 +882,15 @@
                 </label>
               </div>
               <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; margin-top:10px;">
-                <input type="checkbox" id="famAutoPrint" checked style="width:auto;" /> Order place hote hi Auto Kitchen + Customer Receipt print karein
+                <input type="checkbox" id="famAutoPrint" checked style="width:auto;" /> Order place hote hi 1 hi print mein Kitchen + Customer Slip print karein
               </label>
               <div style="margin-top:10px; display:flex; gap:8px;">
-                <button class="btn-ok" id="btnFamPlaceOrder" style="flex:1;" type="button">Accept & Auto Print All</button>
+                <button class="btn-ok" id="btnFamPlaceOrder" style="flex:1;" type="button">Accept & Print Both (1x)</button>
                 <button class="btn-soft" id="btnFamClearCart" type="button">Clear</button>
               </div>
               <div class="print-quick-bar">
-                <button class="btn-primary rm-btn" id="btnPrintFastFoodKot" type="button">Fast Food KOT</button>
-                <button class="btn-warn rm-btn" id="btnPrintBbqKot" type="button">BBQ KOT</button>
-                <button class="btn-ok rm-btn" id="btnPrintFullBill" type="button">Sale Receipt</button>
+                <button class="btn-primary rm-btn" id="btnPrintCombined" type="button">Print Both Slips (1x)</button>
+                <button class="btn-ok rm-btn" id="btnPrintFullBill" type="button">Customer Receipt Only</button>
               </div>
               <p id="famOrderFeedback" style="margin-top:8px; font-size:0.8rem; color:var(--ok); font-weight:700;"></p>
 
@@ -928,7 +933,7 @@
 
           <div class="right-panel">
             <div class="card">
-              <h2>Cash Counter — Cart & Auto Dual Print</h2>
+              <h2>Cash Counter — Cart & Combined Print</h2>
               <div id="cashCartItems"><p style="color:var(--muted); font-size:0.86rem;">Abhi koi item add nahi hua.</p></div>
               <div class="summary-line"><span>Counter Info:</span><strong id="cashCartMetaLbl">TAKEAWAY</strong></div>
               <div class="summary-total"><span>Net Amount:</span><span id="cashCartTotalLbl">Rs. 0</span></div>
@@ -946,16 +951,15 @@
                 </label>
               </div>
               <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; margin-top:10px;">
-                <input type="checkbox" id="cashAutoPrint" checked style="width:auto;" /> Order place hote hi Auto Kitchen + Customer Receipt print karein
+                <input type="checkbox" id="cashAutoPrint" checked style="width:auto;" /> Order place hote hi 1 hi print mein Kitchen + Customer Slip print karein
               </label>
               <div style="margin-top:10px; display:flex; gap:8px;">
-                <button class="btn-ok" id="btnCashPlaceOrder" style="flex:1;" type="button">Accept & Auto Print All</button>
+                <button class="btn-ok" id="btnCashPlaceOrder" style="flex:1;" type="button">Accept & Print Both (1x)</button>
                 <button class="btn-soft" id="btnCashClearCart" type="button">Clear</button>
               </div>
               <div class="print-quick-bar">
-                <button class="btn-primary rm-btn" id="btnPrintFastFoodKotCash" type="button">Fast Food KOT</button>
-                <button class="btn-warn rm-btn" id="btnPrintBbqKotCash" type="button">BBQ KOT</button>
-                <button class="btn-ok rm-btn" id="btnPrintFullBillCash" type="button">Sale Receipt</button>
+                <button class="btn-primary rm-btn" id="btnPrintCombinedCash" type="button">Print Both Slips (1x)</button>
+                <button class="btn-ok rm-btn" id="btnPrintFullBillCash" type="button">Customer Receipt Only</button>
               </div>
               <p id="cashOrderFeedback" style="margin-top:8px; font-size:0.8rem; color:var(--ok); font-weight:700;"></p>
 
@@ -1042,7 +1046,7 @@
 
           <div class="right-panel">
             <div class="card">
-              <h2>Online Desk — Cart & Auto Dual Print</h2>
+              <h2>Online Desk — Cart & Combined Print</h2>
               <div id="onlCartItems"><p style="color:var(--muted); font-size:0.86rem;">Abhi koi online item add nahi hua.</p></div>
               <div class="summary-line"><span>Online Details:</span><strong id="onlCartMetaLbl">ONLINE</strong></div>
               <div class="summary-line"><span>Delivery Charges:</span><strong id="onlCartDeliveryLbl">Rs. 0</strong></div>
@@ -1061,16 +1065,15 @@
                 </label>
               </div>
               <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; margin-top:10px;">
-                <input type="checkbox" id="onlAutoPrint" checked style="width:auto;" /> Order place hote hi Auto Kitchen + Customer Receipt print karein
+                <input type="checkbox" id="onlAutoPrint" checked style="width:auto;" /> Order place hote hi 1 hi print mein Kitchen + Customer Slip print karein
               </label>
               <div style="margin-top:10px; display:flex; gap:8px;">
-                <button class="btn-ok" id="btnOnlPlaceOrder" style="flex:1;" type="button">Accept & Auto Print All</button>
+                <button class="btn-ok" id="btnOnlPlaceOrder" style="flex:1;" type="button">Accept & Print Both (1x)</button>
                 <button class="btn-soft" id="btnOnlClearCart" type="button">Clear</button>
               </div>
               <div class="print-quick-bar">
-                <button class="btn-primary rm-btn" id="btnPrintFastFoodKotOnl" type="button">Fast Food KOT</button>
-                <button class="btn-warn rm-btn" id="btnPrintBbqKotOnl" type="button">BBQ KOT</button>
-                <button class="btn-ok rm-btn" id="btnPrintFullBillOnl" type="button">Sale Receipt</button>
+                <button class="btn-primary rm-btn" id="btnPrintCombinedOnl" type="button">Print Both Slips (1x)</button>
+                <button class="btn-ok rm-btn" id="btnPrintFullBillOnl" type="button">Customer Receipt Only</button>
               </div>
               <p id="onlOrderFeedback" style="margin-top:8px; font-size:0.8rem; color:var(--ok); font-weight:700;"></p>
 
@@ -1123,7 +1126,7 @@
               <input id="appendItemQty" type="number" min="1" value="1" />
             </label>
             <div style="display:flex; align-items:flex-end; gap:8px;">
-              <button type="button" class="btn-ok" id="btnConfirmAppendAndPrint" style="flex:1;">+ Add & Auto Reprint Slips</button>
+              <button type="button" class="btn-ok" id="btnConfirmAppendAndPrint" style="flex:1;">+ Add & Print Both (1x)</button>
             </div>
           </div>
         </div>
@@ -1132,7 +1135,7 @@
           <div class="card-head-flex">
             <div>
               <h3 id="ordersQueueTitle">Live Payment Ledger & Accepted Orders</h3>
-              <p style="font-size:0.76rem; color:var(--muted);">Payment aane par <strong>Mark Paid (Clear)</strong> dabayein. Print button se Kitchen + Sale Receipt dono print kar sakte hain.</p>
+              <p style="font-size:0.76rem; color:var(--muted);">Payment aane par <strong>Mark Paid (Clear)</strong> dabayein. Print Both se 1 hi print mein Kitchen + Customer Receipt print hogi.</p>
             </div>
             <select id="paymentFilterSelect" style="max-width:210px; font-weight:700;">
               <option value="ALL">Show All (Paid + Unpaid)</option>
@@ -1239,7 +1242,6 @@
             </div>
           </div>
 
-          <!-- EVENING / NIGHT SHIFT CONTROL BAR (ONLY FOR PURCHASER VIEW) -->
           <div class="shift-banner">
             <div>
               <div style="font-size:0.84rem; font-weight:800; color:var(--ink);">
@@ -1828,9 +1830,6 @@
       let supaClient = null;
       let isApplyingRemote = false;
 
-      let pendingPrintQueue = [];
-      let isPrintingSequence = false;
-
       const cfg = window.BFC_SUPABASE_CONFIG || {};
       const hasCloudConfig = Boolean(
         cfg.url && cfg.anonKey &&
@@ -2013,7 +2012,6 @@
               <circle cx="60" cy="60" r="57" fill="#000000" stroke="#000000" stroke-width="2" />
               <circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff" stroke-width="1.2" />
 
-              <!-- Burger Icon Inside Logo -->
               <path d="M43 26 C43 17, 77 17, 77 26 Z" fill="#ffffff" />
               <circle cx="53" cy="21" r="1.1" fill="#000000" />
               <circle cx="60" cy="19.5" r="1.1" fill="#000000" />
@@ -2021,10 +2019,8 @@
               <rect x="42" y="28" width="36" height="3.2" rx="1.5" fill="#ffffff" />
               <rect x="43" y="32.5" width="34" height="3.2" rx="1.5" fill="#ffffff" />
 
-              <!-- BFC Bold Text -->
               <text x="60" y="65" fill="#ffffff" font-size="33" font-weight="900" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" letter-spacing="1.5">BFC</text>
 
-              <!-- Divider & Bholo Food Center -->
               <line x1="20" y1="74" x2="100" y2="74" stroke="#ffffff" stroke-width="1.2" />
               <text x="60" y="87" fill="#ffffff" font-size="7.6" font-weight="800" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" letter-spacing="0.4">BHOLO FOOD CENTER</text>
             </svg>
@@ -2032,7 +2028,7 @@
         `;
       }
 
-      function buildThermalSlipHtml(order, mode) {
+      function buildThermalSlipHtml(order, mode, extraClass = "") {
         const menuList = getMenuItems();
         const dateStr = formatSlipDate(order);
         const timeStr = order.time || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -2061,7 +2057,7 @@
           `).join("");
 
           return `
-            <div class="t-slip">
+            <div class="t-slip ${extraClass}">
               <div class="t-center">
                 <div class="t-brand-big">BHOLO FOOD CENTER</div>
                 <div class="t-sub-title">${stationHeader}</div>
@@ -2092,7 +2088,7 @@
                 <span>Total Qty: ${totalQty}</span>
               </div>
               <div class="t-footer">
-                <div><strong>${mode === "BBQ" ? "BBQ COUNTER PRINTER" : "FAST FOOD COUNTER PRINTER"}</strong></div>
+                <div><strong>${mode === "BBQ" ? "BBQ KITCHEN SLIP" : "FAST FOOD KITCHEN SLIP"}</strong></div>
               </div>
             </div>
           `;
@@ -2130,7 +2126,7 @@
         const payStatusText = paid ? "PAID" : "UNPAID";
 
         return `
-          <div class="t-slip">
+          <div class="t-slip ${extraClass}">
             <div class="t-center">
               ${getBfcLogoMarkup()}
               <div class="t-addr" style="font-size:12px; font-weight:800; margin-top:4px;">J Area Korangi No 5, Near Memon Institute Karachi</div>
@@ -2191,35 +2187,12 @@
         `;
       }
 
-      function processNextInPrintQueue() {
-        if (!pendingPrintQueue.length) {
-          isPrintingSequence = false;
-          return;
-        }
-        isPrintingSequence = true;
-        const job = pendingPrintQueue.shift();
-        const html = buildThermalSlipHtml(job.order, job.mode);
-        if (!html) {
-          processNextInPrintQueue();
-          return;
-        }
-        const box = document.getElementById("order-receipt");
-        box.innerHTML = html;
-        setTimeout(() => {
-          window.print();
-        }, 120);
-      }
-
-      window.addEventListener("afterprint", () => {
-        if (pendingPrintQueue.length > 0) {
-          setTimeout(processNextInPrintQueue, 350);
-        } else {
-          isPrintingSequence = false;
-        }
-      });
-
+      /* 1 CLICK MEIN DONO SLIPS (KITCHEN + CUSTOMER RECEIPT) EK SATH PRINT */
       function enqueueAutoPrintOrderSlips(order) {
-        if (!order) return;
+        if (!order) {
+          alert("Pehle koi order accept karein.");
+          return;
+        }
         const menuList = getMenuItems();
         const hasFastFood = (order.items || []).some((it) => {
           const m = menuList.find((x) => String(x.id) === String(it.id)) || it;
@@ -2230,15 +2203,23 @@
           return (m.station || "FAST_FOOD") === "BBQ";
         });
 
-        const jobs = [];
-        if (hasFastFood) jobs.push({ order, mode: "FAST_FOOD" });
-        if (hasBbq) jobs.push({ order, mode: "BBQ" });
-        jobs.push({ order, mode: "FULL" });
-
-        pendingPrintQueue.push(...jobs);
-        if (!isPrintingSequence) {
-          processNextInPrintQueue();
+        const parts = [];
+        if (hasFastFood) {
+          const ffHtml = buildThermalSlipHtml(order, "FAST_FOOD", "");
+          if (ffHtml) parts.push(ffHtml);
         }
+        if (hasBbq) {
+          const bbqHtml = buildThermalSlipHtml(order, "BBQ", parts.length ? "t-slip-break" : "");
+          if (bbqHtml) parts.push(bbqHtml);
+        }
+        const fullHtml = buildThermalSlipHtml(order, "FULL", parts.length ? "t-slip-break" : "");
+        if (fullHtml) parts.push(fullHtml);
+
+        const box = document.getElementById("order-receipt");
+        box.innerHTML = parts.join("");
+        setTimeout(() => {
+          window.print();
+        }, 120);
       }
 
       function printSingleSlipNow(order, mode) {
@@ -2246,13 +2227,16 @@
           alert("Pehle koi order accept karein.");
           return;
         }
-        const html = buildThermalSlipHtml(order, mode);
+        const html = buildThermalSlipHtml(order, mode, "");
         if (!html) {
           alert("Is section mein koi item nahi hai.");
           return;
         }
-        pendingPrintQueue = [{ order, mode }];
-        processNextInPrintQueue();
+        const box = document.getElementById("order-receipt");
+        box.innerHTML = html;
+        setTimeout(() => {
+          window.print();
+        }, 120);
       }
 
       function computeDailyStockRows() {
@@ -3369,7 +3353,7 @@
         renderOrders();
         renderCounterSetupSummary();
 
-        feedbackEl.textContent = `Invoice #${order.id} (${formatRs(total)}) [${paymentStatus}] — Auto Print shuru ho gaya!`;
+        feedbackEl.textContent = `Invoice #${order.id} (${formatRs(total)}) [${paymentStatus}] — 1 Print mein dono slips ja rahi hain!`;
 
         if (autoPrintEl.checked) {
           enqueueAutoPrintOrderSlips(order);
@@ -3428,7 +3412,7 @@
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 ${toggleBtn}
                 <button type="button" class="btn-soft load-kot-btn" data-id="${o.id}">Preview Slips</button>
-                <button type="button" class="btn-primary auto-reprint-btn" data-id="${o.id}">Print Kitchen + Receipt</button>
+                <button type="button" class="btn-primary auto-reprint-btn" data-id="${o.id}">Print Both Slips (1x)</button>
                 <button type="button" class="btn-warn append-item-btn" data-id="${o.id}">+ Add Item</button>
               </div>
             </div>
@@ -3837,13 +3821,9 @@
       document.getElementById("cashStaffInput").addEventListener("input", updateCashMeta);
       document.getElementById("cashOrderNoteInput").addEventListener("input", updateCashMeta);
 
-      ["btnPrintFastFoodKot", "btnPrintFastFoodKotCash", "btnPrintFastFoodKotOnl"].forEach((id) => {
+      ["btnPrintCombined", "btnPrintCombinedCash", "btnPrintCombinedOnl"].forEach((id) => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener("click", () => printSingleSlipNow(latestOrder || getPortalOrders()[0], "FAST_FOOD"));
-      });
-      ["btnPrintBbqKot", "btnPrintBbqKotCash", "btnPrintBbqKotOnl"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener("click", () => printSingleSlipNow(latestOrder || getPortalOrders()[0], "BBQ"));
+        if (el) el.addEventListener("click", () => enqueueAutoPrintOrderSlips(latestOrder || getPortalOrders()[0]));
       });
       ["btnPrintFullBill", "btnPrintFullBillCash", "btnPrintFullBillOnl"].forEach((id) => {
         const el = document.getElementById(id);
