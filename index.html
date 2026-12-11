@@ -673,8 +673,8 @@
         <div class="reg-metrics">
           <div class="reg-pill"><span>Branch:</span><strong id="statusBranchText">BHOLO FOOD CENTER</strong></div>
           <div class="reg-pill"><span>Open Day:</span><strong id="statusBusinessDayText">-</strong></div>
-          <div class="reg-pill"><span>Orders:</span><strong id="topLiveOrdersCount">0</strong></div>
-          <div class="reg-pill"><span>Live Sale:</span><strong id="topLiveSaleVal">Rs. 0</strong></div>
+          <div class="reg-pill"><span id="topLiveOrdersLabel">Orders:</span><strong id="topLiveOrdersCount">0</strong></div>
+          <div class="reg-pill"><span id="topLiveSaleLabel">Live Sale:</span><strong id="topLiveSaleVal">Rs. 0</strong></div>
           <div class="reg-pill" id="statusSyncText">Sync: Connecting...</div>
         </div>
         <div class="reg-actions">
@@ -1864,6 +1864,17 @@
         if (stLbl) stLbl.textContent = d;
       }
 
+      function normalizeOrderSetup(o) {
+        const raw = String((o && o.setup) || "").toUpperCase().trim();
+        if (raw === "ONLINE") return "ONLINE";
+        if (raw === "CASH") return "CASH";
+        if (raw === "FAMILY") return "FAMILY";
+        const meta = String((o && o.meta) || "").toUpperCase();
+        if (meta.startsWith("ONLINE")) return "ONLINE";
+        if (meta.startsWith("TAKEAWAY") || meta.startsWith("CASH")) return "CASH";
+        return "FAMILY";
+      }
+
       function getOrders() { return JSON.parse(localStorage.getItem(ordersKey()) || "[]"); }
       function setOrdersLocal(v) { localStorage.setItem(ordersKey(), JSON.stringify(v)); }
       function getOnlineCust() { return JSON.parse(localStorage.getItem(onlineCustKey()) || "[]"); }
@@ -1909,9 +1920,9 @@
 
       function getPortalOrders() {
         const all = getOrders();
-        if (activePortal === "ONLINE") return all.filter((o) => o.setup === "ONLINE");
-        if (activePortal === "CASH") return all.filter((o) => o.setup === "CASH");
-        if (activePortal === "FAMILY") return all.filter((o) => o.setup === "FAMILY");
+        if (activePortal === "ONLINE") return all.filter((o) => normalizeOrderSetup(o) === "ONLINE");
+        if (activePortal === "CASH") return all.filter((o) => normalizeOrderSetup(o) === "CASH");
+        if (activePortal === "FAMILY") return all.filter((o) => normalizeOrderSetup(o) === "FAMILY");
         return all;
       }
 
@@ -1952,7 +1963,8 @@
         const menuList = getMenuItems();
         const dateStr = formatSlipDate(order);
         const timeStr = order.time || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        const orderTypeLabel = order.setup === "CASH" ? "TAKEAWAY" : (order.setup === "ONLINE" ? "ONLINE DELIVERY" : (order.tableName || "FAMILY DINE-IN"));
+        const setupType = normalizeOrderSetup(order);
+        const orderTypeLabel = setupType === "CASH" ? "TAKEAWAY" : (setupType === "ONLINE" ? "ONLINE DELIVERY" : (order.tableName || "FAMILY DINE-IN"));
         const operatorName = order.operator || "Admin";
         const noteLine = order.note ? `<div>Note: ${order.note}</div>` : "";
         const phoneLine = order.customerPhone ? `<div>Phone: ${order.customerPhone}</div>` : "";
@@ -2093,7 +2105,7 @@
               <span>Rs. ${netAmt}</span>
             </div>
             <div class="t-pay-hdr">Payment Detail</div>
-            <div class="t-pay-row"><span>Mode</span><strong>${order.setup === "ONLINE" ? "ONLINE / COD" : "CASH"}</strong></div>
+            <div class="t-pay-row"><span>Mode</span><strong>${setupType === "ONLINE" ? "ONLINE / COD" : "CASH"}</strong></div>
             <div class="t-pay-row"><span>Amount</span><strong>Rs. ${netAmt}</strong></div>
             <div class="t-pay-row"><span>Cash Received</span><strong>Rs. ${cashRec}</strong></div>
             <div class="t-pay-row"><span>Change</span><strong>Rs. ${changeAmt}</strong></div>
@@ -2402,12 +2414,13 @@
 
         (orders || []).forEach((o) => {
           const amt = Number(o.total || 0);
+          const setup = normalizeOrderSetup(o);
           totalSale += amt;
           if (isOrderPaid(o)) { paidSale += amt; paidCount += 1; }
           else { unpaidSale += amt; unpaidCount += 1; }
-          if (o.setup === "FAMILY") { famCount += 1; famSale += amt; }
-          else if (o.setup === "CASH") { cashCount += 1; cashSale += amt; }
-          else if (o.setup === "ONLINE") { onlCount += 1; onlSale += amt; }
+          if (setup === "FAMILY") { famCount += 1; famSale += amt; }
+          else if (setup === "CASH") { cashCount += 1; cashSale += amt; }
+          else if (setup === "ONLINE") { onlCount += 1; onlSale += amt; }
         });
 
         return {
@@ -2419,10 +2432,32 @@
 
       function renderCounterSetupSummary() {
         const stats = getSetupStatsFromOrders(getOrders());
+        const topOrdLbl = document.getElementById("topLiveOrdersLabel");
+        const topSaleLbl = document.getElementById("topLiveSaleLabel");
         const topOrd = document.getElementById("topLiveOrdersCount");
         const topSale = document.getElementById("topLiveSaleVal");
-        if (topOrd) topOrd.textContent = String(stats.totalOrders);
-        if (topSale) topSale.textContent = formatRs(stats.totalSale);
+
+        if (activePortal === "FAMILY") {
+          if (topOrdLbl) topOrdLbl.textContent = "Family Orders:";
+          if (topSaleLbl) topSaleLbl.textContent = "Family Sale:";
+          if (topOrd) topOrd.textContent = String(stats.famCount);
+          if (topSale) topSale.textContent = formatRs(stats.famSale);
+        } else if (activePortal === "CASH") {
+          if (topOrdLbl) topOrdLbl.textContent = "Cash Orders:";
+          if (topSaleLbl) topSaleLbl.textContent = "Cash Sale:";
+          if (topOrd) topOrd.textContent = String(stats.cashCount);
+          if (topSale) topSale.textContent = formatRs(stats.cashSale);
+        } else if (activePortal === "ONLINE") {
+          if (topOrdLbl) topOrdLbl.textContent = "Online Orders:";
+          if (topSaleLbl) topSaleLbl.textContent = "Online Sale:";
+          if (topOrd) topOrd.textContent = String(stats.onlCount);
+          if (topSale) topSale.textContent = formatRs(stats.onlSale);
+        } else {
+          if (topOrdLbl) topOrdLbl.textContent = "Total Orders:";
+          if (topSaleLbl) topSaleLbl.textContent = "Total Live Sale:";
+          if (topOrd) topOrd.textContent = String(stats.totalOrders);
+          if (topSale) topSale.textContent = formatRs(stats.totalSale);
+        }
 
         const famOrdEl = document.getElementById("famPortalOrdersCount");
         const famSaleEl = document.getElementById("famPortalSaleVal");
@@ -2519,7 +2554,7 @@
       }
 
       function openAppendOrderPanel(orderId) {
-        const found = getOrders().find((o) => String(o.id) === String(orderId));
+        const found = getPortalOrders().find((o) => String(o.id) === String(orderId));
         if (!found) return;
         appendTargetOrderId = found.id;
         const sel = document.getElementById("appendItemSelect");
@@ -2849,6 +2884,11 @@
         appendTargetOrderId = null;
 
         if (isCounterPortal) {
+          const queueTitleEl = document.getElementById("ordersQueueTitle");
+          if (queueTitleEl) {
+            const pName = activePortal === "FAMILY" ? "Family Setup" : (activePortal === "CASH" ? "Cash Counter" : "Online Order");
+            queueTitleEl.textContent = `${pName} — Live Payment Ledger & Accepted Orders`;
+          }
           renderSidebarCategories();
           refreshAllMenus();
           updateAllPreviews(getPortalOrders()[0] || null);
@@ -3277,6 +3317,7 @@
         }
         wrap.innerHTML = list.map((o) => {
           const paid = isOrderPaid(o);
+          const setupBadge = normalizeOrderSetup(o);
           const payBadge = paid
             ? `<span class="badge b-done">PAID ${o.paidAt ? "(" + o.paidAt + ")" : ""}</span>`
             : `<span class="badge b-exp">UNPAID / BALANCE DUE (${formatRs(o.total)})</span>`;
@@ -3287,7 +3328,7 @@
           return `
             <div class="order-card ${paid ? "order-paid" : "order-unpaid"}">
               <div class="order-head">
-                <div><strong>Invoice #${o.id}</strong> • <span class="badge b-new">${o.setup}</span> • <span>${o.meta}</span></div>
+                <div><strong>Invoice #${o.id}</strong> • <span class="badge b-new">${setupBadge}</span> • <span>${o.meta}</span></div>
                 <div>${payBadge} • <strong>${formatRs(o.total)}</strong></div>
               </div>
               <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
