@@ -292,6 +292,19 @@
       margin-bottom: 12px;
     }
 
+    .shift-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     .pay-ledger-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -410,6 +423,7 @@
     .b-new { background: var(--warn-bg); color: var(--warn); }
     .b-done { background: var(--ok-bg); color: var(--ok); }
     .b-exp { background: var(--bad-bg); color: var(--bad); }
+    .b-night { background: #e0e7ff; color: #3730a3; }
 
     .kpi-grid {
       display: grid;
@@ -424,6 +438,8 @@
       border-radius: 10px;
       padding: 12px;
     }
+    .kpi.kpi-evening { background: #fffbeb; border-color: #fcd34d; }
+    .kpi.kpi-night { background: #eef2ff; border-color: #a5b4fc; }
     .kpi .lbl { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
     .kpi .val { font-size: 1.2rem; font-weight: 800; margin-top: 4px; }
     .kpi .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
@@ -1216,14 +1232,37 @@
 
         <div class="card">
           <div class="card-head-flex">
-            <h2>Current Open Day — Setup-Wise Orders & Sale (<span id="purOpenDayDateLbl">-</span>)</h2>
+            <h2>Current Open Day — Shift & Setup-Wise Sale (<span id="purOpenDayDateLbl">-</span>)</h2>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <button type="button" class="btn-ok" id="btnCloseDayNow">Day Close (Save & Start Next Day)</button>
               <button type="button" class="btn-del rm-btn" id="btnPurDeleteAllOrders">Delete All Orders (Zero)</button>
             </div>
           </div>
+
+          <!-- EVENING / NIGHT SHIFT CONTROL BAR (ONLY FOR PURCHASER VIEW) -->
+          <div class="shift-banner">
+            <div>
+              <div style="font-size:0.84rem; font-weight:800; color:var(--ink);">
+                Active Shift (Date Same Rahegi): <span class="badge b-new" id="purActiveShiftBadge">EVENING SHIFT</span>
+              </div>
+              <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">
+                Evening ke baad <strong>Night Shift</strong> par switch karein — aaj ki date change nahi hogi aur Evening + Night sale alag dikhegi.
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn-warn" id="btnSwitchShift">Switch to Night Shift</button>
+              <select id="purShiftFilterSelect" style="width:auto; font-weight:700;">
+                <option value="ALL">Show All Shifts</option>
+                <option value="EVENING">Sirf Evening Shift</option>
+                <option value="NIGHT">Sirf Night Shift</option>
+              </select>
+            </div>
+          </div>
+
           <div class="kpi-grid">
-            <div class="kpi"><div class="lbl">Total Orders Sale</div><div class="val" id="purTotalSale">Rs. 0</div><div class="sub" id="purTotalOrdersSub">Total Orders: 0</div></div>
+            <div class="kpi kpi-evening"><div class="lbl">Evening Shift Sale</div><div class="val" id="purEveningSale">Rs. 0</div><div class="sub" id="purEveningOrdersSub">Evening Orders: 0</div></div>
+            <div class="kpi kpi-night"><div class="lbl">Night Shift Sale</div><div class="val" id="purNightSale">Rs. 0</div><div class="sub" id="purNightOrdersSub">Night Orders: 0</div></div>
+            <div class="kpi"><div class="lbl">Full Day Total Sale</div><div class="val" id="purTotalSale">Rs. 0</div><div class="sub" id="purTotalOrdersSub">Total Orders: 0</div></div>
             <div class="kpi"><div class="lbl">Paid vs Unpaid</div><div class="val" id="purPaidSummaryVal">Rs. 0</div><div class="sub" id="purUnpaidSummarySub">Unpaid: Rs. 0</div></div>
             <div class="kpi"><div class="lbl">Family Setup</div><div class="val" id="purFamilySale">Rs. 0</div><div class="sub" id="purFamilyOrdersSub">Orders: 0</div></div>
             <div class="kpi"><div class="lbl">Cash Counter</div><div class="val" id="purCashSale">Rs. 0</div><div class="sub" id="purCashOrdersSub">Orders: 0</div></div>
@@ -1237,6 +1276,7 @@
                 <tr>
                   <th>Invoice #</th>
                   <th>Date</th>
+                  <th>Shift</th>
                   <th>Time</th>
                   <th>Setup & Details</th>
                   <th>Payment Ledger</th>
@@ -1252,7 +1292,7 @@
 
         <div class="card">
           <div class="card-head-flex">
-            <h2>Day-by-Day Closing History</h2>
+            <h2>Day-by-Day Closing History (Evening + Night Breakdown)</h2>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <input id="monthlyFilterInput" type="month" style="width:auto;" />
               <button type="button" class="btn-del rm-btn" id="btnClearClosingHistory">Clear Day Logs</button>
@@ -1270,6 +1310,8 @@
                 <tr>
                   <th>Date</th>
                   <th>Total Orders</th>
+                  <th>Evening Shift</th>
+                  <th>Night Shift</th>
                   <th>Family</th>
                   <th>Cash</th>
                   <th>Online</th>
@@ -1822,9 +1864,40 @@
       function dayClosingsKey() { return "bfc_3r_day_closings_" + getActiveClient().id; }
       function menuKey() { return "bfc_3r_menu_v2_" + getActiveClient().id; }
       function openDayDateKey() { return "bfc_3r_open_day_date_" + getActiveClient().id; }
+      function activeShiftKey() { return "bfc_3r_active_shift_" + getActiveClient().id; }
       function stockCarryKey() { return "bfc_3r_stock_carry_" + getActiveClient().id; }
       function stockInKey() { return "bfc_3r_stock_in_" + getActiveClient().id; }
       function stockHistoryKey() { return "bfc_3r_stock_hist_" + getActiveClient().id; }
+
+      function getActiveShift() {
+        const s = String(localStorage.getItem(activeShiftKey()) || "EVENING").toUpperCase();
+        return s === "NIGHT" ? "NIGHT" : "EVENING";
+      }
+
+      function setActiveShift(shiftVal) {
+        const clean = String(shiftVal || "EVENING").toUpperCase() === "NIGHT" ? "NIGHT" : "EVENING";
+        localStorage.setItem(activeShiftKey(), clean);
+        renderPurchaserShiftControls();
+      }
+
+      function normalizeOrderShift(o) {
+        const raw = String((o && o.shift) || "").toUpperCase().trim();
+        return raw === "NIGHT" ? "NIGHT" : "EVENING";
+      }
+
+      function renderPurchaserShiftControls() {
+        const sh = getActiveShift();
+        const badge = document.getElementById("purActiveShiftBadge");
+        const btn = document.getElementById("btnSwitchShift");
+        if (badge) {
+          badge.textContent = sh === "NIGHT" ? "NIGHT SHIFT" : "EVENING SHIFT";
+          badge.className = sh === "NIGHT" ? "badge b-night" : "badge b-new";
+        }
+        if (btn) {
+          btn.textContent = sh === "NIGHT" ? "Switch Back to Evening Shift" : "Switch to Night Shift";
+          btn.className = sh === "NIGHT" ? "btn-soft" : "btn-warn";
+        }
+      }
 
       function getCalendarIso(dateObj = new Date()) {
         const d = new Date(dateObj);
@@ -2411,22 +2484,27 @@
       function getSetupStatsFromOrders(orders) {
         let totalSale = 0, paidSale = 0, paidCount = 0, unpaidSale = 0, unpaidCount = 0;
         let famCount = 0, famSale = 0, cashCount = 0, cashSale = 0, onlCount = 0, onlSale = 0;
+        let eveningCount = 0, eveningSale = 0, nightCount = 0, nightSale = 0;
 
         (orders || []).forEach((o) => {
           const amt = Number(o.total || 0);
           const setup = normalizeOrderSetup(o);
+          const sh = normalizeOrderShift(o);
           totalSale += amt;
           if (isOrderPaid(o)) { paidSale += amt; paidCount += 1; }
           else { unpaidSale += amt; unpaidCount += 1; }
           if (setup === "FAMILY") { famCount += 1; famSale += amt; }
           else if (setup === "CASH") { cashCount += 1; cashSale += amt; }
           else if (setup === "ONLINE") { onlCount += 1; onlSale += amt; }
+          if (sh === "NIGHT") { nightCount += 1; nightSale += amt; }
+          else { eveningCount += 1; eveningSale += amt; }
         });
 
         return {
           totalOrders: (orders || []).length, totalSale,
           paidSale, paidCount, unpaidSale, unpaidCount,
-          famCount, famSale, cashCount, cashSale, onlCount, onlSale
+          famCount, famSale, cashCount, cashSale, onlCount, onlSale,
+          eveningCount, eveningSale, nightCount, nightSale
         };
       }
 
@@ -2608,6 +2686,10 @@
         const record = {
           date: closedDate,
           ordersCount: stats.totalOrders,
+          eveningOrders: stats.eveningCount,
+          eveningSale: stats.eveningSale,
+          nightOrders: stats.nightCount,
+          nightSale: stats.nightSale,
           familyOrders: stats.famCount,
           family: stats.famSale,
           cashOrders: stats.cashCount,
@@ -2631,6 +2713,7 @@
 
         const nextDay = nextCalendarDayIso(closedDate);
         localStorage.setItem(openDayDateKey(), nextDay);
+        setActiveShift("EVENING");
         setOrdersLocal([]);
 
         pushBranchStateToCloud();
@@ -2639,7 +2722,7 @@
         renderCounterSetupSummary();
         renderPurchaserAmounts();
         renderStockPortal();
-        alert(`${closedDate} ka Day Close ho gaya!`);
+        alert(`${closedDate} ka Day Close ho gaya! Agla din EVENING SHIFT se shuru ho gaya.`);
       }
 
       function deleteDayClosingLog(dateStr) {
@@ -2896,7 +2979,11 @@
         }
         if (activePortal === "ONLINE") renderOnlineCustomersPortal();
         else if (activePortal === "STOCK") renderStockPortal();
-        else if (activePortal === "PURCHASER") { renderPurchaserMenuManager(); renderPurchaserAmounts(); }
+        else if (activePortal === "PURCHASER") {
+          renderPurchaserShiftControls();
+          renderPurchaserMenuManager();
+          renderPurchaserAmounts();
+        }
         else if (activePortal === "SELLER") { renderPortalLinks(); renderSellerAdmin(); }
       }
 
@@ -3220,11 +3307,13 @@
         const metaText = document.getElementById(isOnl ? "onlCartMetaLbl" : (isCash ? "cashCartMetaLbl" : "famCartMetaLbl")).textContent;
         const nowObj = new Date();
         const bizDay = getOpenDayDate();
+        const currentShift = getActiveShift();
         const timeStr = nowObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
         const order = {
           id: Math.floor(10 + Math.random() * 990),
           setup: setupName,
+          shift: currentShift,
           businessDate: bizDay,
           meta: metaText,
           tableName,
@@ -3349,6 +3438,7 @@
 
       function renderPurchaserAmounts() {
         renderOpenDayLabel();
+        renderPurchaserShiftControls();
         const orders = getOrders();
         const stats = getSetupStatsFromOrders(orders);
         const allFastFood = {}, allBbq = {}, allRecipe = {};
@@ -3367,6 +3457,10 @@
         });
 
         const stCounts = getStationCountsFromOrders(orders);
+        document.getElementById("purEveningSale").textContent = formatRs(stats.eveningSale);
+        document.getElementById("purEveningOrdersSub").textContent = `Evening Orders: ${stats.eveningCount}`;
+        document.getElementById("purNightSale").textContent = formatRs(stats.nightSale);
+        document.getElementById("purNightOrdersSub").textContent = `Night Orders: ${stats.nightCount}`;
         document.getElementById("purTotalSale").textContent = formatRs(stats.totalSale);
         document.getElementById("purTotalOrdersSub").textContent = `Total Orders: ${stats.totalOrders}`;
         document.getElementById("purPaidSummaryVal").textContent = "Paid: " + formatRs(stats.paidSale);
@@ -3382,14 +3476,23 @@
         document.getElementById("purBbqItemsCount").textContent = String(stCounts.bbqQty);
         document.getElementById("purBbqSaleSub").textContent = "Sale: " + formatRs(stCounts.bbqSale);
 
+        const shiftFilter = String(document.getElementById("purShiftFilterSelect").value || "ALL");
+        const filteredOrders = orders.filter((o) => {
+          if (shiftFilter === "EVENING") return normalizeOrderShift(o) === "EVENING";
+          if (shiftFilter === "NIGHT") return normalizeOrderShift(o) === "NIGHT";
+          return true;
+        });
+
         const body = document.getElementById("purchaserOrdersBody");
-        body.innerHTML = orders.length
-          ? orders.map((o) => {
+        body.innerHTML = filteredOrders.length
+          ? filteredOrders.map((o) => {
               const paid = isOrderPaid(o);
+              const sh = normalizeOrderShift(o);
               return `
                 <tr>
                   <td><strong>#${o.id}</strong></td>
                   <td>${o.businessDate || todayIso()}</td>
+                  <td><span class="badge ${sh === "NIGHT" ? "b-night" : "b-new"}">${sh}</span></td>
                   <td>${o.time}</td>
                   <td>${o.meta}</td>
                   <td><span class="badge ${paid ? "b-done" : "b-exp"}">${paid ? "PAID" : "UNPAID"}</span></td>
@@ -3402,7 +3505,7 @@
                 </tr>
               `;
             }).join("")
-          : '<tr><td colspan="8" style="color:var(--muted);">Abhi koi order record nahi hai.</td></tr>';
+          : '<tr><td colspan="9" style="color:var(--muted);">Is shift mein abhi koi order record nahi hai.</td></tr>';
 
         const allClosings = getDayClosings();
         const mFilter = String(document.getElementById("monthlyFilterInput").value || "").trim();
@@ -3418,6 +3521,8 @@
               <tr>
                 <td><strong>${d.date}</strong></td>
                 <td>${d.ordersCount}</td>
+                <td>${Number(d.eveningOrders || 0)} / ${formatRs(d.eveningSale || 0)}</td>
+                <td>${Number(d.nightOrders || 0)} / ${formatRs(d.nightSale || 0)}</td>
                 <td>${Number(d.familyOrders || 0)} / ${formatRs(d.family)}</td>
                 <td>${Number(d.cashOrders || 0)} / ${formatRs(d.cash)}</td>
                 <td>${Number(d.onlineOrders || 0)} / ${formatRs(d.online)}</td>
@@ -3427,7 +3532,7 @@
                 <td><button type="button" class="btn-del rm-btn del-day-close-btn" data-date="${d.date}">Del</button></td>
               </tr>
             `).join("")
-          : '<tr><td colspan="9" style="color:var(--muted);">Abhi koi day closing save nahi hui.</td></tr>';
+          : '<tr><td colspan="11" style="color:var(--muted);">Abhi koi day closing save nahi hui.</td></tr>';
 
         const monthMap = {};
         allClosings.forEach((d) => {
@@ -3518,6 +3623,14 @@
       document.getElementById("paymentFilterSelect").addEventListener("change", renderOrders);
       document.getElementById("btnManualSync").addEventListener("click", pullBranchStateFromCloud);
       document.getElementById("btnTopDayClose").addEventListener("click", closeDayAndSaveLog);
+
+      document.getElementById("btnSwitchShift").addEventListener("click", () => {
+        const cur = getActiveShift();
+        const next = cur === "EVENING" ? "NIGHT" : "EVENING";
+        setActiveShift(next);
+        renderPurchaserAmounts();
+      });
+      document.getElementById("purShiftFilterSelect").addEventListener("change", renderPurchaserAmounts);
 
       document.getElementById("purAddMenuForm").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -3686,7 +3799,7 @@
 
       document.getElementById("btnWipeActiveBranchData").addEventListener("click", () => {
         if (!confirm("Reset current branch data to ZERO?")) return;
-        setOrdersLocal([]); setOnlineCustLocal([]); setDayClosingsLocal([]); setStockCarryLocal({}); setStockInEntriesLocal([]); setStockHistoryLocal([]);
+        setOrdersLocal([]); setOnlineCustLocal([]); setDayClosingsLocal([]); setStockCarryLocal({}); setStockInEntriesLocal([]); setStockHistoryLocal([]); setActiveShift("EVENING");
         pushBranchStateToCloud(); updateAllPreviews(null); renderOrders(); renderCounterSetupSummary(); renderPurchaserAmounts(); renderOnlineCustomersPortal(); renderStockPortal(); renderSellerAdmin();
       });
 
