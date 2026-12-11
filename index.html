@@ -495,6 +495,8 @@
         padding: 0 !important;
         background: #fff !important;
         color: #000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       body > *:not(#order-receipt) { display: none !important; }
       #order-receipt {
@@ -527,12 +529,8 @@
         align-items: center;
         justify-content: center;
         margin-bottom: 4px;
-      }
-      .t-logo-box img {
-        max-width: 118px;
-        max-height: 92px;
-        object-fit: contain;
-        filter: grayscale(100%) contrast(135%);
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       .t-addr {
         font-size: 11.5px;
@@ -637,7 +635,7 @@
     <aside class="left-sidebar">
       <div class="side-brand">
         <div class="side-logo-badge" id="sideLogoWrap">
-          <img src="logo.png" alt="BFC Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<strong style=&quot;color:#facc15;font-size:0.95rem;&quot;>BFC</strong>';" />
+          <strong style="color:#facc15;font-size:0.95rem;">BFC</strong>
         </div>
         <div>
           <h1 id="hdrTitle">BHOLO FOOD CENTER</h1>
@@ -1926,13 +1924,26 @@
 
       function getBfcLogoMarkup() {
         return `
-          <div class="t-logo-box">
-            <img src="logo.png" alt="BFC BHOLO FOOD CENTER" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <div style="display:none; border:2px solid #000; border-radius:50%; width:92px; height:92px; padding:6px; text-align:center; background:#000; color:#fff;">
-              <div style="font-size:9px; letter-spacing:1px; margin-top:8px;">★ ★</div>
-              <div style="font-size:24px; font-weight:900; line-height:1.05; letter-spacing:1px;">BFC</div>
-              <div style="font-size:7px; font-weight:800; border-top:1px solid #fff; margin-top:4px; padding-top:3px;">BHOLO FOOD CENTER</div>
-            </div>
+          <div class="t-logo-box" style="-webkit-print-color-adjust: exact; print-color-adjust: exact;">
+            <svg width="104" height="104" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="display:block; margin:0 auto;">
+              <circle cx="60" cy="60" r="57" fill="#000000" stroke="#000000" stroke-width="2" />
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff" stroke-width="1.2" />
+
+              <!-- Burger Icon Inside Logo -->
+              <path d="M43 26 C43 17, 77 17, 77 26 Z" fill="#ffffff" />
+              <circle cx="53" cy="21" r="1.1" fill="#000000" />
+              <circle cx="60" cy="19.5" r="1.1" fill="#000000" />
+              <circle cx="67" cy="21" r="1.1" fill="#000000" />
+              <rect x="42" y="28" width="36" height="3.2" rx="1.5" fill="#ffffff" />
+              <rect x="43" y="32.5" width="34" height="3.2" rx="1.5" fill="#ffffff" />
+
+              <!-- BFC Bold Text -->
+              <text x="60" y="65" fill="#ffffff" font-size="33" font-weight="900" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" letter-spacing="1.5">BFC</text>
+
+              <!-- Divider & Bholo Food Center -->
+              <line x1="20" y1="74" x2="100" y2="74" stroke="#ffffff" stroke-width="1.2" />
+              <text x="60" y="87" fill="#ffffff" font-size="7.6" font-weight="800" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" letter-spacing="0.4">BHOLO FOOD CENTER</text>
+            </svg>
           </div>
         `;
       }
@@ -1947,7 +1958,6 @@
         const phoneLine = order.customerPhone ? `<div>Phone: ${order.customerPhone}</div>` : "";
         const addrLine = order.customerAddress ? `<div>Addr: ${order.customerAddress}</div>` : "";
 
-        // 1. KITCHEN ORDER SLIP (FAST FOOD OR BBQ) — NO BFC LOGO, NO PRICES
         if (mode === "FAST_FOOD" || mode === "BBQ") {
           const stationItems = (order.items || []).filter((it) => {
             const m = menuList.find((x) => String(x.id) === String(it.id)) || it;
@@ -2003,7 +2013,6 @@
           `;
         }
 
-        // 2. CUSTOMER SALE RECEIPT — WITH BFC LOGO + ADDRESS DIRECTLY BELOW LOGO
         const items = order.items || [];
         let grossAmt = 0;
         let totalQty = 0;
