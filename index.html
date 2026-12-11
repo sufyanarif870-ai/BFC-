@@ -1254,6 +1254,7 @@
             <div class="kpi"><div class="lbl">Fast Food Items Sold</div><div class="val" id="purFastFoodItemsCount">0</div><div class="sub" id="purFastFoodSaleSub">Sale: Rs. 0</div></div>
             <div class="kpi"><div class="lbl">BBQ Items Sold</div><div class="val" id="purBbqItemsCount">0</div><div class="sub" id="purBbqSaleSub">Sale: Rs. 0</div></div>
             <div class="kpi"><div class="lbl">Fry Items Sold</div><div class="val" id="purFryItemsCount">0</div><div class="sub" id="purFrySaleSub">Sale: Rs. 0</div></div>
+            <div class="kpi"><div class="lbl">Paratha Items Sold</div><div class="val" id="purParathaItemsCount">0</div><div class="sub" id="purParathaSaleSub">Sale: Rs. 0</div></div>
           </div>
           <div class="table-wrap">
             <table>
@@ -1336,7 +1337,7 @@
           </div>
         </div>
 
-        <!-- SEPARATE SECTION USAGE: FAST FOOD / BBQ / FRY -->
+        <!-- SEPARATE SECTION USAGE: FAST FOOD / BBQ / FRY / PARATHA -->
         <div class="card">
           <h2>1. Fast Food Section Usage (Kya Kya Use Hua)</h2>
           <div class="table-wrap">
@@ -1383,8 +1384,23 @@
         </div>
 
         <div class="card">
+          <h2>4. Paratha Section Usage (Kya Kya Use Hua)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Material / Ingredient</th>
+                  <th>Paratha Mein Use Hua</th>
+                </tr>
+              </thead>
+              <tbody id="purParathaUsageBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
           <div class="card-head-flex">
-            <h2>4. Merged Chicken & Material Usage (All Sections)</h2>
+            <h2>5. Merged Chicken & Material Usage (All Sections)</h2>
           </div>
           <div class="table-wrap">
             <table>
@@ -1401,7 +1417,7 @@
 
         <div class="card">
           <div class="card-head-flex">
-            <h2>5. Fast Food Items Sold (Separate Qty)</h2>
+            <h2>6. Fast Food Items Sold (Separate Qty)</h2>
             <input id="purFastFoodFilter" type="text" placeholder="Fast food item search karein..." style="max-width:260px;" />
           </div>
           <div class="table-wrap">
@@ -1421,7 +1437,7 @@
 
         <div class="card">
           <div class="card-head-flex">
-            <h2>6. BBQ Items Sold (Separate Qty)</h2>
+            <h2>7. BBQ Items Sold (Separate Qty)</h2>
             <input id="purBbqFilter" type="text" placeholder="BBQ item search karein..." style="max-width:260px;" />
           </div>
           <div class="table-wrap">
@@ -1441,7 +1457,7 @@
 
         <div class="card">
           <div class="card-head-flex">
-            <h2>7. Fry Items Sold (Separate Qty)</h2>
+            <h2>8. Fry Items Sold (Separate Qty)</h2>
             <input id="purFryFilter" type="text" placeholder="Fry item search karein..." style="max-width:260px;" />
           </div>
           <div class="table-wrap">
@@ -1455,6 +1471,26 @@
                 </tr>
               </thead>
               <tbody id="purFryBrokenBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-flex">
+            <h2>9. Paratha Items Sold (Separate Qty)</h2>
+            <input id="purParathaFilter" type="text" placeholder="Paratha item search karein..." style="max-width:260px;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Paratha Item</th>
+                  <th>Category</th>
+                  <th>Qty Sold</th>
+                  <th>Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="purParathaBrokenBody"></tbody>
             </table>
           </div>
         </div>
@@ -1594,7 +1630,6 @@
         CASH: "CASH COUNTER PORTAL"
       };
 
-      // Categories: Fry alag, Fries pehle jaisa, Cold Drink Paratha mein add
       const CATEGORIES_LIST = [
         "All",
         "Zinger",
@@ -1753,7 +1788,7 @@
         { id: 225, name: "Special Chapli Kabab (125g)", cat: "BBQ", station: "BBQ", price: 200, recipe: { "Beef Patty (g)": 125, "Oil / Ghee (g)": 20 } },
         { id: 226, name: "Special Chapli Kabab (Regular)", cat: "BBQ", station: "BBQ", price: 120, recipe: { "Beef Patty (g)": 80, "Oil / Ghee (g)": 15 } },
 
-        // Fry (Separate Fry Section)
+        // Fry
         { id: 1001, name: "Chicken Fry", cat: "Fry", station: "FAST_FOOD", price: 420, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 40 } },
         { id: 1002, name: "Lemon Fry", cat: "Fry", station: "FAST_FOOD", price: 440, recipe: { "Chicken (g)": 250, "Oil / Ghee (g)": 40 } },
         { id: 1003, name: "Chicken White Fry", cat: "Fry", station: "FAST_FOOD", price: 460, recipe: { "Chicken (g)": 250, "Mayo / Cream (g)": 35 } },
@@ -1827,7 +1862,7 @@
         { id: 1407, name: "Meat Topping (Reg / Small)", cat: "Pizza", station: "FAST_FOOD", price: 100, recipe: { "Chicken (g)": 70 } },
         { id: 1408, name: "Dip Sauce", cat: "Pizza", station: "FAST_FOOD", price: 50, recipe: {} },
 
-        // Fries (Pehle jaisa)
+        // Fries
         { id: 604, name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 150, recipe: { "Fries (g)": 140 } },
         { id: 605, name: "Masala Fries", cat: "Fries", station: "FAST_FOOD", price: 180, recipe: { "Fries (g)": 150 } },
         { id: 606, name: "Mayo Fries", cat: "Fries", station: "FAST_FOOD", price: 260, recipe: { "Fries (g)": 160, "Mayo (g)": 30 } },
@@ -1840,7 +1875,7 @@
         { id: 613, name: "Lava Pizza Fries (Regular)", cat: "Fries", station: "FAST_FOOD", price: 520, recipe: { "Fries (g)": 200, "Cheese (g)": 60, "Mayo (g)": 30 } },
         { id: 614, name: "Lava Pizza Fries (Large)", cat: "Fries", station: "FAST_FOOD", price: 620, recipe: { "Fries (g)": 280, "Cheese (g)": 80, "Mayo (g)": 40 } },
 
-        // Paratha (Cold Drink Paratha mein add)
+        // Paratha (incl. Cold Drink)
         { id: 1015, name: "Chapati", cat: "Paratha", station: "BBQ", price: 20, recipe: { "Bun / Paratha (pcs)": 1 } },
         { id: 1016, name: "Paratha", cat: "Paratha", station: "BBQ", price: 60, recipe: { "Bun / Paratha (pcs)": 1, "Oil / Ghee (g)": 25 } },
         { id: 1017, name: "Puri Paratha", cat: "Paratha", station: "BBQ", price: 60, recipe: { "Bun / Paratha (pcs)": 1, "Oil / Ghee (g)": 30 } },
@@ -1905,6 +1940,14 @@
         if (low === "pizza") return "Pizza";
         if (low === "deals" || low === "deal") return "Deals";
         return c;
+      }
+
+      function isFryCategory(catName) {
+        return normalizeCategoryName(catName) === "Fry";
+      }
+
+      function isParathaCategory(catName) {
+        return normalizeCategoryName(catName) === "Paratha";
       }
 
       function detectPortalFromUrl() {
@@ -1979,7 +2022,7 @@
       function ordersKey() { return "bfc_3r_orders_" + getActiveClient().id; }
       function onlineCustKey() { return "bfc_3r_online_cust_" + getActiveClient().id; }
       function dayClosingsKey() { return "bfc_3r_day_closings_" + getActiveClient().id; }
-      function menuKey() { return "bfc_3r_menu_v6_" + getActiveClient().id; }
+      function menuKey() { return "bfc_3r_menu_v7_" + getActiveClient().id; }
       function openDayDateKey() { return "bfc_3r_open_day_date_" + getActiveClient().id; }
       function activeShiftKey() { return "bfc_3r_active_shift_" + getActiveClient().id; }
       function stockCarryKey() { return "bfc_3r_stock_carry_" + getActiveClient().id; }
@@ -2585,13 +2628,9 @@
       function formatRs(n) { return "Rs. " + Number(n || 0).toLocaleString(); }
       function normalizePhone(raw) { return String(raw || "").replace(/[^0-9+]/g, "").trim(); }
 
-      function isFryCategory(catName) {
-        return normalizeCategoryName(catName) === "Fry";
-      }
-
       function getStationCountsFromOrders(orders) {
         const menuList = getMenuItems();
-        let fastFoodQty = 0, fastFoodSale = 0, bbqQty = 0, bbqSale = 0, fryQty = 0, frySale = 0;
+        let fastFoodQty = 0, fastFoodSale = 0, bbqQty = 0, bbqSale = 0, fryQty = 0, frySale = 0, parathaQty = 0, parathaSale = 0;
         (orders || []).forEach((o) => {
           (o.items || []).forEach((it) => {
             const m = menuList.find((x) => String(x.id) === String(it.id)) || it;
@@ -2599,12 +2638,23 @@
             const lineAmt = Number(it.price || 0) * q;
             const cat = normalizeCategoryName(m.cat);
             const st = (m.station || "FAST_FOOD") === "BBQ" ? "BBQ" : "FAST_FOOD";
-            if (isFryCategory(cat)) { fryQty += q; frySale += lineAmt; }
-            if (st === "BBQ") { bbqQty += q; bbqSale += lineAmt; }
-            else { fastFoodQty += q; fastFoodSale += lineAmt; }
+
+            if (isFryCategory(cat)) {
+              fryQty += q;
+              frySale += lineAmt;
+            } else if (isParathaCategory(cat)) {
+              parathaQty += q;
+              parathaSale += lineAmt;
+            } else if (st === "BBQ") {
+              bbqQty += q;
+              bbqSale += lineAmt;
+            } else {
+              fastFoodQty += q;
+              fastFoodSale += lineAmt;
+            }
           });
         });
-        return { fastFoodQty, fastFoodSale, bbqQty, bbqSale, fryQty, frySale };
+        return { fastFoodQty, fastFoodSale, bbqQty, bbqSale, fryQty, frySale, parathaQty, parathaSale };
       }
 
       function getSetupStatsFromOrders(orders) {
@@ -3297,9 +3347,11 @@
 
       function explodeOrderItems(items) {
         const fryBroken = {};
+        const parathaBroken = {};
         const fastFoodBroken = {};
         const bbqBroken = {};
         const fryUsage = {};
+        const parathaUsage = {};
         const fastFoodUsage = {};
         const bbqUsage = {};
         const recipeTotals = {};
@@ -3324,6 +3376,9 @@
           if (isFryCategory(itemCat)) {
             addSeparateItem(fryBroken, menuObj.name, itemCat, q, lineRev);
             addRecipeToMap(fryUsage, menuObj.recipe, q);
+          } else if (isParathaCategory(itemCat)) {
+            addSeparateItem(parathaBroken, menuObj.name, itemCat, q, lineRev);
+            addRecipeToMap(parathaUsage, menuObj.recipe, q);
           } else if ((menuObj.station || "FAST_FOOD") === "BBQ") {
             addSeparateItem(bbqBroken, menuObj.name, itemCat, q, lineRev);
             addRecipeToMap(bbqUsage, menuObj.recipe, q);
@@ -3333,7 +3388,7 @@
           }
         });
 
-        return { fryBroken, fastFoodBroken, bbqBroken, fryUsage, fastFoodUsage, bbqUsage, recipeTotals };
+        return { fryBroken, parathaBroken, fastFoodBroken, bbqBroken, fryUsage, parathaUsage, fastFoodUsage, bbqUsage, recipeTotals };
       }
 
       function buildTextPreview(order, mode) {
@@ -3566,13 +3621,17 @@
         renderPurchaserShiftControls();
         const orders = getOrders();
         const stats = getSetupStatsFromOrders(orders);
-        const allFry = {}, allFastFood = {}, allBbq = {}, allFryUsage = {}, allFfUsage = {}, allBbqUsage = {}, allRecipe = {};
+        const allFry = {}, allParatha = {}, allFastFood = {}, allBbq = {}, allFryUsage = {}, allParathaUsage = {}, allFfUsage = {}, allBbqUsage = {}, allRecipe = {};
 
         orders.forEach((o) => {
           const exp = explodeOrderItems(o.items || []);
           Object.values(exp.fryBroken).forEach((b) => {
             if (!allFry[b.name]) allFry[b.name] = { ...b };
             else { allFry[b.name].qty += b.qty; allFry[b.name].revenue += b.revenue; }
+          });
+          Object.values(exp.parathaBroken).forEach((b) => {
+            if (!allParatha[b.name]) allParatha[b.name] = { ...b };
+            else { allParatha[b.name].qty += b.qty; allParatha[b.name].revenue += b.revenue; }
           });
           Object.values(exp.fastFoodBroken).forEach((b) => {
             if (!allFastFood[b.name]) allFastFood[b.name] = { ...b };
@@ -3583,6 +3642,7 @@
             else { allBbq[b.name].qty += b.qty; allBbq[b.name].revenue += b.revenue; }
           });
           Object.entries(exp.fryUsage).forEach(([k, v]) => { allFryUsage[k] = (allFryUsage[k] || 0) + v; });
+          Object.entries(exp.parathaUsage).forEach(([k, v]) => { allParathaUsage[k] = (allParathaUsage[k] || 0) + v; });
           Object.entries(exp.fastFoodUsage).forEach(([k, v]) => { allFfUsage[k] = (allFfUsage[k] || 0) + v; });
           Object.entries(exp.bbqUsage).forEach(([k, v]) => { allBbqUsage[k] = (allBbqUsage[k] || 0) + v; });
           Object.entries(exp.recipeTotals).forEach(([k, v]) => { allRecipe[k] = (allRecipe[k] || 0) + v; });
@@ -3609,6 +3669,8 @@
         document.getElementById("purBbqSaleSub").textContent = "Sale: " + formatRs(stCounts.bbqSale);
         document.getElementById("purFryItemsCount").textContent = String(stCounts.fryQty);
         document.getElementById("purFrySaleSub").textContent = "Sale: " + formatRs(stCounts.frySale);
+        document.getElementById("purParathaItemsCount").textContent = String(stCounts.parathaQty);
+        document.getElementById("purParathaSaleSub").textContent = "Sale: " + formatRs(stCounts.parathaSale);
 
         const shiftFilter = String(document.getElementById("purShiftFilterSelect").value || "ALL");
         const filteredOrders = orders.filter((o) => {
@@ -3690,6 +3752,7 @@
         renderUsageTableBody("purFastFoodUsageBody", allFfUsage, "Fast food section mein abhi koi material use nahi hua.");
         renderUsageTableBody("purBbqUsageBody", allBbqUsage, "BBQ section mein abhi koi material use nahi hua.");
         renderUsageTableBody("purFryUsageBody", allFryUsage, "Fry section mein abhi koi material use nahi hua.");
+        renderUsageTableBody("purParathaUsageBody", allParathaUsage, "Paratha section mein abhi koi material use nahi hua.");
         renderUsageTableBody("purRecipeUsageBody", allRecipe, "Koi recipe usage nahi.");
 
         const qFf = String(document.getElementById("purFastFoodFilter").value || "").trim().toLowerCase();
@@ -3709,6 +3772,12 @@
         document.getElementById("purFryBrokenBody").innerHTML = fryRows.length
           ? fryRows.map((x) => `<tr><td><strong>${x.name}</strong></td><td>${x.cat}</td><td><strong>${x.qty}</strong></td><td>${formatRs(Math.round(x.revenue))}</td></tr>`).join("")
           : '<tr><td colspan="4" style="color:var(--muted);">Koi Fry sale nahi.</td></tr>';
+
+        const qParatha = String(document.getElementById("purParathaFilter").value || "").trim().toLowerCase();
+        const parathaRows = Object.values(allParatha).filter((x) => !qParatha || x.name.toLowerCase().includes(qParatha) || x.cat.toLowerCase().includes(qParatha));
+        document.getElementById("purParathaBrokenBody").innerHTML = parathaRows.length
+          ? parathaRows.map((x) => `<tr><td><strong>${x.name}</strong></td><td>${x.cat}</td><td><strong>${x.qty}</strong></td><td>${formatRs(Math.round(x.revenue))}</td></tr>`).join("")
+          : '<tr><td colspan="4" style="color:var(--muted);">Koi Paratha sale nahi.</td></tr>';
       }
 
       function renderSellerAdmin() {
@@ -3792,6 +3861,7 @@
         if (confirm("Restore default menu?")) { setMenuItemsLocal(DEFAULT_MENU_ITEMS); pushBranchStateToCloud(); refreshAllMenus(); renderPurchaserMenuManager(); }
       });
 
+      document.getElementById("purParathaFilter").addEventListener("input", renderPurchaserAmounts);
       document.getElementById("purFryFilter").addEventListener("input", renderPurchaserAmounts);
       document.getElementById("purFastFoodFilter").addEventListener("input", renderPurchaserAmounts);
       document.getElementById("purBbqFilter").addEventListener("input", renderPurchaserAmounts);
