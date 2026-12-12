@@ -243,6 +243,50 @@
     .card-head-flex h2, .card-head-flex h3 { margin-bottom: 0; }
     .card h3 { font-size: 0.86rem; margin-bottom: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
 
+    .ff-use-summary-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .ff-use-summary-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #92400e;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .ff-use-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .ff-use-chip {
+      background: #ffffff;
+      border: 1px solid #f59e0b;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.8rem;
+      color: #0f172a;
+    }
+    .ff-use-chip strong {
+      color: #b45309;
+      margin-left: 4px;
+    }
+
+    .mat-pill {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 7px;
+      margin: 2px 4px 2px 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
     .portal-summary-strip {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1297,12 +1341,18 @@
           </div>
         </div>
 
-        <!-- CLEAN SALE QTY TABLES (WITHOUT EXTRA MATERIAL PILLS ON ROWS) -->
+        <!-- 1. FAST FOOD SECTION: UPAR 1 JAGA TOTAL USE + NEECHE SIRF SALE QTY -->
         <div class="card">
           <div class="card-head-flex">
-            <h2>1. Fast Food Section — Sale Qty</h2>
+            <h2>1. Fast Food Section — Sale Qty (Deals Toot Kar Shamil Hain)</h2>
             <input id="purFastFoodFilter" type="text" placeholder="Fast food item search..." style="max-width:260px;" />
           </div>
+
+          <div class="ff-use-summary-box">
+            <div class="ff-use-summary-title">Fast Food Total Used Materials (Sab Fast Food + Deals Ka Total Use):</div>
+            <div class="ff-use-grid" id="purFastFoodUseSummaryGrid"></div>
+          </div>
+
           <div class="table-wrap">
             <table>
               <thead>
@@ -1318,9 +1368,10 @@
           </div>
         </div>
 
+        <!-- 2. BBQ SECTION: MATERIAL DETAIL UNKE AAGAY -->
         <div class="card">
           <div class="card-head-flex">
-            <h2>2. BBQ Section — Sale Qty</h2>
+            <h2>2. BBQ Section — Broken-Down Items & Material Used</h2>
             <input id="purBbqFilter" type="text" placeholder="BBQ item search..." style="max-width:260px;" />
           </div>
           <div class="table-wrap">
@@ -1330,6 +1381,7 @@
                   <th>BBQ Item</th>
                   <th>Category</th>
                   <th>Qty Sold</th>
+                  <th>Material Used</th>
                   <th>Revenue</th>
                 </tr>
               </thead>
@@ -1338,9 +1390,10 @@
           </div>
         </div>
 
+        <!-- 3. FRY SECTION: MATERIAL DETAIL UNKE AAGAY -->
         <div class="card">
           <div class="card-head-flex">
-            <h2>3. Fry Section — Sale Qty (Shami Kabab + Shami Roll Merged)</h2>
+            <h2>3. Fry Section — Shami Kabab + Shami Roll & Material Used</h2>
             <input id="purFryFilter" type="text" placeholder="Fry item search..." style="max-width:260px;" />
           </div>
           <div class="table-wrap">
@@ -1350,6 +1403,7 @@
                   <th>Fry Item</th>
                   <th>Category</th>
                   <th>Qty Sold</th>
+                  <th>Material Used</th>
                   <th>Revenue</th>
                 </tr>
               </thead>
@@ -1358,9 +1412,10 @@
           </div>
         </div>
 
+        <!-- 4. PARATHA SECTION: MATERIAL DETAIL UNKE AAGAY -->
         <div class="card">
           <div class="card-head-flex">
-            <h2>4. Paratha & All Roll Parathas — Sale Qty</h2>
+            <h2>4. Paratha & All Roll Parathas — Material Used</h2>
             <input id="purParathaFilter" type="text" placeholder="Paratha / roll search..." style="max-width:260px;" />
           </div>
           <div class="table-wrap">
@@ -1370,6 +1425,7 @@
                   <th>Paratha / Roll Paratha</th>
                   <th>Category</th>
                   <th>Qty Sold</th>
+                  <th>Material Used</th>
                   <th>Revenue</th>
                 </tr>
               </thead>
@@ -1860,24 +1916,270 @@
         { id: 1203, name: "Ice Cream Family Pack (6 Scoop)", cat: "Paratha", station: "FAST_FOOD", price: 650, recipe: {} },
         { id: 1204, name: "Special Lab-e-Shireen (1 Cup)", cat: "Paratha", station: "FAST_FOOD", price: 250, recipe: {} },
 
-        { id: 1, name: "Deal 01 (1 Zinger Burger + 1 Chicken Mayo Roll + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 630, recipe: makeRecipe({ zc: 120, gc: 90, mayo: 35, bun: 1, par: 1, fries: 100 }) },
-        { id: 2, name: "Deal 02 (1 BBQ Sandwich + 1 Chicken Juicy Roll + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 680, recipe: makeRecipe({ sc: 150, gc: 95, mayo: 40, par: 1, fries: 100 }) },
-        { id: 3, name: "Deal 03 (1 Crispy Sandwich + 1 Chicken Roll + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 600, recipe: makeRecipe({ zc: 130, gc: 85, mayo: 30, par: 1, fries: 100 }) },
-        { id: 4, name: "Deal 04 (1 Club Sandwich + 1 Beef Roll + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 630, recipe: makeRecipe({ sc: 120, beef: 100, mayo: 30, par: 1, fries: 100 }) },
-        { id: 5, name: "Deal 05 (1 Chest Broast + 1 Crispy Roll + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 700, recipe: makeRecipe({ bc: 250, gc: 85, mayo: 20, par: 1, fries: 100 }) },
-        { id: 6, name: "Deal 06 (1 Chicken Burger + 1 Malai Roll + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 530, recipe: makeRecipe({ cbc: 100, gc: 90, cream: 35, bun: 1, par: 1, fries: 100 }) },
-        { id: 7, name: "Deal 07 (1 Beef Burger + 1 Pc Drum Stick + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 480, recipe: makeRecipe({ dc: 80, beef: 120, mayo: 20, bun: 1, fries: 100 }) },
-        { id: 8, name: "Deal 08 (2 Zinger Burger + 2 Chicken Reshmi Roll + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 1200, recipe: makeRecipe({ zc: 240, gc: 190, mayo: 50, bun: 2, par: 2, fries: 120 }) },
-        { id: 9, name: "Deal 09 (1 Chest Broast + 1 Club Sandwich + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 900, recipe: makeRecipe({ bc: 250, sc: 120, mayo: 30, fries: 100 }) },
-        { id: 10, name: "Deal 10 (1 Zinger + 1 BBQ Club + Beef Burger + Chicken Burger + 1L Drink)", cat: "Deals", station: "FAST_FOOD", price: 1600, recipe: makeRecipe({ zc: 120, sc: 160, cbc: 100, beef: 120, mayo: 40, bun: 3 }) },
-        { id: 11, name: "Deal 11 (2 Zinger Burger + 2 Chest Broast + 1L Drink + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 1900, recipe: makeRecipe({ zc: 240, bc: 500, mayo: 40, bun: 2 }) },
-        { id: 12, name: "Deal 12 (1 Full Broast + 4 Zinger Burger + 1.5L Drink + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 3200, recipe: makeRecipe({ zc: 480, bc: 1000, mayo: 80, bun: 4, fries: 150 }) },
-        { id: 13, name: "Deal 13 (1 Tikka Leg + 1 Reshmi Kabab + 2 Chapati 1 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 900, recipe: makeRecipe({ tc: 220, gc: 220, cream: 25, par: 3 }) },
-        { id: 14, name: "Deal 14 (1 Malai Boti + 1 Beef Boti Plate + 2 Chapati 2 Paratha + Salad Raita)", cat: "Deals", station: "BBQ", price: 930, recipe: makeRecipe({ gc: 240, beef: 240, cream: 30, par: 4 }) },
-        { id: 15, name: "Deal 15 (1 Malai Tikka Leg + 1 Beef Seekh Kabab + 2 Paratha 3 Chapati)", cat: "Deals", station: "BBQ", price: 990, recipe: makeRecipe({ tc: 220, beef: 220, cream: 30, par: 5 }) },
-        { id: 16, name: "Deal 16 (1 Bihari Tikka Leg + 1 Gola Kabab + 1 Chicken Boti + 2 Paratha 4 Chapati)", cat: "Deals", station: "BBQ", price: 1400, recipe: makeRecipe({ tc: 220, gc: 240, beef: 220, par: 6 }) },
-        { id: 17, name: "Deal 17 (1 Turkish Kabab + 1 Gola Kabab + 1 Paratha 2 Chapati + Salad Raita)", cat: "Deals", station: "BBQ", price: 1100, recipe: makeRecipe({ beef: 460, par: 3 }) },
-        { id: 18, name: "Deal 18 (Malai Boti + Reshmi Kabab + Beef Seekh + Beef Boti + 6 Chapati 3 Paratha)", cat: "Deals", station: "BBQ", price: 1800, recipe: makeRecipe({ gc: 460, beef: 460, cream: 50, par: 9 }) }
+        {
+          id: 1,
+          name: "Deal 01 (1 Zinger Burger + 1 Chicken Mayo Roll + Fries Salad Ketchup)",
+          cat: "Deals",
+          station: "FAST_FOOD",
+          price: 630,
+          recipe: makeRecipe({ zc: 120, gc: 90, mayo: 35, bun: 1, par: 1, fries: 100 }),
+          components: [
+            { menuId: 101, qty: 1 },
+            { menuId: 402, qty: 1 },
+            { menuId: 604, qty: 1 },
+            { menuId: 907, qty: 1 }
+          ]
+        },
+        {
+          id: 2,
+          name: "Deal 02 (1 BBQ Sandwich + 1 Chicken Juicy Roll + Fries Salad Ketchup)",
+          cat: "Deals",
+          station: "FAST_FOOD",
+          price: 680,
+          recipe: makeRecipe({ sc: 150, gc: 95, mayo: 40, par: 1, fries: 100 }),
+          components: [
+            { menuId: 506, qty: 1 },
+            { menuId: 412, qty: 1 },
+            { menuId: 604, qty: 1 },
+            { menuId: 907, qty: 1 }
+          ]
+        },
+        {
+          id: 3,
+          name: "Deal 03 (1 Crispy Sandwich + 1 Chicken Roll + Fries Salad Ketchup)",
+          cat: "Deals",
+          station: "FAST_FOOD",
+          price: 600,
+          recipe: makeRecipe({ zc: 130, gc: 85, mayo: 30, par: 1, fries: 100 }),
+          components: [
+            { menuId: 505, qty: 1 },
+            { menuId: 401, qty: 1 },
+            { menuId: 604, qty: 1 },
+            { menuId: 907, qty: 1 }
+          ]
+        },
+        {
+          id: 4,
+          name: "Deal 04 (1 Club Sandwich + 1 Beef Roll + Fries Salad Ketchup)",
+          cat: "Deals",
+          station: "FAST_FOOD",
+          price: 630,
+          recipe: makeRecipe({ sc: 120, beef: 100, mayo: 30, par: 1, fries: 100 }),
+          components: [
+            { menuId: 501, qty: 1 },
+            { menuId: 405, qty: 1 },
+            { menuId: 604, qty: 1 },
+            { menuId: 907, qty: 1 }
+          ]
+        },
+        {
+          id: 5,
+          name: "Deal 05 (1 Chest Broast + 1 Crispy Roll + Fries Salad Ketchup)",
+          cat: "Deals",
+          station: "FAST_FOOD",
+          price: 700,
+          recipe: makeRecipe({ bc: 250, gc: 85, mayo: 20, par: 1, fries: 100 }),
+          components: [
+            { menuId: 514, qty: 1 },
+            { menuId: 113, qty: 1 },
+            { menuId: 604, qty: 1 },
+            { menuId: 907, qty: 1 }
+          ]
+        },
+        {
+          id: 6,
+          name: "Deal 06 (1 Chicken Burger + 1 Malai Roll + Fries Salad Ketchup)",
+          cat: "Deals",
+          station: "FAST_FOOD",
+          price: 530,
+          recipe: makeRecipe({ cbc: 100, gc: 90, cream: 35, bun: 1, par: 1, fries: 100 }),
+          components: [
+            { menuId: 301, qty: 1 },
+            { menuId: 404, qty: 1 },
+            { menuId: 604, qty: 1 },
+            { menuId: 907, qty: 1 }
+          ]
+        },
+        {
+          id: 7,
+          name: "Deal 07 (1 Beef Burger + 1 Pc Drum Stick + Fries Salad Ketchup)",
+          cat: "Deals",
+          station: "FAST_FOOD",
+          price: 480,
+          recipe: makeRecipe({ dc: 80, beef: 120, mayo: 20, bun: 1, fries: 100 }),
+          components: [
+            { menuId: 305, qty: 1 },
+            { menuId: 533, qty: 1 },
+            { menuId: 604, qty: 1 },
+            { menuId: 907, qty: 1 }
+          ]
+        },
+        {
+          id: 8,
+          name: "Deal 08 (2 Zinger Burger + 2 Chicken Reshmi Roll + Fries Salad Ketchup)",
+          cat: "Deals",
+          station: "FAST_FOOD",
+          price: 1200,
+          recipe: makeRecipe({ zc: 240, gc: 190, mayo: 50, bun: 2, par: 2, fries: 120 }),
+          components: [
+            { menuId: 101, qty: 2 },
+            { menuId: 420, qty: 2 },
+            { menuId: 604, qty: 1 },
+            { menuId: 907, qty: 1 }
+          ]
+        },
+        {
+          id: 9,
+          name: "Deal 09 (1 Chest Broast + 1 Club Sandwich + Fries Salad Ketchup)",
+          cat: "Deals",
+          station: "FAST_FOOD",
+          price: 900,
+          recipe: makeRecipe({ bc: 250, sc: 120, mayo: 30, fries: 100 }),
+          components: [
+            { menuId: 514, qty: 1 },
+            { menuId: 501, qty: 1 },
+            { menuId: 604, qty: 1 },
+            { menuId: 907, qty: 1 }
+          ]
+        },
+        {
+          id: 10,
+          name: "Deal 10 (1 Zinger + 1 BBQ Club + Beef Burger + Chicken Burger + 1L Drink)",
+          cat: "Deals",
+          station: "FAST_FOOD",
+          price: 1600,
+          recipe: makeRecipe({ zc: 120, sc: 160, cbc: 100, beef: 120, mayo: 40, bun: 3 }),
+          components: [
+            { menuId: 101, qty: 1 },
+            { menuId: 506, qty: 1 },
+            { menuId: 305, qty: 1 },
+            { menuId: 301, qty: 1 },
+            { menuId: 904, qty: 1 }
+          ]
+        },
+        {
+          id: 11,
+          name: "Deal 11 (2 Zinger Burger + 2 Chest Broast + 1L Drink + Fries Salad Ketchup)",
+          cat: "Deals",
+          station: "FAST_FOOD",
+          price: 1900,
+          recipe: makeRecipe({ zc: 240, bc: 500, mayo: 40, bun: 2 }),
+          components: [
+            { menuId: 101, qty: 2 },
+            { menuId: 514, qty: 2 },
+            { menuId: 904, qty: 1 },
+            { menuId: 604, qty: 1 },
+            { menuId: 907, qty: 1 }
+          ]
+        },
+        {
+          id: 12,
+          name: "Deal 12 (1 Full Broast + 4 Zinger Burger + 1.5L Drink + Fries Salad Ketchup)",
+          cat: "Deals",
+          station: "FAST_FOOD",
+          price: 3200,
+          recipe: makeRecipe({ zc: 480, bc: 1000, mayo: 80, bun: 4, fries: 150 }),
+          components: [
+            { menuId: 534, qty: 1 },
+            { menuId: 101, qty: 4 },
+            { menuId: 905, qty: 1 },
+            { menuId: 604, qty: 1 },
+            { menuId: 907, qty: 1 }
+          ]
+        },
+        {
+          id: 13,
+          name: "Deal 13 (1 Tikka Leg + 1 Reshmi Kabab + 2 Chapati 1 Paratha + Salad Raita)",
+          cat: "Deals",
+          station: "BBQ",
+          price: 900,
+          recipe: makeRecipe({ tc: 220, gc: 220, cream: 25, par: 3 }),
+          components: [
+            { menuId: 202, qty: 1 },
+            { menuId: 219, qty: 1 },
+            { menuId: 1015, qty: 2 },
+            { menuId: 1016, qty: 1 },
+            { menuId: 907, qty: 1 },
+            { menuId: 908, qty: 1 }
+          ]
+        },
+        {
+          id: 14,
+          name: "Deal 14 (1 Malai Boti + 1 Beef Boti Plate + 2 Chapati 2 Paratha + Salad Raita)",
+          cat: "Deals",
+          station: "BBQ",
+          price: 930,
+          recipe: makeRecipe({ gc: 240, beef: 240, cream: 30, par: 4 }),
+          components: [
+            { menuId: 215, qty: 1 },
+            { menuId: 214, qty: 1 },
+            { menuId: 1015, qty: 2 },
+            { menuId: 1016, qty: 2 },
+            { menuId: 907, qty: 1 },
+            { menuId: 908, qty: 1 }
+          ]
+        },
+        {
+          id: 15,
+          name: "Deal 15 (1 Malai Tikka Leg + 1 Beef Seekh Kabab + 2 Paratha 3 Chapati)",
+          cat: "Deals",
+          station: "BBQ",
+          price: 990,
+          recipe: makeRecipe({ tc: 220, beef: 220, cream: 30, par: 5 }),
+          components: [
+            { menuId: 208, qty: 1 },
+            { menuId: 217, qty: 1 },
+            { menuId: 1016, qty: 2 },
+            { menuId: 1015, qty: 3 }
+          ]
+        },
+        {
+          id: 16,
+          name: "Deal 16 (1 Bihari Tikka Leg + 1 Gola Kabab + 1 Chicken Boti + 2 Paratha 4 Chapati)",
+          cat: "Deals",
+          station: "BBQ",
+          price: 1400,
+          recipe: makeRecipe({ tc: 220, gc: 240, beef: 220, par: 6 }),
+          components: [
+            { menuId: 206, qty: 1 },
+            { menuId: 218, qty: 1 },
+            { menuId: 213, qty: 1 },
+            { menuId: 1016, qty: 2 },
+            { menuId: 1015, qty: 4 }
+          ]
+        },
+        {
+          id: 17,
+          name: "Deal 17 (1 Turkish Kabab + 1 Gola Kabab + 1 Paratha 2 Chapati + Salad Raita)",
+          cat: "Deals",
+          station: "BBQ",
+          price: 1100,
+          recipe: makeRecipe({ beef: 460, par: 3 }),
+          components: [
+            { menuId: 220, qty: 1 },
+            { menuId: 218, qty: 1 },
+            { menuId: 1016, qty: 1 },
+            { menuId: 1015, qty: 2 },
+            { menuId: 907, qty: 1 },
+            { menuId: 908, qty: 1 }
+          ]
+        },
+        {
+          id: 18,
+          name: "Deal 18 (Malai Boti + Reshmi Kabab + Beef Seekh + Beef Boti + 6 Chapati 3 Paratha)",
+          cat: "Deals",
+          station: "BBQ",
+          price: 1800,
+          recipe: makeRecipe({ gc: 460, beef: 460, cream: 50, par: 9 }),
+          components: [
+            { menuId: 215, qty: 1 },
+            { menuId: 219, qty: 1 },
+            { menuId: 217, qty: 1 },
+            { menuId: 214, qty: 1 },
+            { menuId: 1015, qty: 6 },
+            { menuId: 1016, qty: 3 }
+          ]
+        }
       ];
 
       const DEFAULT_CLIENTS = [
@@ -1995,7 +2297,7 @@
       function ordersKey() { return "bfc_3r_orders_" + getActiveClient().id; }
       function onlineCustKey() { return "bfc_3r_online_cust_" + getActiveClient().id; }
       function dayClosingsKey() { return "bfc_3r_day_closings_" + getActiveClient().id; }
-      function menuKey() { return "bfc_3r_menu_v10_" + getActiveClient().id; }
+      function menuKey() { return "bfc_3r_menu_v11_" + getActiveClient().id; }
       function openDayDateKey() { return "bfc_3r_open_day_date_" + getActiveClient().id; }
       function activeShiftKey() { return "bfc_3r_active_shift_" + getActiveClient().id; }
       function stockCarryKey() { return "bfc_3r_stock_carry_" + getActiveClient().id; }
@@ -2113,11 +2415,15 @@
       function getMenuItems() {
         const raw = JSON.parse(localStorage.getItem(menuKey()) || "null");
         const list = Array.isArray(raw) && raw.length ? raw : DEFAULT_MENU_ITEMS;
-        return list.map((m) => ({
-          ...m,
-          cat: normalizeCategoryName(m.cat),
-          station: m.station === "BBQ" ? "BBQ" : "FAST_FOOD"
-        }));
+        return list.map((m) => {
+          const defMatch = DEFAULT_MENU_ITEMS.find((d) => String(d.id) === String(m.id));
+          return {
+            ...m,
+            cat: normalizeCategoryName(m.cat),
+            station: m.station === "BBQ" ? "BBQ" : "FAST_FOOD",
+            components: Array.isArray(m.components) && m.components.length ? m.components : (defMatch && defMatch.components ? defMatch.components : undefined)
+          };
+        });
       }
 
       function setMenuItemsLocal(v) {
@@ -2733,14 +3039,44 @@
       function formatRs(n) { return "Rs. " + Number(n || 0).toLocaleString(); }
       function normalizePhone(raw) { return String(raw || "").replace(/[^0-9+]/g, "").trim(); }
 
-      function getStationCountsFromOrders(orders) {
+      function expandDealUnits(orderItems) {
         const menuList = getMenuItems();
+        const expanded = [];
+
+        (orderItems || []).forEach((it) => {
+          const menuObj = menuList.find((m) => String(m.id) === String(it.id)) || it;
+          const q = Number(it.qty || 1);
+          const itemCat = normalizeCategoryName(menuObj.cat || "General");
+
+          if (itemCat === "Deals" && Array.isArray(menuObj.components) && menuObj.components.length) {
+            const totalBasePrice = menuObj.components.reduce((sum, c) => {
+              const subM = menuList.find((x) => String(x.id) === String(c.menuId));
+              return sum + (subM ? Number(subM.price || 0) * Number(c.qty || 1) : 0);
+            }, 0);
+            const dealTotalRev = Number(menuObj.price || it.price || 0) * q;
+
+            menuObj.components.forEach((c) => {
+              const subM = menuList.find((x) => String(x.id) === String(c.menuId));
+              if (!subM) return;
+              const subQty = Number(c.qty || 1) * q;
+              const subBase = Number(subM.price || 0) * Number(c.qty || 1);
+              const subRev = totalBasePrice > 0 ? (dealTotalRev * (subBase / totalBasePrice)) : 0;
+              expanded.push({ menuObj: subM, qty: subQty, revenue: subRev });
+            });
+          } else {
+            const lineRev = Number(it.price || menuObj.price || 0) * q;
+            expanded.push({ menuObj, qty: q, revenue: lineRev });
+          }
+        });
+
+        return expanded;
+      }
+
+      function getStationCountsFromOrders(orders) {
         let fastFoodQty = 0, fastFoodSale = 0, bbqQty = 0, bbqSale = 0, fryQty = 0, frySale = 0, parathaQty = 0, parathaSale = 0;
         (orders || []).forEach((o) => {
-          (o.items || []).forEach((it) => {
-            const m = menuList.find((x) => String(x.id) === String(it.id)) || it;
-            const q = Number(it.qty || 1);
-            const lineAmt = Number(it.price || 0) * q;
+          const units = expandDealUnits(o.items || []);
+          units.forEach(({ menuObj: m, qty: q, revenue: lineAmt }) => {
             const cat = normalizeCategoryName(m.cat);
             const st = (m.station || "FAST_FOOD") === "BBQ" ? "BBQ" : "FAST_FOOD";
 
@@ -3505,48 +3841,62 @@
         const parathaBroken = {};
         const fastFoodBroken = {};
         const bbqBroken = {};
-        const menuList = getMenuItems();
+        const fastFoodMaterialsTotal = {};
+        const units = expandDealUnits(items);
 
-        function addRow(targetMap, keyName, catName, qty, revenue) {
+        function addRowWithMats(targetMap, keyName, catName, qty, revenue, recMap) {
           if (!targetMap[keyName]) {
-            targetMap[keyName] = { name: keyName, cat: catName, qty: 0, revenue: 0 };
+            targetMap[keyName] = { name: keyName, cat: catName, qty: 0, revenue: 0, materials: {} };
           }
           targetMap[keyName].qty += qty;
           targetMap[keyName].revenue += revenue;
+          Object.entries(recMap || {}).forEach(([ing, val]) => {
+            targetMap[keyName].materials[ing] = (targetMap[keyName].materials[ing] || 0) + Number(val || 0) * qty;
+          });
         }
 
-        items.forEach((it) => {
-          const menuObj = menuList.find((m) => String(m.id) === String(it.id)) || it;
-          const q = Number(it.qty || 1);
-          const lineRev = Number(menuObj.price || 0) * q;
+        function addFastFoodMaterials(recMap, qty) {
+          Object.entries(recMap || {}).forEach(([ing, val]) => {
+            if (ing === "Paratha / Puri (pcs)" || ing === "Shami Kabab (pcs)") return;
+            fastFoodMaterialsTotal[ing] = (fastFoodMaterialsTotal[ing] || 0) + Number(val || 0) * qty;
+          });
+        }
+
+        units.forEach(({ menuObj, qty: q, revenue: lineRev }) => {
           const itemCat = normalizeCategoryName(menuObj.cat || "General");
           const rec = menuObj.recipe || {};
 
           if (isFryCategory(itemCat)) {
-            addRow(fryBroken, menuObj.name, itemCat, q, lineRev);
+            addRowWithMats(fryBroken, menuObj.name, itemCat, q, lineRev, rec);
           } else if (isParathaCategory(itemCat)) {
-            addRow(parathaBroken, menuObj.name, itemCat, q, lineRev);
+            addRowWithMats(parathaBroken, menuObj.name, itemCat, q, lineRev, rec);
           } else if (isShamiRollItem(menuObj)) {
             const pQty = Number(rec["Paratha / Puri (pcs)"] || 1) * q;
             const sQty = Number(rec["Shami Kabab (pcs)"] || 1) * q;
-            addRow(fryBroken, "Shami Kabab", "Fry", sQty, lineRev);
-            addRow(parathaBroken, "Roll Paratha / Puri", "Paratha", pQty, 0);
+            addRowWithMats(fryBroken, "Shami Kabab", "Fry", sQty, lineRev, { "Shami Kabab (pcs)": 1 });
+            addRowWithMats(parathaBroken, "Roll Paratha / Puri", "Paratha", pQty, 0, { "Paratha / Puri (pcs)": 1 });
           } else if (isRollItem(menuObj)) {
+            const ffOnlyRec = {};
+            Object.entries(rec).forEach(([k, v]) => {
+              if (k !== "Paratha / Puri (pcs)") ffOnlyRec[k] = v;
+            });
             if ((menuObj.station || "FAST_FOOD") === "BBQ") {
-              addRow(bbqBroken, menuObj.name, itemCat, q, lineRev);
+              addRowWithMats(bbqBroken, menuObj.name, itemCat, q, lineRev, ffOnlyRec);
             } else {
-              addRow(fastFoodBroken, menuObj.name, itemCat, q, lineRev);
+              addRowWithMats(fastFoodBroken, menuObj.name, itemCat, q, lineRev, ffOnlyRec);
+              addFastFoodMaterials(ffOnlyRec, q);
             }
-            const pQty = Number(rec["Paratha / Puri (pcs)"] || rec["Bun / Paratha (pcs)"] || 1) * q;
-            addRow(parathaBroken, "Roll Paratha / Puri", "Paratha", pQty, 0);
+            const pQty = Number(rec["Paratha / Puri (pcs)"] || 1) * q;
+            addRowWithMats(parathaBroken, "Roll Paratha / Puri", "Paratha", pQty, 0, { "Paratha / Puri (pcs)": 1 });
           } else if ((menuObj.station || "FAST_FOOD") === "BBQ") {
-            addRow(bbqBroken, menuObj.name, itemCat, q, lineRev);
+            addRowWithMats(bbqBroken, menuObj.name, itemCat, q, lineRev, rec);
           } else {
-            addRow(fastFoodBroken, menuObj.name, itemCat, q, lineRev);
+            addRowWithMats(fastFoodBroken, menuObj.name, itemCat, q, lineRev, rec);
+            addFastFoodMaterials(rec, q);
           }
         });
 
-        return { fryBroken, parathaBroken, fastFoodBroken, bbqBroken };
+        return { fryBroken, parathaBroken, fastFoodBroken, bbqBroken, fastFoodMaterialsTotal };
       }
 
       function buildTextPreview(order, mode) {
@@ -3765,17 +4115,48 @@
         }).join("");
       }
 
-      function mergeRowMap(targetMap, sourceMap) {
+      function mergeRowMapWithMats(targetMap, sourceMap) {
         Object.values(sourceMap || {}).forEach((b) => {
           if (!targetMap[b.name]) {
-            targetMap[b.name] = { name: b.name, cat: b.cat, qty: 0, revenue: 0 };
+            targetMap[b.name] = { name: b.name, cat: b.cat, qty: 0, revenue: 0, materials: {} };
           }
           targetMap[b.name].qty += b.qty;
           targetMap[b.name].revenue += b.revenue;
+          Object.entries(b.materials || {}).forEach(([ing, val]) => {
+            targetMap[b.name].materials[ing] = (targetMap[b.name].materials[ing] || 0) + Number(val || 0);
+          });
         });
       }
 
-      function renderSectionSoldBody(bodyId, mapObj, filterText, emptyText) {
+      function renderSectionWithMatsBody(bodyId, mapObj, filterText, emptyText) {
+        const body = document.getElementById(bodyId);
+        if (!body) return;
+        const q = String(filterText || "").trim().toLowerCase();
+        const rows = Object.values(mapObj || {}).filter((x) => {
+          if (!q) return true;
+          const matsStr = Object.keys(x.materials || {}).join(" ").toLowerCase();
+          return x.name.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q) || matsStr.includes(q);
+        });
+        body.innerHTML = rows.length
+          ? rows.map((x) => {
+              const matEntries = Object.entries(x.materials || {}).filter(([, val]) => Number(val) > 0);
+              const matsHtml = matEntries.length
+                ? matEntries.map(([k, v]) => `<span class="mat-pill">${k}: <strong>${Math.round(v)}</strong></span>`).join("")
+                : '<span style="color:var(--muted);">No raw material</span>';
+              return `
+                <tr>
+                  <td><strong>${x.name}</strong></td>
+                  <td>${x.cat}</td>
+                  <td><strong>${x.qty}</strong></td>
+                  <td style="white-space:normal; min-width:210px;">${matsHtml}</td>
+                  <td>${formatRs(Math.round(x.revenue))}</td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr><td colspan="5" style="color:var(--muted);">${emptyText}</td></tr>`;
+      }
+
+      function renderFastFoodCleanBody(bodyId, mapObj, filterText, emptyText) {
         const body = document.getElementById(bodyId);
         if (!body) return;
         const q = String(filterText || "").trim().toLowerCase();
@@ -3801,14 +4182,26 @@
         const orders = getOrders();
         const stats = getSetupStatsFromOrders(orders);
         const allFry = {}, allParatha = {}, allFastFood = {}, allBbq = {};
+        const totalFfMats = {};
 
         orders.forEach((o) => {
           const exp = explodeOrderItems(o.items || []);
-          mergeRowMap(allFry, exp.fryBroken);
-          mergeRowMap(allParatha, exp.parathaBroken);
-          mergeRowMap(allFastFood, exp.fastFoodBroken);
-          mergeRowMap(allBbq, exp.bbqBroken);
+          mergeRowMapWithMats(allFry, exp.fryBroken);
+          mergeRowMapWithMats(allParatha, exp.parathaBroken);
+          mergeRowMapWithMats(allFastFood, exp.fastFoodBroken);
+          mergeRowMapWithMats(allBbq, exp.bbqBroken);
+          Object.entries(exp.fastFoodMaterialsTotal || {}).forEach(([k, v]) => {
+            totalFfMats[k] = (totalFfMats[k] || 0) + Number(v || 0);
+          });
         });
+
+        const ffUseGrid = document.getElementById("purFastFoodUseSummaryGrid");
+        if (ffUseGrid) {
+          const entries = Object.entries(totalFfMats).filter(([, v]) => Number(v) > 0);
+          ffUseGrid.innerHTML = entries.length
+            ? entries.map(([k, v]) => `<div class="ff-use-chip">${k}:<strong>${Math.round(v)}</strong></div>`).join("")
+            : '<span style="color:var(--muted); font-size:0.8rem;">Abhi koi Fast Food material use nahi hua.</span>';
+        }
 
         const stCounts = getStationCountsFromOrders(orders);
         document.getElementById("purEveningSale").textContent = formatRs(stats.eveningSale);
@@ -3865,10 +4258,10 @@
             }).join("")
           : '<tr><td colspan="9" style="color:var(--muted);">Is shift mein abhi koi order record nahi hai.</td></tr>';
 
-        renderSectionSoldBody("purFastFoodBrokenBody", allFastFood, document.getElementById("purFastFoodFilter").value, "Koi Fast Food sale nahi.");
-        renderSectionSoldBody("purBbqBrokenBody", allBbq, document.getElementById("purBbqFilter").value, "Koi BBQ sale nahi.");
-        renderSectionSoldBody("purFryBrokenBody", allFry, document.getElementById("purFryFilter").value, "Koi Fry sale nahi.");
-        renderSectionSoldBody("purParathaBrokenBody", allParatha, document.getElementById("purParathaFilter").value, "Koi Paratha / roll sale nahi.");
+        renderFastFoodCleanBody("purFastFoodBrokenBody", allFastFood, document.getElementById("purFastFoodFilter").value, "Koi Fast Food sale nahi.");
+        renderSectionWithMatsBody("purBbqBrokenBody", allBbq, document.getElementById("purBbqFilter").value, "Koi BBQ sale nahi.");
+        renderSectionWithMatsBody("purFryBrokenBody", allFry, document.getElementById("purFryFilter").value, "Koi Fry sale nahi.");
+        renderSectionWithMatsBody("purParathaBrokenBody", allParatha, document.getElementById("purParathaFilter").value, "Koi Paratha / roll sale nahi.");
 
         const allClosings = getDayClosings();
         const mFilter = String(document.getElementById("monthlyFilterInput").value || "").trim();
@@ -4080,118 +4473,62 @@
 
         const loadKotBtn = e.target.closest(".load-kot-btn");
         if (loadKotBtn) {
-          const found = getPortalOrders().find((o) => String(o.id) === String(loadKotBtn.getAttribute("data-id")));
+          const found = getPortalOrders().find((x) => String(x.id) === String(loadKotBtn.getAttribute("data-id")));
           if (found) updateAllPreviews(found);
           return;
         }
 
         const kitchenReprintBtn = e.target.closest(".kitchen-reprint-btn");
         if (kitchenReprintBtn) {
-          const found = getPortalOrders().find((o) => String(o.id) === String(kitchenReprintBtn.getAttribute("data-id")));
-          if (found) {
-            updateAllPreviews(found);
-            if (normalizeOrderSetup(found) === "FAMILY") {
-              printKitchenSlipsOnly(found);
-            } else {
-              enqueueAutoPrintOrderSlips(found);
-            }
-          }
+          const found = getPortalOrders().find((x) => String(x.id) === String(kitchenReprintBtn.getAttribute("data-id")));
+          if (found) { updateAllPreviews(found); printKitchenSlipsOnly(found); }
           return;
         }
 
-        const customerBillBtn = e.target.closest(".customer-bill-btn");
-        if (customerBillBtn) {
-          const found = getPortalOrders().find((o) => String(o.id) === String(customerBillBtn.getAttribute("data-id")));
-          if (found) {
-            updateAllPreviews(found);
-            printSingleSlipNow(found, "FULL");
-          }
+        const custBillBtn = e.target.closest(".customer-bill-btn");
+        if (custBillBtn) {
+          const found = getPortalOrders().find((x) => String(x.id) === String(custBillBtn.getAttribute("data-id")));
+          if (found) { updateAllPreviews(found); printSingleSlipNow(found, "FULL"); }
           return;
         }
 
-        const subBtn = e.target.closest(".toggle-sub-btn");
-        if (subBtn) {
-          const c = clients.find((x) => x.id === subBtn.getAttribute("data-id"));
-          if (c) {
-            c.status = isBlocked(c) ? "ACTIVE" : "LOCKED";
-            if (c.status === "ACTIVE" && (!c.expiry || c.expiry < CURRENT_SYSTEM_DATE)) {
-              c.expiry = nextCalendarDayIso(nextCalendarDayIso(nextCalendarDayIso(CURRENT_SYSTEM_DATE)));
-            }
-            saveClientsLocal(); pushBranchStateToCloud(); renderClientSelect(); renderSellerAdmin();
-          }
+        const toggleBtn = e.target.closest(".toggle-sub-btn");
+        if (toggleBtn) {
+          const c = clients.find((x) => x.id === toggleBtn.getAttribute("data-id"));
+          if (c) { c.status = isBlocked(c) ? "ACTIVE" : "LOCKED"; if (c.status === "ACTIVE" && c.expiry < CURRENT_SYSTEM_DATE) c.expiry = "2027-02-05"; saveClientsLocal(); pushBranchStateToCloud(); renderClientSelect(); renderSellerAdmin(); applyPortalAccess(); }
           return;
         }
 
         const add30Btn = e.target.closest(".add-30-btn");
         if (add30Btn) {
           const c = clients.find((x) => x.id === add30Btn.getAttribute("data-id"));
-          if (c) {
-            const baseStr = (c.expiry && c.expiry >= CURRENT_SYSTEM_DATE) ? c.expiry : CURRENT_SYSTEM_DATE;
-            const parts = baseStr.split("-").map(Number);
-            const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + 30));
-            c.expiry = formatIsoDate(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
-            c.status = "ACTIVE";
-            saveClientsLocal(); pushBranchStateToCloud(); renderClientSelect(); renderSellerAdmin();
-          }
+          if (c) { const d = new Date((c.expiry > CURRENT_SYSTEM_DATE ? c.expiry : CURRENT_SYSTEM_DATE) + "T00:00:00"); d.setDate(d.getDate() + 30); c.expiry = d.toISOString().slice(0, 10); c.status = "ACTIVE"; saveClientsLocal(); pushBranchStateToCloud(); renderClientSelect(); renderSellerAdmin(); applyPortalAccess(); }
           return;
         }
 
         const delClientBtn = e.target.closest(".del-client-btn");
-        if (delClientBtn) deleteCustomerById(delClientBtn.getAttribute("data-id"));
+        if (delClientBtn) { deleteCustomerById(delClientBtn.getAttribute("data-id")); return; }
       });
-
-      document.getElementById("btnUseGpsLoc").addEventListener("click", () => {
-        if (!navigator.geolocation) return;
-        navigator.geolocation.getCurrentPosition((pos) => {
-          const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
-          document.getElementById("onlineMapLinkInput").value = `https://www.google.com/maps?q=${lat},${lng}`;
-          const addrEl = document.getElementById("onlineAddressInput");
-          if (!addrEl.value.trim()) addrEl.value = `GPS Pin (${lat}, ${lng})`;
-          updateOnlMeta();
-        });
-      });
-
-      document.getElementById("onlinePhoneInput").addEventListener("input", () => { handleOnlinePhoneLookup(true); updateOnlMeta(); });
-      document.getElementById("onlineAddressInput").addEventListener("input", updateOnlMeta);
-      document.getElementById("onlineDeliveryInput").addEventListener("input", updateOnlMeta);
-      document.getElementById("onlineMapLinkInput").addEventListener("input", updateOnlMeta);
-      document.getElementById("onlWaiterInput").addEventListener("input", updateOnlMeta);
-      document.getElementById("onlOrderNoteInput").addEventListener("input", updateOnlMeta);
-      document.getElementById("onlinePortalSearch").addEventListener("input", renderOnlineCustomersPortal);
 
       document.getElementById("btnPurDeleteAllOrders").addEventListener("click", deleteAllOrdersForBranch);
-      document.getElementById("btnQuickAddCustomer").addEventListener("click", () => document.getElementById("quickCustomerSection").classList.toggle("hidden"));
-      document.getElementById("btnCloseQuickCustomer").addEventListener("click", () => document.getElementById("quickCustomerSection").classList.add("hidden"));
-      document.getElementById("btnQuickDelCustomer").addEventListener("click", () => deleteCustomerById(activeClientId));
+      document.getElementById("btnWipeActiveBranchData").addEventListener("click", deleteAllOrdersForBranch);
 
+      document.getElementById("btnQuickAddCustomer").addEventListener("click", () => {
+        if (activePortal !== "SELLER") return;
+        document.getElementById("quickCustomerSection").classList.toggle("hidden");
+        document.getElementById("quickCustExpiry").value = "2027-02-05";
+      });
+      document.getElementById("btnCloseQuickCustomer").addEventListener("click", () => document.getElementById("quickCustomerSection").classList.add("hidden"));
       document.getElementById("quickAddCustomerForm").addEventListener("submit", (e) => {
         e.preventDefault();
-        const created = createCustomerRecord(
-          document.getElementById("quickCustName").value,
-          document.getElementById("quickCustPlan").value,
-          document.getElementById("quickCustFee").value,
-          document.getElementById("quickCustExpiry").value,
-          "ACTIVE"
-        );
-        if (created) { e.target.reset(); document.getElementById("quickCustomerSection").classList.add("hidden"); }
+        if (activePortal !== "SELLER") return;
+        createCustomerRecord(document.getElementById("quickCustName").value, document.getElementById("quickCustPlan").value, document.getElementById("quickCustFee").value, document.getElementById("quickCustExpiry").value, "ACTIVE");
+        e.target.reset();
+        document.getElementById("quickCustomerSection").classList.add("hidden");
       });
-
-      document.getElementById("btnWipeActiveBranchData").addEventListener("click", () => {
-        if (!confirm("Reset current branch data to ZERO?")) return;
-        setOrdersLocal([]); setOnlineCustLocal([]); setDayClosingsLocal([]); setStockCarryLocal({}); setStockInEntriesLocal([]); setStockHistoryLocal([]); setActiveShift("EVENING");
-        pushBranchStateToCloud(); updateAllPreviews(null); renderOrders(); renderCounterSetupSummary(); renderPurchaserAmounts(); renderOnlineCustomersPortal(); renderStockPortal(); renderSellerAdmin();
-      });
-
-      document.getElementById("addClientForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const created = createCustomerRecord(
-          document.getElementById("newClientName").value,
-          document.getElementById("newClientPlan").value,
-          document.getElementById("newClientFee").value,
-          document.getElementById("newClientExpiry").value,
-          document.getElementById("newClientStatus").value
-        );
-        if (created) e.target.reset();
+      document.getElementById("btnQuickDelCustomer").addEventListener("click", () => {
+        if (activePortal !== "SELLER") return;
+        deleteCustomerById(activeClientId);
       });
 
       document.getElementById("clientSelect").addEventListener("change", (e) => {
@@ -4199,50 +4536,62 @@
         saveClientsLocal(); syncUrlState();
         famCart = []; cashCart = []; onlCart = [];
         renderCart("FAM"); renderCart("CASH"); renderCart("ONL");
-        refreshAllMenus(); updateAllPreviews(getPortalOrders()[0] || null); applyPortalAccess(); pullBranchStateFromCloud();
+        updateAllPreviews(getPortalOrders()[0] || null);
+        applyPortalAccess(); pullBranchStateFromCloud();
       });
-
-      document.getElementById("btnFamPlaceOrder").addEventListener("click", () => placeOrderFrom("FAM"));
-      document.getElementById("btnCashPlaceOrder").addEventListener("click", () => placeOrderFrom("CASH"));
-      document.getElementById("btnOnlPlaceOrder").addEventListener("click", () => placeOrderFrom("ONL"));
-
-      document.getElementById("btnFamClearCart").addEventListener("click", () => { famCart = []; renderCart("FAM"); });
-      document.getElementById("btnCashClearCart").addEventListener("click", () => { cashCart = []; renderCart("CASH"); });
-      document.getElementById("btnOnlClearCart").addEventListener("click", () => { onlCart = []; renderCart("ONL"); });
 
       document.getElementById("famWaiterInput").addEventListener("input", updateFamMeta);
       document.getElementById("famOrderNoteInput").addEventListener("input", updateFamMeta);
+      document.getElementById("btnFamPlaceOrder").addEventListener("click", () => placeOrderFrom("FAM"));
+      document.getElementById("btnFamClearCart").addEventListener("click", () => { famCart = []; renderCart("FAM"); });
+      document.getElementById("btnPrintKitchenOnlyFam").addEventListener("click", () => printKitchenSlipsOnly(latestOrder || getPortalOrders()[0]));
+      document.getElementById("btnPrintFullBill").addEventListener("click", () => printSingleSlipNow(latestOrder || getPortalOrders()[0], "FULL"));
+
       document.getElementById("cashCustomerInput").addEventListener("input", updateCashMeta);
       document.getElementById("cashStaffInput").addEventListener("input", updateCashMeta);
       document.getElementById("cashOrderNoteInput").addEventListener("input", updateCashMeta);
+      document.getElementById("btnCashPlaceOrder").addEventListener("click", () => placeOrderFrom("CASH"));
+      document.getElementById("btnCashClearCart").addEventListener("click", () => { cashCart = []; renderCart("CASH"); });
+      document.getElementById("btnPrintCombinedCash").addEventListener("click", () => enqueueAutoPrintOrderSlips(latestOrder || getPortalOrders()[0]));
+      document.getElementById("btnPrintFullBillCash").addEventListener("click", () => printSingleSlipNow(latestOrder || getPortalOrders()[0], "FULL"));
 
-      const btnKitFam = document.getElementById("btnPrintKitchenOnlyFam");
-      if (btnKitFam) btnKitFam.addEventListener("click", () => printKitchenSlipsOnly(latestOrder || getPortalOrders()[0]));
+      document.getElementById("onlinePhoneInput").addEventListener("input", () => { handleOnlinePhoneLookup(false); updateOnlMeta(); });
+      document.getElementById("onlinePhoneInput").addEventListener("blur", () => { handleOnlinePhoneLookup(true); updateOnlMeta(); });
+      document.getElementById("onlineAddressInput").addEventListener("input", updateOnlMeta);
+      document.getElementById("onlineDeliveryInput").addEventListener("input", updateOnlMeta);
+      document.getElementById("onlWaiterInput").addEventListener("input", updateOnlMeta);
+      document.getElementById("onlOrderNoteInput").addEventListener("input", updateOnlMeta);
+      document.getElementById("onlinePortalSearch").addEventListener("input", renderOnlineCustomersPortal);
+      document.getElementById("btnOnlPlaceOrder").addEventListener("click", () => placeOrderFrom("ONL"));
+      document.getElementById("btnOnlClearCart").addEventListener("click", () => { onlCart = []; renderCart("ONL"); });
+      document.getElementById("btnPrintCombinedOnl").addEventListener("click", () => enqueueAutoPrintOrderSlips(latestOrder || getPortalOrders()[0]));
+      document.getElementById("btnPrintFullBillOnl").addEventListener("click", () => printSingleSlipNow(latestOrder || getPortalOrders()[0], "FULL"));
 
-      ["btnPrintCombinedCash", "btnPrintCombinedOnl"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener("click", () => enqueueAutoPrintOrderSlips(latestOrder || getPortalOrders()[0]));
+      document.getElementById("btnUseGpsLoc").addEventListener("click", () => {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition((pos) => {
+          const coords = pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6);
+          document.getElementById("onlineMapLinkInput").value = "https://www.google.com/maps?q=" + coords;
+          if (!document.getElementById("onlineAddressInput").value.trim()) document.getElementById("onlineAddressInput").value = "GPS Pin: " + coords;
+          updateOnlMeta();
+        });
       });
-      ["btnPrintFullBill", "btnPrintFullBillCash", "btnPrintFullBillOnl"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener("click", () => printSingleSlipNow(latestOrder || getPortalOrders()[0], "FULL"));
+
+      document.getElementById("addClientForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (activePortal !== "SELLER") return;
+        createCustomerRecord(document.getElementById("newClientName").value, document.getElementById("newClientPlan").value, document.getElementById("newClientFee").value, document.getElementById("newClientExpiry").value, document.getElementById("newClientStatus").value);
+        e.target.reset();
       });
 
-      const initialOpenDay = getOpenDayDate();
-      document.getElementById("newClientExpiry").value = "2027-01-10";
-      document.getElementById("quickCustExpiry").value = "2027-01-10";
-      document.getElementById("monthlyFilterInput").value = initialOpenDay.slice(0, 7);
-
+      saveClientsLocal();
       renderClientSelect();
       initTables();
-      renderSidebarCategories();
-      refreshAllMenus();
-      renderCart("FAM");
-      renderCart("CASH");
-      renderCart("ONL");
       updateFamMeta();
       updateCashMeta();
       updateOnlMeta();
+      renderSidebarCategories();
+      refreshAllMenus();
       applyPortalAccess();
       pullBranchStateFromCloud();
       subscribeRealtime();
