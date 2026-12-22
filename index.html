@@ -598,6 +598,50 @@
         font-family: Arial, Helvetica, sans-serif;
         padding: 4px 6px;
       }
+      body.print-a4-pdf #order-receipt {
+        padding: 18px 22px;
+      }
+      .pdf-a4-sheet {
+        width: 100%;
+        max-width: 780px;
+        margin: 0 auto;
+        color: #000;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      .pdf-a4-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #000;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+      .pdf-a4-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .pdf-a4-box {
+        border: 1px solid #333;
+        padding: 8px 10px;
+        border-radius: 6px;
+      }
+      .pdf-a4-box small { display: block; font-size: 11px; color: #333; }
+      .pdf-a4-box strong { font-size: 15px; }
+      .pdf-a4-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 14px;
+        font-size: 12px;
+      }
+      .pdf-a4-table th, .pdf-a4-table td {
+        border: 1px solid #444;
+        padding: 5px 7px;
+        text-align: left;
+      }
+      .pdf-a4-table th { background: #f1f5f9 !important; }
       .t-slip {
         width: 100%;
         max-width: 300px;
@@ -740,6 +784,16 @@
           <button class="btn-soft rm-btn" id="btnQuickAddCustomer" style="flex:1;" type="button">+ Client</button>
           <button class="btn-del rm-btn" id="btnQuickDelCustomer" type="button">Del</button>
         </div>
+      </div>
+
+      <div class="side-block">
+        <span class="side-title">Backup & Daily PDF</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-soft rm-btn" id="btnExportBackupJson" style="flex:1;" type="button">Backup JSON</button>
+          <button class="btn-soft rm-btn" id="btnImportBackupJson" style="flex:1;" type="button">Restore</button>
+        </div>
+        <button class="btn-ok rm-btn" id="btnSaveDailyPdf" type="button">Save Daily PDF (Laptop)</button>
+        <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" />
       </div>
 
       <div id="sidebarTablesBlock" class="side-block" style="border-bottom:none;">
@@ -938,7 +992,6 @@
         </div>
       </section>
 
-      <!-- PORTAL 1: FAMILY SETUP (3 SEPARATE PRINTERS: FAST FOOD, BBQ, ADMIN CUSTOMER BILL) -->
       <section id="familyPortal" class="portal-view">
         <div class="pos-workspace">
           <div class="card">
@@ -1006,7 +1059,6 @@
         </div>
       </section>
 
-      <!-- PORTAL 2: CASH COUNTER -->
       <section id="cashPortal" class="portal-view hidden">
         <div class="pos-workspace">
           <div class="card">
@@ -1071,7 +1123,6 @@
         </div>
       </section>
 
-      <!-- PORTAL 3: ONLINE ORDER DESK -->
       <section id="onlinePortal" class="portal-view hidden">
         <div class="pos-workspace">
           <div>
@@ -1681,161 +1732,24 @@
         "Cheese (qty)", "Fries (g)"
       ];
 
-      const DEAL_BREAKDOWN_MAP = {
-        1: [
-          { name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-          { name: "Chicken Mayo Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 90, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-          { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }
-        ],
-        2: [
-          { name: "BBQ Club Sandwich", cat: "Sandwich", station: "BBQ", price: 0, qty: 1, recipe: { "Sandwich Chicken (g)": 160, "Mayo (g)": 25 } },
-          { name: "Chicken Juicy Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 95, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-          { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }
-        ],
-        3: [
-          { name: "Crispy Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Sandwich Chicken (g)": 130, "Mayo (g)": 20 } },
-          { name: "Chicken Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 85, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-          { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }
-        ],
-        4: [
-          { name: "Club Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Sandwich Chicken (g)": 120, "Mayo (g)": 25 } },
-          { name: "Beef Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Beef Patty (g)": 95, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-          { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }
-        ],
-        5: [
-          { name: "Quarter Broast (Chest)", cat: "Broast", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Broast / Breast Chicken (g)": 250, "Oil / Ghee (g)": 25 } },
-          { name: "Chicken Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 85, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-          { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }
-        ],
-        6: [
-          { name: "Chicken Burger", cat: "Burger", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Chicken Burger Chicken (g)": 100, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-          { name: "Malai Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 90, "Mayo / Cream (g)": 20, "Bun (pcs)": 1 } },
-          { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }
-        ],
-        7: [
-          { name: "Beef Burger", cat: "Burger", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Beef Patty (g)": 120, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-          { name: "Crispy Drum Stick (1 Pc)", cat: "Broast", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Broast / Breast Chicken (g)": 80, "Oil / Ghee (g)": 10 } },
-          { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }
-        ],
-        8: [
-          { name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 0, qty: 2, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-          { name: "Reshmi Kabab Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 2, recipe: { "Boti / Plate Chicken (g)": 95, "Mayo / Cream (g)": 15, "Bun (pcs)": 1 } },
-          { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 120 } }
-        ],
-        9: [
-          { name: "Quarter Broast (Chest)", cat: "Broast", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Broast / Breast Chicken (g)": 250, "Oil / Ghee (g)": 25 } },
-          { name: "Club Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Sandwich Chicken (g)": 120, "Mayo (g)": 25 } },
-          { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }
-        ],
-        10: [
-          { name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-          { name: "BBQ Club Sandwich", cat: "Sandwich", station: "BBQ", price: 0, qty: 1, recipe: { "Sandwich Chicken (g)": 160, "Mayo (g)": 25 } },
-          { name: "Beef Burger", cat: "Burger", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Beef Patty (g)": 120, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-          { name: "Chicken Burger", cat: "Burger", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Chicken Burger Chicken (g)": 100, "Mayo (g)": 15, "Bun (pcs)": 1 } }
-        ],
-        11: [
-          { name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 0, qty: 2, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-          { name: "Quarter Broast (Chest)", cat: "Broast", station: "FAST_FOOD", price: 0, qty: 2, recipe: { "Broast / Breast Chicken (g)": 250, "Oil / Ghee (g)": 25 } }
-        ],
-        12: [
-          { name: "Full Broast", cat: "Broast", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Broast / Breast Chicken (g)": 1000, "Oil / Ghee (g)": 80 } },
-          { name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 0, qty: 4, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-          { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 150 } }
-        ],
-        13: [
-          { name: "Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Tikka Chicken (g)": 220, "Oil / Ghee (g)": 20 } },
-          { name: "Reshmi Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 220, "Mayo / Cream (g)": 20 } },
-          { name: "Chapati", cat: "Paratha", station: "BBQ", price: 0, qty: 2, recipe: { "Chapati (pcs)": 1 } },
-          { name: "Paratha", cat: "Paratha", station: "BBQ", price: 0, qty: 1, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } }
-        ],
-        14: [
-          { name: "Malai Boti Plate", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 240, "Mayo / Cream (g)": 30 } },
-          { name: "Beef Boti Plate", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } },
-          { name: "Chapati", cat: "Paratha", station: "BBQ", price: 0, qty: 2, recipe: { "Chapati (pcs)": 1 } },
-          { name: "Paratha", cat: "Paratha", station: "BBQ", price: 0, qty: 2, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } }
-        ],
-        15: [
-          { name: "Malai Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Tikka Chicken (g)": 220, "Mayo / Cream (g)": 30 } },
-          { name: "Beef Seekh Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } },
-          { name: "Paratha", cat: "Paratha", station: "BBQ", price: 0, qty: 2, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } },
-          { name: "Chapati", cat: "Paratha", station: "BBQ", price: 0, qty: 3, recipe: { "Chapati (pcs)": 1 } }
-        ],
-        16: [
-          { name: "Bihari Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Tikka Chicken (g)": 220, "Oil / Ghee (g)": 25 } },
-          { name: "Beef Gola Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } },
-          { name: "Chicken Boti Plate", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 240, "Oil / Ghee (g)": 20 } },
-          { name: "Paratha", cat: "Paratha", station: "BBQ", price: 0, qty: 2, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } },
-          { name: "Chapati", cat: "Paratha", station: "BBQ", price: 0, qty: 4, recipe: { "Chapati (pcs)": 1 } }
-        ],
-        17: [
-          { name: "Turkish Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } },
-          { name: "Beef Gola Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } },
-          { name: "Paratha", cat: "Paratha", station: "BBQ", price: 0, qty: 1, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } },
-          { name: "Chapati", cat: "Paratha", station: "BBQ", price: 0, qty: 2, recipe: { "Chapati (pcs)": 1 } }
-        ],
-        18: [
-          { name: "Malai Boti Plate", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 240, "Mayo / Cream (g)": 30 } },
-          { name: "Reshmi Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 220, "Mayo / Cream (g)": 20 } },
-          { name: "Beef Seekh Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } },
-          { name: "Beef Boti Plate", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } },
-          { name: "Chapati", cat: "Paratha", station: "BBQ", price: 0, qty: 6, recipe: { "Chapati (pcs)": 1 } },
-          { name: "Paratha", cat: "Paratha", station: "BBQ", price: 0, qty: 3, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } }
-        ]
-      };
-
       const DEFAULT_MENU_ITEMS = [
         { id: 101, name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 480, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Bun (pcs)": 1 } },
         { id: 102, name: "Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 520, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 103, name: "Double Cheeseburger", cat: "Zinger", station: "FAST_FOOD", price: 530, recipe: { "Zinger Burger Chicken (g)": 140, "Mayo (g)": 25, "Cheese (qty)": 2, "Bun (pcs)": 1 } },
-        { id: 104, name: "1000 Burger", cat: "Zinger", station: "FAST_FOOD", price: 520, recipe: { "Zinger Burger Chicken (g)": 130, "Mayo (g)": 25, "Bun (pcs)": 1 } },
-        { id: 105, name: "Pizza Burger", cat: "Zinger", station: "FAST_FOOD", price: 560, recipe: { "Zinger Burger Chicken (g)": 140, "Mayo (g)": 25, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 107, name: "Double Tager Burger", cat: "Zinger", station: "FAST_FOOD", price: 540, recipe: { "Zinger Burger Chicken (g)": 220, "Mayo (g)": 30, "Bun (pcs)": 1 } },
-        { id: 108, name: "Chicken Steak Burger", cat: "Zinger", station: "FAST_FOOD", price: 460, recipe: { "Zinger Burger Chicken (g)": 150, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-        { id: 109, name: "Chatkas Burger", cat: "Zinger", station: "FAST_FOOD", price: 520, recipe: { "Zinger Burger Chicken (g)": 140, "Mayo (g)": 25, "Bun (pcs)": 1 } },
-        { id: 112, name: "Chakhas Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 560, recipe: { "Zinger Burger Chicken (g)": 140, "Mayo (g)": 25, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 110, name: "Junior Burger", cat: "Zinger", station: "FAST_FOOD", price: 320, recipe: { "Zinger Burger Chicken (g)": 90, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-        { id: 113, name: "Crispy Sandwich", cat: "Zinger", station: "FAST_FOOD", price: 460, recipe: { "Zinger Burger Chicken (g)": 130, "Mayo (g)": 20 } },
-        { id: 114, name: "Crispy Club Sandwich", cat: "Zinger", station: "FAST_FOOD", price: 520, recipe: { "Zinger Burger Chicken (g)": 150, "Mayo (g)": 25 } },
         { id: 301, name: "Chicken Burger", cat: "Burger", station: "FAST_FOOD", price: 360, recipe: { "Chicken Burger Chicken (g)": 100, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-        { id: 302, name: "Cheese Burger (Chicken)", cat: "Burger", station: "FAST_FOOD", price: 420, recipe: { "Chicken Burger Chicken (g)": 100, "Mayo (g)": 15, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 303, name: "Double Tager Burger (Chicken)", cat: "Burger", station: "FAST_FOOD", price: 520, recipe: { "Chicken Burger Chicken (g)": 190, "Mayo (g)": 25, "Bun (pcs)": 1 } },
-        { id: 304, name: "Double Tager Cheese Burger", cat: "Burger", station: "FAST_FOOD", price: 560, recipe: { "Chicken Burger Chicken (g)": 190, "Mayo (g)": 25, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
         { id: 305, name: "Beef Burger", cat: "Burger", station: "FAST_FOOD", price: 370, recipe: { "Beef Patty (g)": 120, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-        { id: 306, name: "Beef Cheese Burger", cat: "Burger", station: "FAST_FOOD", price: 420, recipe: { "Beef Patty (g)": 120, "Mayo (g)": 15, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 307, name: "Beef Double Decker Burger", cat: "Burger", station: "FAST_FOOD", price: 540, recipe: { "Beef Patty (g)": 220, "Mayo (g)": 25, "Bun (pcs)": 1 } },
-        { id: 308, name: "Beef Double Decker Cheese Burger", cat: "Burger", station: "FAST_FOOD", price: 560, recipe: { "Beef Patty (g)": 220, "Mayo (g)": 25, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 309, name: "Beef Classic Burger", cat: "Burger", station: "FAST_FOOD", price: 420, recipe: { "Beef Patty (g)": 140, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-        { id: 310, name: "Beef Classic Cheese Burger", cat: "Burger", station: "FAST_FOOD", price: 460, recipe: { "Beef Patty (g)": 140, "Mayo (g)": 20, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
         { id: 501, name: "Club Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 430, recipe: { "Sandwich Chicken (g)": 120, "Mayo (g)": 25 } },
-        { id: 502, name: "Chicken Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 360, recipe: { "Sandwich Chicken (g)": 110, "Mayo (g)": 20 } },
-        { id: 503, name: "Chicken Calzone", cat: "Sandwich", station: "FAST_FOOD", price: 560, recipe: { "Sandwich Chicken (g)": 150, "Cheese (qty)": 1 } },
-        { id: 504, name: "Club Sandwich Cheese", cat: "Sandwich", station: "FAST_FOOD", price: 480, recipe: { "Sandwich Chicken (g)": 120, "Mayo (g)": 25, "Cheese (qty)": 1 } },
-        { id: 505, name: "Crispy Sandwich (Cat)", cat: "Sandwich", station: "FAST_FOOD", price: 460, recipe: { "Sandwich Chicken (g)": 130, "Mayo (g)": 20 } },
         { id: 506, name: "BBQ Club Sandwich", cat: "Sandwich", station: "BBQ", price: 470, recipe: { "Sandwich Chicken (g)": 160, "Mayo (g)": 25 } },
-        { id: 507, name: "BBQ Club Sandwich Cheese", cat: "Sandwich", station: "BBQ", price: 520, recipe: { "Sandwich Chicken (g)": 160, "Mayo (g)": 25, "Cheese (qty)": 1 } },
-        { id: 508, name: "Malai Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 490, recipe: { "Sandwich Chicken (g)": 130, "Mayo / Cream (g)": 30 } },
-        { id: 509, name: "Malai Club Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 520, recipe: { "Sandwich Chicken (g)": 140, "Mayo / Cream (g)": 30 } },
-        { id: 510, name: "Malai Club Cheese Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 540, recipe: { "Sandwich Chicken (g)": 140, "Mayo / Cream (g)": 30, "Cheese (qty)": 1 } },
-        { id: 511, name: "Crispy Club Sandwich (Cat)", cat: "Sandwich", station: "FAST_FOOD", price: 520, recipe: { "Sandwich Chicken (g)": 150, "Mayo (g)": 25 } },
-        { id: 512, name: "Special Pizza Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 620, recipe: { "Sandwich Chicken (g)": 160, "Cheese (qty)": 1 } },
-        { id: 513, name: "Creamy Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 480, recipe: { "Sandwich Chicken (g)": 140, "Mayo / Cream (g)": 35 } },
         { id: 534, name: "Full Broast", cat: "Broast", station: "FAST_FOOD", price: 1900, recipe: { "Broast / Breast Chicken (g)": 1000, "Oil / Ghee (g)": 80 } },
-        { id: 535, name: "Half Broast", cat: "Broast", station: "FAST_FOOD", price: 950, recipe: { "Broast / Breast Chicken (g)": 500, "Oil / Ghee (g)": 45 } },
-        { id: 514, name: "Quarter Broast (Chest)", cat: "Broast", station: "FAST_FOOD", price: 480, recipe: { "Broast / Breast Chicken (g)": 250, "Oil / Ghee (g)": 25 } },
-        { id: 515, name: "Quarter Broast (Leg)", cat: "Broast", station: "FAST_FOOD", price: 400, recipe: { "Broast / Breast Chicken (g)": 220, "Oil / Ghee (g)": 25 } },
         { id: 401, name: "Chicken Roll", cat: "Roll", station: "FAST_FOOD", price: 180, recipe: { "Boti / Plate Chicken (g)": 85, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-        { id: 402, name: "Chicken Mayo Roll", cat: "Roll", station: "FAST_FOOD", price: 220, recipe: { "Boti / Plate Chicken (g)": 90, "Mayo (g)": 20, "Bun (pcs)": 1 } },
         { id: 201, name: "Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 480, recipe: { "Tikka Chicken (g)": 250, "Oil / Ghee (g)": 20 } },
-        { id: 202, name: "Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 420, recipe: { "Tikka Chicken (g)": 220, "Oil / Ghee (g)": 20 } },
         { id: 213, name: "Chicken Boti Plate", cat: "BBQ", station: "BBQ", price: 430, recipe: { "Boti / Plate Chicken (g)": 240, "Oil / Ghee (g)": 20 } },
-        { id: 214, name: "Beef Boti Plate", cat: "BBQ", station: "BBQ", price: 440, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } },
         { id: 1001, name: "Chicken Fry", cat: "Fry", station: "FAST_FOOD", price: 420, recipe: { "Boti / Plate Chicken (g)": 250, "Oil / Ghee (g)": 40 } },
         { id: 701, name: "Chicken Karahi (Full)", cat: "Karahi", station: "BBQ", price: 2200, recipe: { "Karahi Chicken (g)": 1050, "Oil / Ghee (g)": 150 } },
         { id: 601, name: "Pizza (Large)", cat: "Pizza", station: "FAST_FOOD", price: 1000, recipe: { "Boti / Plate Chicken (g)": 200, "Mayo (g)": 45, "Cheese (qty)": 2 } },
         { id: 604, name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 150, recipe: { "Fries (g)": 140 } },
         { id: 1015, name: "Chapati", cat: "Paratha", station: "BBQ", price: 20, recipe: { "Chapati (pcs)": 1 } },
         { id: 1016, name: "Paratha", cat: "Paratha", station: "BBQ", price: 60, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } },
-        { id: 1, name: "Deal 01 (1 Zinger Burger + 1 Chicken Mayo Roll + Fries Salad Ketchup)", cat: "Deals", station: "FAST_FOOD", price: 630, recipe: { "Zinger Burger Chicken (g)": 120, "Boti / Plate Chicken (g)": 90, "Mayo (g)": 35, "Bun (pcs)": 2, "Fries (g)": 100 } }
+        { id: 1, name: "Deal 01 (1 Zinger Burger + 1 Chicken Mayo Roll + Fries)", cat: "Deals", station: "FAST_FOOD", price: 630, recipe: { "Zinger Burger Chicken (g)": 120, "Boti / Plate Chicken (g)": 90, "Mayo (g)": 35, "Bun (pcs)": 2, "Fries (g)": 100 } }
       ];
 
       const DEFAULT_CLIENTS = [
@@ -1851,14 +1765,7 @@
         if (low === "fries") return "Fries";
         if (low === "cold drink" || low === "cold drinks" || low === "paratha" || low === "extras") return "Paratha";
         if (low === "bbq" || low === "bbq items") return "BBQ";
-        if (low === "zinger") return "Zinger";
-        if (low === "burger" || low === "burgers") return "Burger";
-        if (low === "sandwich" || low === "sandwiches") return "Sandwich";
-        if (low === "broast" || low === "drum stick") return "Broast";
         if (low === "roll" || low === "rolls" || low === "roll items") return "Roll";
-        if (low === "karahi") return "Karahi";
-        if (low === "pizza") return "Pizza";
-        if (low === "deals" || low === "deal") return "Deals";
         return c;
       }
 
@@ -1961,6 +1868,135 @@
       function stockHistoryKey() { return "bfc_3r_stock_hist_" + getActiveClient().id; }
       function registerStateKey() { return "bfc_3r_register_" + getActiveClient().id; }
 
+      function exportBranchBackupJson() {
+        const branch = getActiveClient();
+        const payload = {
+          app: "BFC-POS",
+          exportedAt: new Date().toISOString(),
+          branchId: branch.id,
+          branchName: branch.name,
+          openDayDate: getOpenDayDate(),
+          activeShift: getActiveShift(),
+          registerState: getRegisterState(),
+          clients,
+          orders: getOrders(),
+          onlineCustomers: getOnlineCust(),
+          dayClosings: getDayClosings(),
+          menu: getMenuItems(),
+          stockCarry: getStockCarry(),
+          stockIn: getStockInEntries(),
+          stockHistory: getStockHistory()
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `BFC-Backup-${branch.id}-${getOpenDayDate()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function importBranchBackupJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const data = JSON.parse(String(reader.result || "{}"));
+            if (!data || !Array.isArray(data.orders)) {
+              alert("Invalid backup file.");
+              return;
+            }
+            if (!confirm(`Kya aap "${data.branchName || getActiveClient().name}" ka backup restore karna chahte hain?`)) return;
+            setOrdersLocal(data.orders || []);
+            if (Array.isArray(data.onlineCustomers)) setOnlineCustLocal(data.onlineCustomers);
+            if (Array.isArray(data.dayClosings)) setDayClosingsLocal(data.dayClosings);
+            if (Array.isArray(data.menu) && data.menu.length) setMenuItemsLocal(data.menu);
+            if (data.stockCarry && typeof data.stockCarry === "object") setStockCarryLocal(data.stockCarry);
+            if (Array.isArray(data.stockIn)) setStockInEntriesLocal(data.stockIn);
+            if (Array.isArray(data.stockHistory)) setStockHistoryLocal(data.stockHistory);
+            if (data.openDayDate) localStorage.setItem(openDayDateKey(), data.openDayDate);
+            if (data.activeShift) setActiveShift(data.activeShift);
+            if (data.registerState) setRegisterStateLocal(data.registerState);
+            await pushBranchStateToCloud();
+            applyPortalAccess();
+            alert("Backup restore ho gaya!");
+          } catch (_) {
+            alert("Backup file read nahi ho saki.");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function triggerA4PdfSave(reportTitle) {
+        const branch = getActiveClient();
+        const dateStr = getOpenDayDate();
+        const orders = getOrders();
+        const stats = getSetupStatsFromOrders(orders);
+        const stCounts = getStationCountsFromOrders(orders);
+        const stockRows = computeDailyStockRows().filter((r) => r.prevPending || r.stockIn || r.used || r.pending);
+        const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+        const rowsHtml = orders.length
+          ? orders.map((o) => `<tr><td>#${o.id}</td><td>${o.time || "-"}</td><td>${normalizeOrderSetup(o)}</td><td>${o.meta || "-"}</td><td>${isOrderPaid(o) ? "PAID" : "UNPAID"}</td><td>${formatRs(o.total)}</td></tr>`).join("")
+          : '<tr><td colspan="6">Aaj koi order nahi hua.</td></tr>';
+
+        const stockHtml = stockRows.length
+          ? stockRows.map((r) => `<tr><td>${r.material}</td><td>${r.prevPending}</td><td>${r.stockIn}</td><td>${r.used}</td><td><strong>${r.pending}</strong></td></tr>`).join("")
+          : '<tr><td colspan="5">Koi stock movement nahi hui.</td></tr>';
+
+        const prevTitle = document.title;
+        document.title = `BFC-${branch.id}-${dateStr}`;
+        document.body.classList.add("print-a4-pdf");
+        document.getElementById("order-receipt").innerHTML = `
+          <div class="pdf-a4-sheet">
+            <div class="pdf-a4-head">
+              <div>
+                <h2 style="font-size:19px;">${branch.name} — ${reportTitle || "Daily Closing Report"}</h2>
+                <div style="font-size:12px;">J Area Korangi No 5, Near Memon Institute Karachi • Ph: 03177123667</div>
+              </div>
+              <div style="text-align:right; font-size:12px;">
+                <div><strong>Date:</strong> ${dateStr}</div>
+                <div><strong>Time:</strong> ${nowStr}</div>
+              </div>
+            </div>
+
+            <div class="pdf-a4-grid">
+              <div class="pdf-a4-box"><small>Total Sale</small><strong>${formatRs(stats.totalSale)}</strong></div>
+              <div class="pdf-a4-box"><small>Total Orders</small><strong>${stats.totalOrders}</strong></div>
+              <div class="pdf-a4-box"><small>Paid / Unpaid</small><strong>${formatRs(stats.paidSale)} / ${formatRs(stats.unpaidSale)}</strong></div>
+              <div class="pdf-a4-box"><small>FF / BBQ Qty</small><strong>${stCounts.fastFoodQty} / ${stCounts.bbqQty}</strong></div>
+            </div>
+
+            <h3 style="font-size:14px; margin-bottom:6px;">Setup Breakdown</h3>
+            <table class="pdf-a4-table">
+              <thead><tr><th>Evening Shift</th><th>Night Shift</th><th>Family Setup</th><th>Cash Counter</th><th>Online</th></tr></thead>
+              <tbody><tr><td>${formatRs(stats.eveningSale)}</td><td>${formatRs(stats.nightSale)}</td><td>${formatRs(stats.famSale)}</td><td>${formatRs(stats.cashSale)}</td><td>${formatRs(stats.onlSale)}</td></tr></tbody>
+            </table>
+
+            <h3 style="font-size:14px; margin-bottom:6px;">Orders Ledger</h3>
+            <table class="pdf-a4-table">
+              <thead><tr><th>Invoice</th><th>Time</th><th>Setup</th><th>Details</th><th>Status</th><th>Amount</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+
+            <h3 style="font-size:14px; margin-bottom:6px;">Daily Stock Summary</h3>
+            <table class="pdf-a4-table">
+              <thead><tr><th>Material</th><th>Prev Pending</th><th>Aaj Aaya</th><th>Use Hua</th><th>Pending</th></tr></thead>
+              <tbody>${stockHtml}</tbody>
+            </table>
+          </div>
+        `;
+        setTimeout(() => {
+          window.print();
+          setTimeout(() => {
+            document.body.classList.remove("print-a4-pdf");
+            document.title = prevTitle;
+          }, 400);
+        }, 140);
+      }
+
       function getRegisterState() {
         const raw = JSON.parse(localStorage.getItem(registerStateKey()) || "null");
         if (raw && typeof raw === "object") {
@@ -2016,6 +2052,7 @@
         `;
         setRegisterStateLocal({ isOpen: false, openingCash: 0, openedAt: "" });
         renderRegisterStatus();
+        document.body.classList.remove("print-a4-pdf");
         document.getElementById("order-receipt").innerHTML = html;
         setTimeout(() => { window.print(); }, 120);
       }
@@ -2310,6 +2347,7 @@
           if (fbEl) fbEl.textContent = `${mode === "BBQ" ? "BBQ" : "Fast Food"} ka koi item is order mein nahi hai.`;
           return;
         }
+        document.body.classList.remove("print-a4-pdf");
         document.getElementById("order-receipt").innerHTML = html;
         if (fbEl) fbEl.textContent = `${mode === "BBQ" ? "BBQ Kitchen Slip" : mode === "FAST_FOOD" ? "Fast Food Kitchen Slip" : "Admin Customer Bill"} print ho rahi hai!`;
         setTimeout(() => { window.print(); }, 120);
@@ -2322,6 +2360,7 @@
         if (packHtml) parts.push(packHtml);
         const billHtml = buildThermalSlipHtml(order, "FULL", parts.length ? "t-slip-break" : "");
         if (billHtml) parts.push(billHtml);
+        document.body.classList.remove("print-a4-pdf");
         document.getElementById("order-receipt").innerHTML = parts.join("");
         setTimeout(() => { window.print(); }, 120);
       }
@@ -2578,6 +2617,7 @@
 
       function closeDayAndSaveLog() {
         const closedDate = getOpenDayDate(), orders = getOrders(), stats = getSetupStatsFromOrders(orders), stCounts = getStationCountsFromOrders(orders);
+        triggerA4PdfSave("Day Closing Report");
         const record = {
           date: closedDate, ordersCount: stats.totalOrders, eveningOrders: stats.eveningCount, eveningSale: stats.eveningSale,
           nightOrders: stats.nightCount, nightSale: stats.nightSale, familyOrders: stats.famCount, family: stats.famSale,
@@ -2595,7 +2635,6 @@
         setActiveShift("EVENING"); setRegisterStateLocal({ isOpen: false, openingCash: 0, openedAt: "" }); renderRegisterStatus();
         setOrdersLocal([]); cancelDirectAppendMode(); pushBranchStateToCloud();
         renderOrders(); renderTableBoxes(); renderCounterSetupSummary(); renderPurchaserAmounts(); renderStockPortal();
-        alert(`${closedDate} ka Day Close ho gaya! Agla din (${nextDay}) EVENING SHIFT se shuru ho gaya.`);
       }
 
       function deleteDayClosingLog(dateStr) { if (!confirm(`Kya aap ${dateStr} ki day closing entry delete karna chahte hain?`)) return; setDayClosingsLocal(getDayClosings().filter((x) => x.date !== dateStr)); pushBranchStateToCloud(); renderPurchaserAmounts(); }
@@ -3033,6 +3072,11 @@
 
       function bindEvents() {
         document.getElementById("btnSidebarTablesToggle").addEventListener("click", () => { document.getElementById("sidebarTablesDrawer").classList.toggle("hidden"); renderTableBoxes(); });
+        document.getElementById("btnExportBackupJson").addEventListener("click", exportBranchBackupJson);
+        document.getElementById("btnImportBackupJson").addEventListener("click", () => document.getElementById("backupFileInput").click());
+        document.getElementById("backupFileInput").addEventListener("change", (e) => { importBranchBackupJson(e.target.files && e.target.files[0]); e.target.value = ""; });
+        document.getElementById("btnSaveDailyPdf").addEventListener("click", () => triggerA4PdfSave("Daily Summary PDF"));
+
         document.getElementById("btnOpenRegister").addEventListener("click", () => document.getElementById("openRegisterBar").classList.toggle("hidden"));
         document.getElementById("btnCancelOpenRegister").addEventListener("click", () => document.getElementById("openRegisterBar").classList.add("hidden"));
         document.getElementById("btnConfirmOpenRegister").addEventListener("click", openRegisterWithCash);
@@ -3052,7 +3096,7 @@
         document.getElementById("btnQuickDelCustomer").addEventListener("click", () => { if (activePortal === "SELLER") deleteCustomerById(activeClientId); });
         document.getElementById("btnCancelAppendMode").addEventListener("click", cancelDirectAppendMode);
 
-        ["btnTopDayClose", "btnCloseDayNow", "btnStockDayClose"].forEach((id) => document.getElementById(id).addEventListener("click", () => { if (confirm(`${getOpenDayDate()} ka Day Close karke agle din par carry forward karna hai?`)) closeDayAndSaveLog(); }));
+        ["btnTopDayClose", "btnCloseDayNow", "btnStockDayClose"].forEach((id) => document.getElementById(id).addEventListener("click", () => { if (confirm(`${getOpenDayDate()} ka Day Close karke PDF save aur agle din carry forward karna hai?`)) closeDayAndSaveLog(); }));
         document.getElementById("btnSwitchShift").addEventListener("click", () => { setActiveShift(getActiveShift() === "NIGHT" ? "EVENING" : "NIGHT"); renderPurchaserAmounts(); });
         document.getElementById("purShiftFilterSelect").addEventListener("change", renderPurchaserAmounts);
 
