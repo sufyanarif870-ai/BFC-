@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#b91c1c" />
-  <title>BFC — بھولو فوڈ سینٹر POS</title>
+  <title>BFC Food Center POS</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -39,13 +39,9 @@
     .top-cat-label { font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-right: 4px; }
     .cat-btn { text-align: center; padding: 6px 11px; border-radius: 8px; background: #f8fafc; color: var(--ink); border: 1px solid var(--line); font-size: 0.79rem; font-weight: 600; }
     .cat-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); font-weight: 700; }
-    .table-boxes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 7px; margin-bottom: 12px; }
     .table-box-btn { border: 1.5px solid var(--line); background: #f8fafc; color: var(--ink); border-radius: 9px; padding: 8px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.78rem; }
     .table-box-btn.active-table { border-color: var(--brand); background: #fef2f2; color: var(--brand-dark); box-shadow: 0 0 0 1px var(--brand); }
-    .table-box-btn.has-unpaid { border-color: #f59e0b; background: #fffbeb; }
     .t-box-name { font-weight: 800; font-size: 0.82rem; }
-    .t-box-sub { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
-    .append-mode-banner { background: #eff6ff; border: 1.5px solid #3b82f6; color: #1e3a8a; border-radius: 10px; padding: 9px 12px; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82rem; font-weight: 700; }
     .main-area { padding: 12px 14px 56px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .register-top-strip { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .reg-metrics { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -69,9 +65,6 @@
     .hdr-edit-input { font-size: 0.74rem; font-weight: 800; color: var(--brand-dark); background: #fffbeb; border: 1px dashed #f59e0b; border-radius: 6px; padding: 3px 6px; }
     .custom-entry-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 11px; margin-bottom: 12px; }
     .online-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 11px; margin-bottom: 12px; }
-    .online-daily-log-wrap { display: flex; flex-direction: column; gap: 8px; }
-    .online-day-para { background: #f8fafc; border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 9px; padding: 9px 11px; font-size: 0.81rem; color: var(--ink); line-height: 1.5; }
-    .online-loc-edit-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
     .shift-banner { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .pay-ledger-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
     .pay-stat-box { border-radius: 10px; padding: 8px 10px; border: 1px solid var(--line); background: #f8fafc; }
@@ -80,7 +73,7 @@
     .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 9px; }
     .item-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; background: #fff; }
     .item-cat { font-size: 0.7rem; color: var(--brand); font-weight: 700; }
-    .item-name { font-size: 0.92rem; font-weight: 700; }
+    .item-name { font-size: 0.95rem; font-weight: 700; }
     .item-price { font-size: 0.9rem; font-weight: 800; }
     .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 0.84rem; }
     .qty-box { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
@@ -94,8 +87,6 @@
     .order-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-size: 0.78rem; margin-bottom: 4px; }
     .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
     .b-new { background: var(--warn-bg); color: var(--warn); }
-    .b-done { background: var(--ok-bg); color: var(--ok); }
-    .b-exp { background: var(--bad-bg); color: var(--bad); }
     .b-night { background: #e0e7ff; color: #3730a3; }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
@@ -110,9 +101,6 @@
     th { background: #f8fafc; font-weight: 700; color: var(--muted); font-size: 0.78rem; }
     .link-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid var(--line); padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 0.8rem; }
     .link-box code { flex: 1; min-width: 210px; word-break: break-all; color: var(--ink); font-weight: 600; }
-    .lock-banner { background: var(--bad-bg); border: 1px solid #fca5a5; color: var(--bad); padding: 20px; border-radius: 12px; text-align: center; }
-    .inline-num-edit { width: 84px; padding: 4px 6px; font-size: 0.8rem; font-weight: 700; display: inline-block; }
-    .inline-station-edit { width: 116px; padding: 4px 6px; font-size: 0.78rem; font-weight: 700; display: inline-block; }
     .side-table-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; background: #f8fafc; color: var(--ink); border: 1px solid var(--line); font-weight: 800; padding: 8px 10px; border-radius: 8px; }
     .side-tables-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; max-height: 280px; overflow-y: auto; }
     .side-ledger-panel { margin-top: 6px; background: #f8fafc; border: 1px solid var(--line); border-radius: 9px; padding: 8px; max-height: 62vh; overflow-y: auto; }
@@ -124,15 +112,12 @@
       body > *:not(#order-receipt) { display: none !important; }
       #order-receipt { display: block !important; width: 100% !important; background: #fff !important; color: #000 !important; font-family: Arial, Helvetica, sans-serif; padding: 4px 6px; }
       .t-slip { width: 100%; max-width: 300px; min-width: 240px; margin: 0 auto; color: #000; font-size: 13px; line-height: 1.38; }
-      .t-slip-break { margin-top: 14px; padding-top: 12px; border-top: 2px dashed #000; break-before: page; page-break-before: always; }
       .t-center { text-align: center; } .t-brand-big { font-size: 18px; font-weight: 900; text-transform: uppercase; }
       .t-sub-title { font-size: 15px; font-weight: 800; margin: 6px 0; padding: 4px 0; border-top: 1px dashed #000; border-bottom: 1px dashed #000; }
-      .t-meta-grid { display: flex; justify-content: space-between; font-size: 11.5px; gap: 6px; margin-bottom: 6px; }
       .t-table { width: 100%; border-collapse: collapse; margin: 4px 0; }
       .t-table th, .t-table td { padding: 4px 3px; border-bottom: 1px dashed #666; white-space: normal; }
       .t-right { text-align: right; } .t-left { text-align: left; }
       .t-net-line { display: flex; justify-content: space-between; font-size: 15px; font-weight: 900; padding: 5px 0; border-top: 1px solid #000; border-bottom: 1px solid #000; }
-      .t-footer { text-align: center; font-size: 11.5px; margin-top: 8px; padding-top: 6px; border-top: 1px dashed #000; }
     }
   </style>
 </head>
@@ -141,31 +126,30 @@
     <aside class="left-sidebar">
       <div class="side-brand">
         <div class="side-logo-badge"><strong style="color:#facc15;font-size:0.95rem;">BFC</strong></div>
-        <div><h1 id="hdrTitle">بھولو فوڈ سینٹر</h1><p id="hdrSub">جے ایریا کورنگی نمبر 5، کراچی</p></div>
+        <div><h1 id="hdrTitle">BFC Food Center</h1><p id="hdrSub">J Area Korangi No 5, Karachi</p></div>
       </div>
       <div class="side-block" style="border-bottom:none;">
-        <span class="side-title">پورٹل اور برانچ</span>
+        <span class="side-title">Portal Admin &amp; Branch</span>
         <select id="portalSelect" class="side-select">
-          <option value="FAMILY">فیملی سیٹ اپ پورٹل</option>
-          <option value="CASH">کیش کاؤنٹر پورٹل</option>
-          <option value="ONLINE">آن لائن آرڈر پورٹل</option>
-          <option value="STOCK">ڈیلی اسٹاک لیجر</option>
-          <option value="PURCHASER">پرچیزر پورٹل</option>
-          <option value="SELLER">سیلر ایڈمن پورٹل</option>
+          <option value="FAMILY">Family Admin Link</option>
+          <option value="CASH">Cash Admin Link</option>
+          <option value="ONLINE">Online Admin Link</option>
+          <option value="STOCK">Stock Ledger Link</option>
+          <option value="PURCHASER">Purchaser (Master Admin) Link</option>
+          <option value="SELLER">Seller Admin Link</option>
         </select>
         <select id="clientSelect" class="side-select"></select>
         <div style="display:flex; gap:6px;">
-          <button class="btn-soft rm-btn" id="btnManualSync" style="flex:1;" type="button">سنک</button>
-          <button class="btn-soft rm-btn" id="btnQuickAddCustomer" style="flex:1;" type="button">+ کلائنٹ</button>
-          <button class="btn-del rm-btn" id="btnQuickDelCustomer" type="button">حذف</button>
+          <button class="btn-soft rm-btn" id="btnManualSync" style="flex:1;" type="button">Sync</button>
+          <button class="btn-soft rm-btn" id="btnCopyCurrentLink" style="flex:1;" type="button">Copy Link</button>
         </div>
       </div>
       <div id="sidebarTablesBlock" class="side-block" style="border-bottom:none;">
-        <button type="button" id="btnToggleSideTables" class="side-table-toggle"><span>ٹیبلز</span><span id="sideTablesArrow">▼</span></button>
+        <button type="button" id="btnToggleSideTables" class="side-table-toggle"><span>Tables</span><span id="sideTablesArrow">v</span></button>
         <div id="famTableBoxes" class="side-tables-panel hidden"></div>
       </div>
       <div id="sidebarOnlineLedgerBlock" class="side-block hidden" style="border-bottom:none;">
-        <button type="button" id="btnToggleOnlineLedger" class="side-table-toggle"><span>آن لائن آرڈرز لیجر</span><span id="onlineLedgerArrow">▼</span></button>
+        <button type="button" id="btnToggleOnlineLedger" class="side-table-toggle"><span>Online Orders Ledger</span><span id="onlineLedgerArrow">v</span></button>
         <div id="onlineSidebarLedgerPanel" class="side-ledger-panel hidden"><div id="onlineSidebarLedgerMount"></div></div>
       </div>
     </aside>
@@ -173,90 +157,61 @@
     <main class="main-area">
       <div class="register-top-strip">
         <div class="reg-metrics">
-          <div class="reg-pill"><span>برانچ:</span><strong id="statusBranchText">بھولو فوڈ سینٹر</strong></div>
-          <div class="reg-pill"><span>اوپن ڈے:</span><strong id="statusBusinessDayText">2026-12-15</strong></div>
-          <div class="reg-pill"><span id="topLiveOrdersLabel">آرڈرز:</span><strong id="topLiveOrdersCount">0</strong></div>
-          <div class="reg-pill"><span id="topLiveSaleLabel">لائیو سیل:</span><strong id="topLiveSaleVal">Rs. 0</strong></div>
-          <div class="reg-pill" id="statusSyncText">سنک: کنیکٹ ہو رہا ہے...</div>
+          <div class="reg-pill"><span>Branch:</span><strong id="statusBranchText">BFC Food Center</strong></div>
+          <div class="reg-pill"><span>Open Day:</span><strong id="statusBusinessDayText">2026-12-15</strong></div>
+          <div class="reg-pill"><span>Link Orders:</span><strong id="topLiveOrdersCount">0</strong></div>
+          <div class="reg-pill"><span>Link Sale:</span><strong id="topLiveSaleVal">Rs. 0</strong></div>
+          <div class="reg-pill" id="statusSyncText">Sync: Connecting...</div>
         </div>
         <div class="reg-actions">
-          <span class="badge b-new" id="statusPortalText">فیملی سیٹ اپ پورٹل</span>
-          <button class="btn-ok rm-btn" id="btnOpenRegister" type="button">رجسٹر کھولیں</button>
-          <button class="btn-primary rm-btn hidden" id="btnTopDayClose" type="button">رجسٹر بند کریں</button>
+          <span class="badge b-new" id="statusPortalText">Family Admin Link</span>
         </div>
       </div>
 
       <div id="topCategoriesBar" class="top-cat-bar">
-        <span class="top-cat-label">مینو کیٹیگریز:</span>
+        <span class="top-cat-label">Menu Categories:</span>
         <div id="topCatList" style="display:flex; flex-wrap:wrap; gap:6px; flex:1;"></div>
       </div>
-
-      <div id="appendModeBanner" class="append-mode-banner hidden">
-        <span id="appendModeText">موجودہ سلپ میں آئٹمز شامل ہو رہے ہیں...</span>
-        <button type="button" class="btn-soft rm-btn" id="btnCancelAppendMode">کینسل</button>
-      </div>
-
-      <section id="quickCustomerSection" class="card hidden">
-        <div class="card-head-flex"><h2>نیا کلائنٹ / برانچ</h2><button class="btn-soft rm-btn" id="btnCloseQuickCustomer" type="button">بند کریں</button></div>
-        <form id="quickAddCustomerForm" class="grid-3">
-          <label class="field-lbl">نام<input id="quickCustName" type="text" required /></label>
-          <label class="field-lbl">پلان<input id="quickCustPlan" type="text" value="Monthly Pro" required /></label>
-          <label class="field-lbl">فیس<input id="quickCustFee" type="number" value="6000" required /></label>
-          <label class="field-lbl">ایکسپائری<input id="quickCustExpiry" type="date" required /></label>
-          <div style="display:flex; align-items:flex-end;"><button class="btn-primary" style="width:100%;" type="submit">+ محفوظ کریں</button></div>
-        </form>
-      </section>
-
-      <div id="lockNotice" class="lock-banner hidden"><h3>سبسکرپشن ختم / لاک</h3><p id="lockReasonText"></p></div>
 
       <section id="stockPortal" class="portal-view hidden">
         <div class="card">
           <div class="card-head-flex">
-            <div><h2>ڈیلی اسٹاک لیجر (<span id="stockOpenDayLbl">2026-12-15</span>)</h2></div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn-del" id="btnResetAllPrevPending">پچھلا بقایا ری سیٹ</button>
-              <button type="button" class="btn-ok" id="btnStockDayClose">ڈے کلوز</button>
-            </div>
+            <div><h2>Daily Stock Ledger (<span id="stockOpenDayLbl">2026-12-15</span>)</h2></div>
+            <button type="button" class="btn-ok" id="btnStockDayClose">Close Day</button>
           </div>
           <form id="addStockInForm" class="grid-3" style="margin-bottom:12px;">
-            <label class="field-lbl">مواد<select id="stockMatSelect"><option value="Zinger Burger Chicken (g)">زنگر برگر چکن (گرام)</option><option value="Chicken Burger Chicken (g)">چکن برگر چکن (گرام)</option><option value="Sandwich Chicken (g)">سینڈوچ چکن (گرام)</option><option value="Broast / Breast Chicken (g)">بروسٹ چکن (گرام)</option><option value="Boti / Plate Chicken (g)">بوٹی / رول چکن (گرام)</option><option value="Tikka Chicken (g)">تکہ چکن (گرام)</option><option value="Karahi Chicken (g)">کڑھائی چکن (گرام)</option><option value="Mayo (g)">مایو (گرام)</option><option value="Mayo / Cream (g)">مایو / کریم (گرام)</option><option value="Bun (pcs)">بن (عدد)</option><option value="Chapati (pcs)">چپاتی (عدد)</option><option value="Puri Paratha (pcs)">پوری پراٹھا (عدد)</option><option value="Oil / Ghee (g)">تیل / گھی (گرام)</option><option value="Beef Patty (g)">بیف / قیمہ (گرام)</option><option value="Cheese (qty)">چیز (تعداد)</option><option value="Fries (g)">فرائز (گرام)</option></select></label>
-            <label class="field-lbl">آیا ہوا مال<input id="stockInQtyInput" type="number" min="1" step="any" required /></label>
-            <label class="field-lbl">نوٹ<input id="stockInNoteInput" type="text" /></label>
-            <div style="display:flex; align-items:flex-end;"><button type="submit" class="btn-primary" style="width:100%;">+ اسٹاک شامل کریں</button></div>
+            <label class="field-lbl">Material<select id="stockMatSelect"><option value="Zinger Burger Chicken (g)">Zinger Burger Chicken (g)</option><option value="Chicken Burger Chicken (g)">Chicken Burger Chicken (g)</option><option value="Sandwich Chicken (g)">Sandwich Chicken (g)</option><option value="Broast / Breast Chicken (g)">Broast Chicken (g)</option><option value="Boti / Plate Chicken (g)">Boti / Roll Chicken (g)</option><option value="Tikka Chicken (g)">Tikka Chicken (g)</option><option value="Karahi Chicken (g)">Karahi Chicken (g)</option><option value="Mayo (g)">Mayo (g)</option><option value="Mayo / Cream (g)">Mayo / Cream (g)</option><option value="Bun (pcs)">Bun (pcs)</option><option value="Chapati (pcs)">Chapati (pcs)</option><option value="Puri Paratha (pcs)">Puri Paratha (pcs)</option><option value="Oil / Ghee (g)">Oil / Ghee (g)</option><option value="Beef Patty (g)">Beef Patty (g)</option><option value="Cheese (qty)">Cheese (qty)</option><option value="Fries (g)">Fries (g)</option></select></label>
+            <label class="field-lbl">Stock In Qty<input id="stockInQtyInput" type="number" min="1" step="any" required /></label>
+            <label class="field-lbl">Note<input id="stockInNoteInput" type="text" /></label>
+            <div style="display:flex; align-items:flex-end;"><button type="submit" class="btn-primary" style="width:100%;">+ Add Stock</button></div>
           </form>
-          <div class="table-wrap"><table><thead><tr><th>مواد</th><th>پچھلا بقایا</th><th>آج آیا</th><th>کل</th><th>استعمال</th><th>بقایا</th><th>ایکشن</th></tr></thead><tbody id="dailyStockSummaryBody"></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Material</th><th>Prev Carry</th><th>Stock In</th><th>Total</th><th>Used</th><th>Balance</th></tr></thead><tbody id="dailyStockSummaryBody"></tbody></table></div>
         </div>
-        <div class="card"><div class="card-head-flex"><h3>آج کی اسٹاک آمد</h3><button type="button" class="btn-del rm-btn" id="btnClearTodayStockIn">صاف کریں</button></div><div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>وقت</th><th>مواد</th><th>مقدار</th><th>نوٹ</th><th>حذف</th></tr></thead><tbody id="todayStockInBody"></tbody></table></div></div>
-        <div class="card"><div class="card-head-flex"><h3>اسٹاک ہسٹری</h3><button type="button" class="btn-del rm-btn" id="btnClearStockHistory">صاف کریں</button></div><div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>مواد</th><th>اوپننگ</th><th>آمد</th><th>استعمال</th><th>بقایا</th><th>حذف</th></tr></thead><tbody id="stockHistoryBody"></tbody></table></div></div>
       </section>
 
       <section id="familyPortal" class="portal-view">
         <div class="pos-workspace">
           <div class="card">
-            <h2>فیملی سیٹ اپ — آرڈر</h2>
+            <h2>Family Admin — Order Desk</h2>
             <div class="grid-3" style="margin-bottom:12px;">
-              <label class="field-lbl">ویٹر<input id="famWaiterInput" type="text" /></label>
-              <label class="field-lbl">ٹیبل<select id="famTableSelect"></select></label>
-              <label class="field-lbl">نوٹ<input id="famOrderNoteInput" type="text" /></label>
+              <label class="field-lbl">Waiter<input id="famWaiterInput" type="text" /></label>
+              <label class="field-lbl">Table<select id="famTableSelect"></select></label>
+              <label class="field-lbl">Note<input id="famOrderNoteInput" type="text" /></label>
             </div>
             <div class="menu-grid" id="famMenuGrid"></div>
           </div>
           <div class="right-panel">
             <div class="card">
-              <h2>فیملی سیٹ اپ — کارٹ</h2>
+              <h2>Family Admin — Cart</h2>
               <div id="famCartItems"></div>
-              <div class="summary-line"><span>سیٹ اپ:</span><strong id="famCartMetaLbl">FAMILY • Table 1</strong></div>
-              <div class="summary-total"><span>نیٹ رقم:</span><span id="famCartTotalLbl">Rs. 0</span></div>
+              <div class="summary-line"><span>Setup:</span><strong id="famCartMetaLbl">FAMILY • Table 1</strong></div>
+              <div class="summary-total"><span>Net Total:</span><span id="famCartTotalLbl">Rs. 0</span></div>
               <div class="grid-3" style="margin-top:8px;">
-                <label class="field-lbl">ادائیگی<select id="famPaymentStatusSelect"><option value="UNPAID" selected>UNPAID</option><option value="PAID">PAID</option></select></label>
-                <label class="field-lbl">کیش موصول<input id="famCashReceivedInput" type="number" min="0" /></label>
+                <label class="field-lbl">Payment<select id="famPaymentStatusSelect"><option value="UNPAID" selected>UNPAID</option><option value="PAID">PAID</option></select></label>
               </div>
-              <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; margin-top:10px;"><input type="checkbox" id="famAutoPrint" checked style="width:auto;" /> آٹو پرنٹ</label>
-              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn-ok" id="btnFamPlaceOrder" style="flex:1;" type="button">قبول اور پرنٹ</button>
-                <button class="btn-soft" id="btnFamClearCart" type="button">صاف</button>
-              </div>
-              <div class="portal-summary-strip"><div class="mini-stat"><div class="m-lbl">فیملی آرڈرز</div><div class="m-val" id="famPortalOrdersCount">0</div></div><div class="mini-stat"><div class="m-lbl">فیملی سیل</div><div class="m-val" id="famPortalSaleVal">Rs. 0</div></div></div>
+              <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; margin-top:10px;"><input type="checkbox" id="famAutoPrint" checked style="width:auto;" /> Auto Print</label>
+              <div style="margin-top:10px; display:flex; gap:8px;"><button class="btn-ok" id="btnFamPlaceOrder" style="flex:1;" type="button">Place &amp; Print</button><button class="btn-soft" id="btnFamClearCart" type="button">Clear</button></div>
+              <div class="portal-summary-strip"><div class="mini-stat"><div class="m-lbl">Family Orders</div><div class="m-val" id="famPortalOrdersCount">0</div></div><div class="mini-stat"><div class="m-lbl">Family Sale</div><div class="m-val" id="famPortalSaleVal">Rs. 0</div></div></div>
             </div>
           </div>
         </div>
@@ -265,27 +220,26 @@
       <section id="cashPortal" class="portal-view hidden">
         <div class="pos-workspace">
           <div class="card">
-            <h2>کیش کاؤنٹر — ٹیک اوے</h2>
+            <h2>Cash Admin — Takeaway</h2>
             <div class="grid-3" style="margin-bottom:12px;">
-              <label class="field-lbl">کسٹمر<input id="cashCustomerInput" type="text" /></label>
-              <label class="field-lbl">کیشئیر<input id="cashStaffInput" type="text" value="Admin" /></label>
-              <label class="field-lbl">نوٹ<input id="cashOrderNoteInput" type="text" /></label>
+              <label class="field-lbl">Customer<input id="cashCustomerInput" type="text" /></label>
+              <label class="field-lbl">Cashier<input id="cashStaffInput" type="text" value="Admin" /></label>
+              <label class="field-lbl">Note<input id="cashOrderNoteInput" type="text" /></label>
             </div>
             <div class="menu-grid" id="cashMenuGrid"></div>
           </div>
           <div class="right-panel">
             <div class="card">
-              <h2>کیش کاؤنٹر — کارٹ</h2>
+              <h2>Cash Admin — Cart</h2>
               <div id="cashCartItems"></div>
-              <div class="summary-line"><span>تفصیل:</span><strong id="cashCartMetaLbl">TAKEAWAY</strong></div>
-              <div class="summary-total"><span>نیٹ رقم:</span><span id="cashCartTotalLbl">Rs. 0</span></div>
+              <div class="summary-line"><span>Detail:</span><strong id="cashCartMetaLbl">TAKEAWAY</strong></div>
+              <div class="summary-total"><span>Net Total:</span><span id="cashCartTotalLbl">Rs. 0</span></div>
               <div class="grid-3" style="margin-top:8px;">
-                <label class="field-lbl">ادائیگی<select id="cashPaymentStatusSelect"><option value="PAID" selected>PAID</option><option value="UNPAID">UNPAID</option></select></label>
-                <label class="field-lbl">کیش موصول<input id="cashCashReceivedInput" type="number" min="0" /></label>
+                <label class="field-lbl">Payment<select id="cashPaymentStatusSelect"><option value="PAID" selected>PAID</option><option value="UNPAID">UNPAID</option></select></label>
               </div>
-              <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; margin-top:10px;"><input type="checkbox" id="cashAutoPrint" checked style="width:auto;" /> آٹو پرنٹ</label>
-              <div style="margin-top:10px; display:flex; gap:8px;"><button class="btn-ok" id="btnCashPlaceOrder" style="flex:1;" type="button">قبول اور پرنٹ</button><button class="btn-soft" id="btnCashClearCart" type="button">صاف</button></div>
-              <div class="portal-summary-strip"><div class="mini-stat"><div class="m-lbl">کیش آرڈرز</div><div class="m-val" id="cashPortalOrdersCount">0</div></div><div class="mini-stat"><div class="m-lbl">کیش سیل</div><div class="m-val" id="cashPortalSaleVal">Rs. 0</div></div></div>
+              <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; margin-top:10px;"><input type="checkbox" id="cashAutoPrint" checked style="width:auto;" /> Auto Print</label>
+              <div style="margin-top:10px; display:flex; gap:8px;"><button class="btn-ok" id="btnCashPlaceOrder" style="flex:1;" type="button">Place &amp; Print</button><button class="btn-soft" id="btnCashClearCart" type="button">Clear</button></div>
+              <div class="portal-summary-strip"><div class="mini-stat"><div class="m-lbl">Cash Orders</div><div class="m-val" id="cashPortalOrdersCount">0</div></div><div class="mini-stat"><div class="m-lbl">Cash Sale</div><div class="m-val" id="cashPortalSaleVal">Rs. 0</div></div></div>
             </div>
           </div>
         </div>
@@ -295,12 +249,12 @@
         <div class="pos-workspace">
           <div>
             <div class="card">
-              <h2>آن لائن آرڈر ڈیسک</h2>
+              <h2>Online Admin — Order Desk</h2>
               <div class="online-box">
                 <div class="grid-3">
-                  <label class="field-lbl">فون<input id="onlinePhoneInput" type="tel" /></label>
-                  <label class="field-lbl">پتہ<input id="onlineAddressInput" type="text" /></label>
-                  <label class="field-lbl">ڈیلیوری<input id="onlineDeliveryInput" type="number" min="0" value="0" /></label>
+                  <label class="field-lbl">Phone<input id="onlinePhoneInput" type="tel" /></label>
+                  <label class="field-lbl">Address<input id="onlineAddressInput" type="text" /></label>
+                  <label class="field-lbl">Delivery<input id="onlineDeliveryInput" type="number" min="0" value="0" /></label>
                 </div>
               </div>
               <div class="menu-grid" id="onlMenuGrid"></div>
@@ -308,18 +262,17 @@
           </div>
           <div class="right-panel">
             <div class="card">
-              <h2>آن لائن کارٹ</h2>
+              <h2>Online Admin — Cart</h2>
               <div id="onlCartItems"></div>
-              <div class="summary-line"><span>تفصیل:</span><strong id="onlCartMetaLbl">ONLINE</strong></div>
-              <div class="summary-line"><span>ڈیلیوری:</span><strong id="onlCartDeliveryLbl">Rs. 0</strong></div>
-              <div class="summary-total"><span>نیٹ رقم:</span><span id="onlCartTotalLbl">Rs. 0</span></div>
+              <div class="summary-line"><span>Detail:</span><strong id="onlCartMetaLbl">ONLINE</strong></div>
+              <div class="summary-line"><span>Delivery:</span><strong id="onlCartDeliveryLbl">Rs. 0</strong></div>
+              <div class="summary-total"><span>Net Total:</span><span id="onlCartTotalLbl">Rs. 0</span></div>
               <div class="grid-3" style="margin-top:8px;">
-                <label class="field-lbl">ادائیگی<select id="onlPaymentStatusSelect"><option value="UNPAID" selected>UNPAID</option><option value="PAID">PAID</option></select></label>
-                <label class="field-lbl">کیش موصول<input id="onlCashReceivedInput" type="number" min="0" /></label>
+                <label class="field-lbl">Payment<select id="onlPaymentStatusSelect"><option value="UNPAID" selected>UNPAID</option><option value="PAID">PAID</option></select></label>
               </div>
-              <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; margin-top:10px;"><input type="checkbox" id="onlAutoPrint" checked style="width:auto;" /> آٹو پرنٹ</label>
-              <div style="margin-top:10px; display:flex; gap:8px;"><button class="btn-ok" id="btnOnlPlaceOrder" style="flex:1;" type="button">قبول اور پرنٹ</button><button class="btn-soft" id="btnOnlClearCart" type="button">صاف</button></div>
-              <div class="portal-summary-strip"><div class="mini-stat"><div class="m-lbl">آن لائن آرڈرز</div><div class="m-val" id="onlPortalOrdersCount">0</div></div><div class="mini-stat"><div class="m-lbl">آن لائن سیل</div><div class="m-val" id="onlPortalSaleVal">Rs. 0</div></div></div>
+              <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; margin-top:10px;"><input type="checkbox" id="onlAutoPrint" checked style="width:auto;" /> Auto Print</label>
+              <div style="margin-top:10px; display:flex; gap:8px;"><button class="btn-ok" id="btnOnlPlaceOrder" style="flex:1;" type="button">Place &amp; Print</button><button class="btn-soft" id="btnOnlClearCart" type="button">Clear</button></div>
+              <div class="portal-summary-strip"><div class="mini-stat"><div class="m-lbl">Online Orders</div><div class="m-val" id="onlPortalOrdersCount">0</div></div><div class="mini-stat"><div class="m-lbl">Online Sale</div><div class="m-val" id="onlPortalSaleVal">Rs. 0</div></div></div>
             </div>
           </div>
         </div>
@@ -328,12 +281,12 @@
       <section id="sharedOrderPrintSection" class="portal-view hidden">
         <div class="card" id="mainOrdersLedgerCard">
           <div class="card-head-flex">
-            <div><h3 id="ordersQueueTitle">لائیو پیمنٹ لیجر اور آرڈرز</h3></div>
-            <select id="paymentFilterSelect" style="max-width:210px;"><option value="ALL">تمام</option><option value="UNPAID">UNPAID</option><option value="PAID">PAID</option></select>
+            <div><h3 id="ordersQueueTitle">Orders For This Link Only</h3></div>
+            <select id="paymentFilterSelect" style="max-width:210px;"><option value="ALL">All</option><option value="UNPAID">UNPAID</option><option value="PAID">PAID</option></select>
           </div>
           <div class="pay-ledger-strip">
-            <div class="pay-stat-box paid-box"><div class="p-lbl">PAID</div><div class="p-val" id="ledgerPaidAmt">Rs. 0</div><div class="p-sub" id="ledgerPaidCount">0 آرڈرز</div></div>
-            <div class="pay-stat-box unpaid-box"><div class="p-lbl">UNPAID</div><div class="p-val" id="ledgerUnpaidAmt">Rs. 0</div><div class="p-sub" id="ledgerUnpaidCount">0 آرڈرز</div></div>
+            <div class="pay-stat-box paid-box"><div class="p-lbl">PAID</div><div class="p-val" id="ledgerPaidAmt">Rs. 0</div><div class="p-sub" id="ledgerPaidCount">0 orders</div></div>
+            <div class="pay-stat-box unpaid-box"><div class="p-lbl">UNPAID</div><div class="p-val" id="ledgerUnpaidAmt">Rs. 0</div><div class="p-sub" id="ledgerUnpaidCount">0 orders</div></div>
           </div>
           <div id="ordersList"></div>
         </div>
@@ -341,172 +294,78 @@
 
       <section id="purchaserPortal" class="portal-view hidden">
         <div class="card">
-          <h2>ٹیبلز مینجمنٹ</h2>
-          <div style="display:flex; gap:8px; margin-bottom:10px;"><input id="newTableNameInput" type="text" style="max-width:260px;" /><button type="button" class="btn-primary" id="btnAddNewTable">+ ٹیبل</button></div>
-          <div id="purTablesList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-        </div>
-
-        <!-- Custom Purchase / Total Entry with 3 Editable Blank Columns + Editable Headings -->
-        <div class="card">
           <div class="card-head-flex">
-            <h2>پرچیز اور ٹوٹل (اپنی مرضی کے 3 خالی کالم اور ہیڈنگز)</h2>
-            <button type="button" class="btn-soft rm-btn" id="btnResetCustomHeaders">ہیڈنگز ری سیٹ</button>
+            <h2>Purchaser (Master Admin) — Purchase &amp; Total (3 Custom Columns + Editable Headers)</h2>
+            <button type="button" class="btn-soft rm-btn" id="btnResetCustomHeaders">Reset Headers</button>
           </div>
           <form id="purCustomEntryForm" class="custom-entry-box">
             <div class="grid-4" style="margin-bottom:10px;">
-              <label class="field-lbl">
-                <input id="hdrCustomCol1" class="hdr-edit-input" type="text" value="چکن (کلو / گرام)" />
-                <input id="valCustomCol1" type="text" placeholder="یہاں لکھیں..." />
-              </label>
-              <label class="field-lbl">
-                <input id="hdrCustomCol2" class="hdr-edit-input" type="text" value="کسٹم کالم 2" />
-                <input id="valCustomCol2" type="text" placeholder="یہاں لکھیں..." />
-              </label>
-              <label class="field-lbl">
-                <input id="hdrCustomCol3" class="hdr-edit-input" type="text" value="کسٹم کالم 3" />
-                <input id="valCustomCol3" type="text" placeholder="یہاں لکھیں..." />
-              </label>
-              <label class="field-lbl">
-                <span>ٹوٹل رقم (Rs.)</span>
-                <input id="valCustomTotal" type="number" min="0" value="0" />
-              </label>
+              <label class="field-lbl"><input id="hdrCustomCol1" class="hdr-edit-input" type="text" value="Chicken (kg / g)" /><input id="valCustomCol1" type="text" placeholder="Type here..." /></label>
+              <label class="field-lbl"><input id="hdrCustomCol2" class="hdr-edit-input" type="text" value="Custom Col 2" /><input id="valCustomCol2" type="text" placeholder="Type here..." /></label>
+              <label class="field-lbl"><input id="hdrCustomCol3" class="hdr-edit-input" type="text" value="Custom Col 3" /><input id="valCustomCol3" type="text" placeholder="Type here..." /></label>
+              <label class="field-lbl"><span>Total Amount (Rs.)</span><input id="valCustomTotal" type="number" min="0" value="0" /></label>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="submit" class="btn-primary">+ پرچیز / ٹوٹل میں ایڈ کریں</button>
-              <button type="button" class="btn-del rm-btn" id="btnClearCustomEntries">لسٹ صاف کریں</button>
+              <button type="submit" class="btn-primary">+ Add Entry</button>
+              <button type="button" class="btn-del rm-btn" id="btnClearCustomEntries">Clear All</button>
             </div>
           </form>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>تاریخ</th>
-                  <th id="thCustomCol1">چکن (کلو / گرام)</th>
-                  <th id="thCustomCol2">کسٹم کالم 2</th>
-                  <th id="thCustomCol3">کسٹم کالم 3</th>
-                  <th>ٹوٹل رقم</th>
-                  <th>حذف</th>
-                </tr>
-              </thead>
-              <tbody id="purCustomEntriesBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head-flex"><h2>پرچیزر مینو ایڈیٹر</h2><button type="button" class="btn-soft rm-btn" id="btnResetDefaultMenu">ڈیفالٹ مینو</button></div>
-          <form id="purAddMenuForm" class="grid-3" style="margin-bottom:12px;">
-            <label class="field-lbl">آئٹم نام<input id="purNewItemName" type="text" required /></label>
-            <label class="field-lbl">کیٹیگری<select id="purNewItemCat"><option value="Zinger">Zinger</option><option value="Burger">Burger</option><option value="Sandwich">Sandwich</option><option value="Broast">Broast</option><option value="Roll">Roll</option><option value="BBQ">BBQ</option><option value="Fry">Fry</option><option value="Karahi">Karahi</option><option value="Rice">Rice</option><option value="Pizza">Pizza</option><option value="Fries">Fries</option><option value="Paratha">Paratha</option><option value="Deals">Deals</option></select></label>
-            <label class="field-lbl">اسٹیشن<select id="purNewItemStation"><option value="FAST_FOOD">FAST FOOD</option><option value="BBQ">BBQ</option></select></label>
-            <label class="field-lbl">قیمت<input id="purNewItemPrice" type="number" min="1" required /></label>
-            <label class="field-lbl">گوشت (g)<input id="purNewItemChicken" type="number" min="0" value="0" /></label>
-            <label class="field-lbl">چیز<input id="purNewItemCheeseQty" type="number" min="0" value="0" /></label>
-            <div style="display:flex; align-items:flex-end;"><button class="btn-primary" style="width:100%;" type="submit">+ ایڈ کریں</button></div>
-          </form>
-          <input id="purMenuSearch" type="text" placeholder="مینو سرچ..." style="max-width:260px; margin-bottom:8px;" />
-          <div class="table-wrap"><table><thead><tr><th>آئٹم</th><th>کیٹیگری</th><th>اسٹیشن</th><th>قیمت</th><th>گوشت</th><th>چیز</th><th>ایکشن</th></tr></thead><tbody id="purMenuManageBody"></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Date</th><th id="thCustomCol1">Chicken (kg / g)</th><th id="thCustomCol2">Custom Col 2</th><th id="thCustomCol3">Custom Col 3</th><th>Total</th><th>Delete</th></tr></thead><tbody id="purCustomEntriesBody"></tbody></table></div>
         </div>
 
         <div class="card">
           <div class="card-head-flex">
-            <h2>موجودہ دن (<span id="purOpenDayDateLbl">2026-12-15</span>)</h2>
-            <div style="display:flex; gap:8px;"><button type="button" class="btn-ok" id="btnCloseDayNow">ڈے کلوز</button><button type="button" class="btn-del rm-btn" id="btnPurDeleteAllOrders">سب حذف</button></div>
+            <h2>Open Day (<span id="purOpenDayDateLbl">2026-12-15</span>) — All Portals Combined</h2>
+            <button type="button" class="btn-ok" id="btnCloseDayNow">Close Day</button>
           </div>
           <div class="shift-banner">
-            <div><strong>شفٹ:</strong> <span class="badge b-new" id="purActiveShiftBadge">EVENING SHIFT</span></div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn-warn" id="btnSwitchShift">نائٹ شفٹ</button>
-              <select id="purShiftFilterSelect" style="width:auto;"><option value="ALL">تمام</option><option value="EVENING">Evening</option><option value="NIGHT">Night</option></select>
-            </div>
+            <div><strong>Shift:</strong> <span class="badge b-new" id="purActiveShiftBadge">EVENING SHIFT</span></div>
+            <button type="button" class="btn-warn" id="btnSwitchShift">Switch to Night</button>
           </div>
           <div class="kpi-grid">
-            <div class="kpi kpi-evening"><div class="lbl">ایوننگ سیل</div><div class="val" id="purEveningSale">Rs. 0</div><div class="sub" id="purEveningOrdersSub">0</div></div>
-            <div class="kpi kpi-night"><div class="lbl">نائٹ سیل</div><div class="val" id="purNightSale">Rs. 0</div><div class="sub" id="purNightOrdersSub">0</div></div>
-            <div class="kpi"><div class="lbl">کل سیل</div><div class="val" id="purTotalSale">Rs. 0</div><div class="sub" id="purTotalOrdersSub">0</div></div>
-            <div class="kpi"><div class="lbl">پیڈ / ان پیڈ</div><div class="val" id="purPaidSummaryVal">Rs. 0</div><div class="sub" id="purUnpaidSummarySub">0</div></div>
-            <div class="kpi"><div class="lbl">فیملی</div><div class="val" id="purFamilySale">Rs. 0</div><div class="sub" id="purFamilyOrdersSub">0</div></div>
-            <div class="kpi"><div class="lbl">کیش</div><div class="val" id="purCashSale">Rs. 0</div><div class="sub" id="purCashOrdersSub">0</div></div>
-            <div class="kpi"><div class="lbl">آن لائن</div><div class="val" id="purOnlineSale">Rs. 0</div><div class="sub" id="purOnlineOrdersSub">0</div></div>
-            <div class="kpi"><div class="lbl">فاسٹ فوڈ</div><div class="val" id="purFastFoodItemsCount">0</div><div class="sub" id="purFastFoodSaleSub">Rs. 0</div></div>
-            <div class="kpi"><div class="lbl">بی بی کیو</div><div class="val" id="purBbqItemsCount">0</div><div class="sub" id="purBbqSaleSub">Rs. 0</div></div>
-            <div class="kpi"><div class="lbl">کڑھائی</div><div class="val" id="purKarahiItemsCount">0</div><div class="sub" id="purKarahiSaleSub">Rs. 0</div></div>
-            <div class="kpi"><div class="lbl">فرائی</div><div class="val" id="purFryItemsCount">0</div><div class="sub" id="purFrySaleSub">Rs. 0</div></div>
-            <div class="kpi"><div class="lbl">پراٹھا</div><div class="val" id="purParathaItemsCount">0</div><div class="sub" id="purParathaSaleSub">Rs. 0</div></div>
+            <div class="kpi kpi-evening"><div class="lbl">Evening Sale</div><div class="val" id="purEveningSale">Rs. 0</div><div class="sub" id="purEveningOrdersSub">0</div></div>
+            <div class="kpi kpi-night"><div class="lbl">Night Sale</div><div class="val" id="purNightSale">Rs. 0</div><div class="sub" id="purNightOrdersSub">0</div></div>
+            <div class="kpi"><div class="lbl">Total Sale</div><div class="val" id="purTotalSale">Rs. 0</div><div class="sub" id="purTotalOrdersSub">0</div></div>
+            <div class="kpi"><div class="lbl">Family</div><div class="val" id="purFamilySale">Rs. 0</div><div class="sub" id="purFamilyOrdersSub">0</div></div>
+            <div class="kpi"><div class="lbl">Cash</div><div class="val" id="purCashSale">Rs. 0</div><div class="sub" id="purCashOrdersSub">0</div></div>
+            <div class="kpi"><div class="lbl">Online</div><div class="val" id="purOnlineSale">Rs. 0</div><div class="sub" id="purOnlineOrdersSub">0</div></div>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>انوائس</th><th>تاریخ</th><th>شفٹ</th><th>وقت</th><th>سیٹ اپ</th><th>ادائیگی</th><th>آئٹمز</th><th>رقم</th><th>ایکشن</th></tr></thead><tbody id="purchaserOrdersBody"></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Shift</th><th>Time</th><th>Setup</th><th>Payment</th><th>Items</th><th>Amount</th></tr></thead><tbody id="purchaserOrdersBody"></tbody></table></div>
         </div>
 
         <div class="card">
-          <h2>مرجڈ آئٹمز (زنگر، بگ برگر، چکن برگر، سینڈوچ، بروسٹ)</h2>
-          <div class="table-wrap"><table><thead><tr><th>گروپ</th><th>تعداد</th><th>آمدنی</th></tr></thead><tbody id="purMergedGroupsBody"></tbody></table></div>
-        </div>
-
-        <div class="card">
-          <h2>سیکشن وائز یوزج (فاسٹ فوڈ، بی بی کیو، کڑھائی، فرائی)</h2>
+          <h2>Section-Wise Usage (Fast Food, BBQ, Karahi, Fry)</h2>
           <div class="grid-3">
-            <div><h3>فاسٹ فوڈ</h3><div class="table-wrap"><table><thead><tr><th>مواد</th><th>استعمال</th></tr></thead><tbody id="purFastFoodUsageBody"></tbody></table></div></div>
-            <div><h3>بی بی کیو</h3><div class="table-wrap"><table><thead><tr><th>مواد</th><th>استعمال</th></tr></thead><tbody id="purBbqUsageBody"></tbody></table></div></div>
-            <div><h3>کڑھائی</h3><div class="table-wrap"><table><thead><tr><th>مواد</th><th>استعمال</th></tr></thead><tbody id="purKarahiUsageBody"></tbody></table></div></div>
-            <div><h3>فرائی</h3><div class="table-wrap"><table><thead><tr><th>مواد</th><th>استعمال</th></tr></thead><tbody id="purFryUsageBody"></tbody></table></div></div>
-          </div>
-        </div>
-
-        <!-- Single Combined Items Sold Table (as requested) -->
-        <div class="card">
-          <div class="card-head-flex">
-            <h2>آئٹمز سولڈ (ایک ہی جگہ)</h2>
-            <input id="purAllItemsFilter" type="text" placeholder="آئٹم سرچ..." style="max-width:260px;" />
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>آئٹم</th>
-                  <th>کیٹیگری</th>
-                  <th>تعداد</th>
-                  <th>آمدنی</th>
-                  <th>چکن</th>
-                  <th>مایو</th>
-                  <th>بیف</th>
-                  <th>دیگر</th>
-                </tr>
-              </thead>
-              <tbody id="purAllItemsSoldBody"></tbody>
-            </table>
+            <div><h3>Fast Food</h3><div class="table-wrap"><table><thead><tr><th>Material</th><th>Used</th></tr></thead><tbody id="purFastFoodUsageBody"></tbody></table></div></div>
+            <div><h3>BBQ</h3><div class="table-wrap"><table><thead><tr><th>Material</th><th>Used</th></tr></thead><tbody id="purBbqUsageBody"></tbody></table></div></div>
+            <div><h3>Karahi</h3><div class="table-wrap"><table><thead><tr><th>Material</th><th>Used</th></tr></thead><tbody id="purKarahiUsageBody"></tbody></table></div></div>
+            <div><h3>Fry</h3><div class="table-wrap"><table><thead><tr><th>Material</th><th>Used</th></tr></thead><tbody id="purFryUsageBody"></tbody></table></div></div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-head-flex"><h2>ڈے کلوز ہسٹری</h2><div style="display:flex; gap:8px;"><input id="monthlyFilterInput" type="month" style="width:auto;" /><button type="button" class="btn-del rm-btn" id="btnClearClosingHistory">صاف</button></div></div>
-          <div class="kpi-grid">
-            <div class="kpi"><div class="lbl">دن</div><div class="val" id="mthClosedDaysCount">0</div></div>
-            <div class="kpi"><div class="lbl">سیل</div><div class="val" id="mthClosedTotalSale">Rs. 0</div></div>
-            <div class="kpi"><div class="lbl">آرڈرز</div><div class="val" id="mthClosedTotalOrders">0</div></div>
-            <div class="kpi"><div class="lbl">FF / BBQ</div><div class="val" id="mthClosedStationItems">0 / 0</div></div>
-          </div>
-          <div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>آرڈرز</th><th>ایوننگ</th><th>نائٹ</th><th>فیملی</th><th>کیش</th><th>آن لائن</th><th>FF / BBQ</th><th>کل</th><th>وقت</th><th>حذف</th></tr></thead><tbody id="monthlyDayClosingBody"></tbody></table></div>
+          <div class="card-head-flex"><h2>Items Sold</h2><input id="purAllItemsFilter" type="text" placeholder="Search item..." style="max-width:260px;" /></div>
+          <div class="table-wrap"><table><thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Revenue</th><th>Chicken</th><th>Mayo</th><th>Beef</th><th>Other</th></tr></thead><tbody id="purAllItemsSoldBody"></tbody></table></div>
         </div>
       </section>
 
       <section id="sellerPortal" class="portal-view hidden">
         <div class="card">
-          <h2>پورے پورٹل لنکس</h2>
-          <div class="link-box"><strong>Family:</strong><code id="linkFamilyCode"></code><a id="linkFamilyOpen" href="#" class="btn-warn rm-btn">Open</a></div>
-          <div class="link-box"><strong>Cash:</strong><code id="linkCashCode"></code><a id="linkCashOpen" href="#" class="btn-soft rm-btn">Open</a></div>
-          <div class="link-box"><strong>Online:</strong><code id="linkOnlineCode"></code><a id="linkOnlineOpen" href="#" class="btn-primary rm-btn">Open</a></div>
-          <div class="link-box"><strong>Stock:</strong><code id="linkStockCode"></code><a id="linkStockOpen" href="#" class="btn-ok rm-btn">Open</a></div>
-          <div class="link-box"><strong>Purchaser:</strong><code id="linkPurchaserCode"></code><a id="linkPurchaserOpen" href="#" class="btn-ok rm-btn">Open</a></div>
-          <div class="link-box"><strong>Seller:</strong><code id="linkSellerCode"></code><a id="linkSellerOpen" href="#" class="btn-soft rm-btn">Open</a></div>
+          <h2>Separate Admin Links</h2>
+          <div class="link-box"><strong>Family Admin:</strong><code id="linkFamilyCode"></code><a id="linkFamilyOpen" href="#" class="btn-warn rm-btn">Open</a></div>
+          <div class="link-box"><strong>Cash Admin:</strong><code id="linkCashCode"></code><a id="linkCashOpen" href="#" class="btn-soft rm-btn">Open</a></div>
+          <div class="link-box"><strong>Online Admin:</strong><code id="linkOnlineCode"></code><a id="linkOnlineOpen" href="#" class="btn-primary rm-btn">Open</a></div>
+          <div class="link-box"><strong>Stock Ledger:</strong><code id="linkStockCode"></code><a id="linkStockOpen" href="#" class="btn-ok rm-btn">Open</a></div>
+          <div class="link-box"><strong>Purchaser (Master Admin):</strong><code id="linkPurchaserCode"></code><a id="linkPurchaserOpen" href="#" class="btn-ok rm-btn">Open</a></div>
+          <div class="link-box"><strong>Seller Admin:</strong><code id="linkSellerCode"></code><a id="linkSellerOpen" href="#" class="btn-soft rm-btn">Open</a></div>
         </div>
         <div class="kpi-grid">
-          <div class="kpi"><div class="lbl">ایکٹو</div><div class="val" id="kpiSellerActive">0</div></div>
+          <div class="kpi"><div class="lbl">Active</div><div class="val" id="kpiSellerActive">0</div></div>
           <div class="kpi"><div class="lbl">MRR</div><div class="val" id="kpiSellerMrr">Rs. 0</div></div>
-          <div class="kpi"><div class="lbl">لاک</div><div class="val" id="kpiSellerLocked">0</div></div>
         </div>
         <div class="card">
-          <h3>کلائنٹس</h3>
-          <div class="table-wrap"><table><thead><tr><th>نام</th><th>URL</th><th>پلان</th><th>فیس</th><th>ایکسپائری</th><th>اسٹیٹس</th><th>کنٹرول</th></tr></thead><tbody id="sellerClientsBody"></tbody></table></div>
+          <h3>Clients</h3>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th>URL</th><th>Plan</th><th>Fee</th><th>Expiry</th><th>Action</th></tr></thead><tbody id="sellerClientsBody"></tbody></table></div>
         </div>
       </section>
     </main>
@@ -517,1035 +376,364 @@
     (function () {
       const CURRENT_SYSTEM_DATE = "2026-12-15";
       window.BFC_SUPABASE_CONFIG = { url: "https://memsyipyiffydpcfatcw.supabase.co", anonKey: "sb_publishable_gpJLzQ-68cjbTIKN-G5mRA_lgLhccUs" };
-      const PORTAL_LABELS = { SELLER: "سیلر ایڈمن پورٹل", PURCHASER: "پرچیزر پورٹل", ONLINE: "آن لائن آرڈر پورٹل", STOCK: "ڈیلی اسٹاک لیجر", FAMILY: "فیملی سیٹ اپ پورٹل", CASH: "کیش کاؤنٹر پورٹل" };
+      const PORTAL_LABELS = { SELLER: "Seller Admin Link", PURCHASER: "Purchaser (Master Admin) Link", ONLINE: "Online Admin Link", STOCK: "Stock Ledger Link", FAMILY: "Family Admin Link", CASH: "Cash Admin Link" };
       const CATEGORIES_LIST = ["All", "Zinger", "Burger", "Sandwich", "Broast", "Roll", "BBQ", "Fry", "Karahi", "Rice", "Pizza", "Fries", "Paratha", "Deals"];
       const STOCK_MATERIALS = ["Zinger Burger Chicken (g)", "Chicken Burger Chicken (g)", "Sandwich Chicken (g)", "Broast / Breast Chicken (g)", "Boti / Plate Chicken (g)", "Tikka Chicken (g)", "Karahi Chicken (g)", "Mayo (g)", "Mayo / Cream (g)", "Bun (pcs)", "Chapati (pcs)", "Puri Paratha (pcs)", "Oil / Ghee (g)", "Beef Patty (g)", "Cheese (qty)", "Fries (g)"];
-      const FAMILY_PRICE_OVERRIDES = { 101: 500, 102: 540, 103: 550, 104: 540, 105: 580, 107: 560, 108: 480, 109: 540, 110: 340, 112: 580, 113: 480, 114: 540, 301: 380, 302: 480, 303: 540, 304: 580, 305: 390, 306: 440, 307: 540, 308: 580, 309: 440, 310: 480, 311: 620, 501: 450, 502: 380, 503: 580, 504: 500, 505: 480, 506: 490, 507: 540, 508: 510, 509: 540, 510: 560, 511: 540, 512: 640, 513: 500, 534: 1920, 535: 970, 514: 500, 515: 420, 516: 540, 517: 590, 518: 540, 519: 440, 520: 570, 521: 590, 522: 760, 523: 640, 524: 580, 525: 580, 526: 520, 527: 540, 528: 620, 529: 580, 530: 420, 531: 400, 532: 440, 401: 200, 402: 240, 403: 250, 404: 230, 405: 260, 406: 230, 410: 140, 411: 240, 412: 230, 413: 260, 414: 290, 415: 210, 416: 260, 417: 270, 418: 210, 419: 280, 420: 210, 421: 250, 422: 450, 423: 320, 424: 320, 425: 320, 426: 320, 201: 500, 202: 440, 203: 600, 204: 520, 205: 540, 206: 500, 207: 540, 208: 500, 209: 540, 210: 500, 211: 580, 212: 520, 213: 450, 214: 460, 215: 480, 216: 480, 217: 420, 218: 450, 219: 460, 220: 560, 221: 620, 1001: 440, 1002: 460, 1003: 480, 1004: 480, 1005: 400, 1006: 340, 1007: 260, 1008: 270, 1009: 270, 1010: 280, 1011: 300, 1012: 300, 1013: 170, 1014: 70, 701: 2220, 702: 1220, 703: 2420, 704: 1320, 705: 2220, 706: 1220, 707: 2220, 708: 1220, 709: 3420, 710: 1820, 711: 3620, 712: 1820, 713: 2420, 714: 1320, 715: 3220, 716: 1720, 717: 2620, 718: 1320, 719: 3620, 720: 1920, 721: 470, 722: 370, 723: 370, 726: 500, 727: 460, 728: 420, 729: 500, 730: 540, 731: 540, 732: 450, 733: 420, 734: 440, 735: 370, 736: 500, 737: 390, 738: 300, 739: 300, 604: 170, 605: 200, 606: 280, 607: 280, 608: 440, 609: 380, 610: 540, 611: 440, 612: 580, 613: 540, 614: 640, 1016: 70, 1017: 70, 1101: 90, 1102: 110, 1103: 170, 1104: 150, 1105: 100, 1201: 140, 1202: 240, 1203: 670, 1204: 270 };
-
-      const URDU_NAME_MAP = {
-        "Zinger Burger": "زنگر برگر",
-        "Cheese Burger": "چیز برگر",
-        "Double Cheeseburger": "ڈبل چیز برگر",
-        "1000 Burger": "1000 برگر",
-        "Pizza Burger": "پزا برگر",
-        "Double Tager Burger": "ڈبل ٹائیگر برگر",
-        "Chicken Steak Burger": "چکن اسٹیک برگر",
-        "Chatkas Burger": "چٹکاس برگر",
-        "Chakhas Cheese Burger": "چکھاس چیز برگر",
-        "Junior Burger": "جونیئر برگر",
-        "Crispy Sandwich": "کرسپی سینڈوچ",
-        "Crispy Club Sandwich": "کرسپی کلب سینڈوچ",
-        "Chicken Burger": "چکن برگر",
-        "Cheese Burger (Chicken)": "چیز برگر (چکن)",
-        "Double Tager Burger (Chicken)": "ڈبل ٹائیگر برگر (چکن)",
-        "Double Tager Cheese Burger": "ڈبل ٹائیگر چیز برگر",
-        "Beef Burger": "بیف برگر",
-        "Beef Cheese Burger": "بیف چیز برگر",
-        "Beef Double Decker Burger": "بیف ڈبل ڈیکر برگر",
-        "Beef Double Decker Cheese Burger": "بیف ڈبل ڈیکر چیز برگر",
-        "Beef Classic Burger": "بیف کلاسک برگر",
-        "Beef Classic Cheese Burger": "بیف کلاسک چیز برگر",
-        "91 Signature Burger": "91 سگنیچر برگر",
-        "Club Sandwich": "کلب سینڈوچ",
-        "Chicken Sandwich": "چکن سینڈوچ",
-        "Chicken Calzone": "چکن کیلزون",
-        "Club Sandwich Cheese": "کلب سینڈوچ چیز",
-        "BBQ Club Sandwich": "بی بی کیو کلب سینڈوچ",
-        "BBQ Club Sandwich Cheese": "بی بی کیو کلب سینڈوچ چیز",
-        "Malai Sandwich": "ملائی سینڈوچ",
-        "Malai Club Sandwich": "ملائی کلب سینڈوچ",
-        "Malai Club Cheese Sandwich": "ملائی کلب چیز سینڈوچ",
-        "Special Pizza Sandwich": "اسپیشل پزا سینڈوچ",
-        "Creamy Sandwich": "کریمی سینڈوچ",
-        "Full Broast": "فل بروسٹ",
-        "Half Broast": "ہاف بروسٹ",
-        "Quarter Broast (Chest)": "کوارٹر بروسٹ (چیسٹ)",
-        "Quarter Broast (Leg)": "کوارٹر بروسٹ (لیگ)",
-        "Mayo Garlic Broast (Chest)": "مایو گارلک بروسٹ (چیسٹ)",
-        "Mayo Garlic Broast (Leg)": "مایو گارلک بروسٹ (لیگ)",
-        "Masala Quarter (Chest)": "مصالحہ کوارٹر (چیسٹ)",
-        "Masala Quarter (Leg)": "مصالحہ کوارٹر (لیگ)",
-        "Mayo Masala Quarter (Chest)": "مایو مصالحہ کوارٹر (چیسٹ)",
-        "Mayo Masala Quarter (Leg)": "مایو مصالحہ کوارٹر (لیگ)",
-        "Lava Broast": "لاوا بروسٹ",
-        "Pizza Broast": "پزا بروسٹ",
-        "Crispy Drum Stick (4 Pcs)": "کرسپی ڈرم اسٹک (4 پیس)",
-        "Masala Drum Stick (4 Pcs)": "مصالحہ ڈرم اسٹک (4 پیس)",
-        "Crispy Winger (4 Pcs)": "کرسپی ونگز (4 پیس)",
-        "Masala Winger (4 Pcs)": "مصالحہ ونگز (4 پیس)",
-        "Mayo Masala Winger & Drum Stick (4 Pcs)": "مایو مصالحہ ونگز و ڈرم اسٹک (4 پیس)",
-        "Mayo Masala Winger (4 Pcs)": "مایو مصالحہ ونگز (4 پیس)",
-        "Chicken Nuggets (4 Pcs)": "چکن نگٹس (4 پیس)",
-        "Danta Meat (8 Pcs)": "ڈانٹا میٹ (8 پیس)",
-        "Chicken Popcorn (8 Pcs)": "چکن پاپ کارن (8 پیس)",
-        "Crispy Drum Stick (1 Pc)": "کرسپی ڈرم اسٹک (1 پیس)",
-        "Chicken Roll": "چکن رول",
-        "Chicken Mayo Roll": "چکن مایو رول",
-        "Chicken Cheese Roll": "چکن چیز رول",
-        "Malai Roll": "ملائی رول",
-        "Beef Roll": "بیف رول",
-        "Beef Seekh Kabab Mayo Roll": "بیف سیخ کباب مایو رول",
-        "Shami Kabab Roll": "شامی کباب رول",
-        "Chicken Bihari Roll": "چکن بہاری رول",
-        "Chicken Juicy Roll": "چکن جوسی رول",
-        "Chicken Malai Mayo Roll": "چکن ملائی مایو رول",
-        "Chicken Malai Cheese Roll": "چکن ملائی چیز رول",
-        "Beef Boti Roll": "بیف بوٹی رول",
-        "Beef Bihari Roll": "بیف بہاری رول",
-        "Beef Cheese Roll": "بیف چیز رول",
-        "Beef Kabab Roll": "بیف کباب رول",
-        "Beef Seekh Kabab Cheese Roll": "بیف سیخ کباب چیز رول",
-        "Reshmi Kabab Roll": "ریشمی کباب رول",
-        "Reshmi Kabab Mayo Roll": "ریشمی کباب مایو رول",
-        "Twister Roll": "ٹوسٹر رول",
-        "Chicken Fajita Roll": "چکن فجیتا رول",
-        "Chicken Creamy Roll": "چکن کریمی رول",
-        "Chicken Sriracha Roll": "چکن سریراچا رول",
-        "Chicken Mexican Roll": "چکن میکسیکن رول",
-        "Shawarma Roll": "شوارما رول",
-        "Chicken Tikka (Chest)": "چکن تکہ (چیسٹ)",
-        "Chicken Tikka (Leg)": "چکن تکہ (لیگ)",
-        "Tawa Chicken Tikka (Chest)": "توا چکن تکہ (چیسٹ)",
-        "Tawa Chicken Tikka (Leg)": "توا چکن تکہ (لیگ)",
-        "Bihari Tikka (Chest)": "بہاری تکہ (چیسٹ)",
-        "Bihari Tikka (Leg)": "بہاری تکہ (لیگ)",
-        "Malai Tikka (Chest)": "ملائی تکہ (چیسٹ)",
-        "Malai Tikka (Leg)": "ملائی تکہ (لیگ)",
-        "Green Tikka (Chest)": "گرین تکہ (چیسٹ)",
-        "Green Tikka (Leg)": "گرین تکہ (لیگ)",
-        "Balochi Tikka (Chest)": "بلوچی تکہ (چیسٹ)",
-        "Balochi Tikka (Leg)": "بلوچی تکہ (لیگ)",
-        "Chicken Boti Plate": "چکن بوٹی پلیٹ",
-        "Beef Boti Plate": "بیف بوٹی پلیٹ",
-        "Malai Boti Plate": "ملائی بوٹی پلیٹ",
-        "Beef Bihari Boti Plate": "بیف بہاری بوٹی پلیٹ",
-        "Beef Seekh Kabab": "بیف سیخ کباب",
-        "Beef Gola Kabab": "بیف گولا کباب",
-        "Reshmi Kabab": "ریشمی کباب",
-        "Turkish Kabab": "ترکش کباب",
-        "Angara Kabab": "انگارہ کباب",
-        "BBQ Platter Large": "بی بی کیو پلیٹر لارج",
-        "Special Chapli Kabab (250g)": "اسپیشل چپلی کباب (250 گرام)",
-        "Special Chapli Kabab (125g)": "اسپیشل چپلی کباب (125 گرام)",
-        "Special Chapli Kabab (Regular)": "اسپیشل چپلی کباب (ریگولر)",
-        "Chicken Fry": "چکن فرائی",
-        "Lemon Fry": "لیمن فرائی",
-        "Chicken White Fry": "چکن وائٹ فرائی",
-        "Maghaz Fry": "مغز فرائی",
-        "Qeema Fry": "قیمہ فرائی",
-        "Kaleji Fry": "کلیجی فرائی",
-        "Daal Chana Fry": "دال چنا فرائی",
-        "Daal Maash Fry": "دال ماش فرائی",
-        "Anda Ghotala": "انڈا گھوٹالہ",
-        "Shami Kabab Ghotala": "شامی کباب گھوٹالہ",
-        "Daal Chana Ghotala": "دال چنا گھوٹالہ",
-        "Daal Maash Ghotala": "دال ماش گھوٹالہ",
-        "Chana": "چنا",
-        "Shami Kabab": "شامی کباب",
-        "Chicken Karahi (Full)": "چکن کڑھائی (فل)",
-        "Chicken Karahi (Half)": "چکن کڑھائی (ہاف)",
-        "Chicken White Karahi (Full)": "چکن وائٹ کڑھائی (فل)",
-        "Chicken White Karahi (Half)": "چکن وائٹ کڑھائی (ہاف)",
-        "Balochi Karahi (Full)": "بلوچی کڑھائی (فل)",
-        "Balochi Karahi (Half)": "بلوچی کڑھائی (ہاف)",
-        "Charsi Karahi (Full)": "چرسی کڑھائی (فل)",
-        "Charsi Karahi (Half)": "چرسی کڑھائی (ہاف)",
-        "Mutton Shahi Karahi (Full)": "مٹن شاہی کڑھائی (فل)",
-        "Mutton Shahi Karahi (Half)": "مٹن شاہی کڑھائی (ہاف)",
-        "Mutton Shahi White Karahi (Full)": "مٹن شاہی وائٹ کڑھائی (فل)",
-        "Mutton Shahi White Karahi (Half)": "مٹن شاہی وائٹ کڑھائی (ہاف)",
-        "Beef Shahi Karahi (Full)": "بیف شاہی کڑھائی (فل)",
-        "Beef Shahi Karahi (Half)": "بیف شاہی کڑھائی (ہاف)",
-        "Balochi Chanp (Full)": "بلوچی چانپ (فل)",
-        "Balochi Chanp (Half)": "بلوچی چانپ (ہاف)",
-        "Chicken Boneless Handi (Full)": "چکن بون لیس ہانڈی (فل)",
-        "Chicken Boneless Handi (Half)": "چکن بون لیس ہانڈی (ہاف)",
-        "Mutton Handi (Full)": "مٹن ہانڈی (فل)",
-        "Mutton Handi (Half)": "مٹن ہانڈی (ہاف)",
-        "Karahi Qeema": "کڑھائی قیمہ",
-        "Dal Makhni Chana": "دال مکھنی چنا",
-        "Dal Mash Makhni": "دال ماش مکھنی",
-        "Sada Rice (Pao)": "سادہ چاول (پاؤ)",
-        "Chicken Biryani (Pao)": "چکن بریانی (پاؤ)",
-        "Beef Pulao (Pao)": "بیف پلاؤ (پاؤ)",
-        "Chicken Biryani (Derh Pao)": "چکن بریانی (ڈیڑھ پاؤ)",
-        "Beef Pulao (Derh Pao)": "بیف پلاؤ (ڈیڑھ پاؤ)",
-        "Chicken Biryani (Adha Kilo)": "چکن بریانی (آدھا کلو)",
-        "Beef Pulao (Adha Kilo)": "بیف پلاؤ (آدھا کلو)",
-        "Chicken Biryani (1 Kilo)": "چکن بریانی (1 کلو)",
-        "Beef Pulao (1 Kilo)": "بیف پلاؤ (1 کلو)",
-        "Chinese Platter": "چائنیز پلیٹر",
-        "BBQ Shashlik With Rice": "بی بی کیو شاشلک ود رائس",
-        "Chicken Shashlik With Rice": "چکن شاشلک ود رائس",
-        "White Chicken Shashlik With Rice": "وائٹ چکن شاشلک ود رائس",
-        "Chicken Manchurian With Rice": "چکن منچورین ود رائس",
-        "Chicken Chilli Dry With Rice": "چکن چلی ڈرائی ود رائس",
-        "Beef Chilli With Rice": "بیف چلی ود رائس",
-        "Jalfrezi With Rice": "جل فریزی ود رائس",
-        "Chicken Chowmein": "چکن چاؤمین",
-        "Beef Chowmein": "بیف چاؤمین",
-        "Vegetable Chowmein": "ویجیٹیبل چاؤمین",
-        "Singapuri Rice": "سنگاپوری رائس",
-        "BBQ Masala Rice": "بی بی کیو مصالحہ رائس",
-        "Chicken Fried Rice": "چکن فرائیڈ رائس",
-        "Egg Fried Rice": "ایگ فرائیڈ رائس",
-        "Pizza (Large)": "پزا (لارج)",
-        "Pizza (Regular)": "پزا (ریگولر)",
-        "Pizza (Small)": "پزا (سمال)",
-        "Chicken Pasta (Regular)": "چکن پاستا (ریگولر)",
-        "Creamy Garlic Pasta (Large)": "کریمی گارلک پاستا (لارج)",
-        "Crown Crust (Large)": "کراؤن کرسٹ (لارج)",
-        "Cheese Crust (Large)": "چیز کرسٹ (لارج)",
-        "Kabab Crust (Large)": "کباب کرسٹ (لارج)",
-        "Cheese Topping (Large)": "چیز ٹاپنگ (لارج)",
-        "Cheese Topping (Reg / Small)": "چیز ٹاپنگ (ریگولر / سمال)",
-        "Meat Topping (Large)": "میٹ ٹاپنگ (لارج)",
-        "Meat Topping (Reg / Small)": "میٹ ٹاپنگ (ریگولر / سمال)",
-        "Dip Sauce": "ڈپ ساس",
-        "Regular Fries": "ریگولر فرائز",
-        "Masala Fries": "مصالحہ فرائز",
-        "Mayo Fries": "مایو فرائز",
-        "Mayo Masala Fries": "مایو مصالحہ فرائز",
-        "Loaded Fries": "لوڈڈ فرائز",
-        "Pizza Fries (Regular)": "پزا فرائز (ریگولر)",
-        "Pizza Fries (Large)": "پزا فرائز (لارج)",
-        "Chicken Pizza Fries Mexican (Regular)": "چکن پزا فرائز میکسیکن (ریگولر)",
-        "Chicken Pizza Fries Mexican (Large)": "چکن پزا فرائز میکسیکن (لارج)",
-        "Lava Pizza Fries (Regular)": "لاوا پزا فرائز (ریگولر)",
-        "Lava Pizza Fries (Large)": "لاوا پزا فرائز (لارج)",
-        "Chapati": "چپاتی",
-        "Paratha": "پراٹھا",
-        "Puri Paratha": "پوری پراٹھا",
-        "Regular Cold Drink": "ریگولر کولڈ ڈرنک",
-        "300 ML Cold Drink": "300 ملی کولڈ ڈرنک",
-        "500 ML Cold Drink": "500 ملی کولڈ ڈرنک",
-        "1 Liter Cold Drink": "1 لیٹر کولڈ ڈرنک",
-        "1.5 Liter Cold Drink": "1.5 لیٹر کولڈ ڈرنک",
-        "Jumbo Cold Drink": "جمبو کولڈ ڈرنک",
-        "Salad": "سلاد",
-        "Raita": "رائتہ",
-        "Doodh Patti Chai (Small)": "دودھ پتی چائے (چھوٹی)",
-        "Doodh Patti Chai (Large)": "دودھ پتی چائے (بڑی)",
-        "Special Badami Chai": "اسپیشل بادامی چائے",
-        "Kashmiri Chai": "کشمیری چائے",
-        "Green Tea": "گرین ٹی",
-        "Ice Cream Single Scoop": "آئس کریم سنگل اسکوپ",
-        "Ice Cream Double Scoop": "آئس کریم ڈبل اسکوپ",
-        "Ice Cream Family Pack (6 Scoop)": "آئس کریم فیملی پیک (6 اسکوپ)",
-        "Special Lab-e-Shireen (1 Cup)": "اسپیشل لب شیریں (1 کپ)",
-        "Deal 01": "ڈیل 01", "Deal 02": "ڈیل 02", "Deal 03": "ڈیل 03", "Deal 04": "ڈیل 04",
-        "Deal 05": "ڈیل 05", "Deal 06": "ڈیل 06", "Deal 07": "ڈیل 07", "Deal 08": "ڈیل 08",
-        "Deal 09": "ڈیل 09", "Deal 10": "ڈیل 10", "Deal 11": "ڈیل 11", "Deal 12": "ڈیل 12",
-        "Deal 13": "ڈیل 13", "Deal 14": "ڈیل 14", "Deal 15": "ڈیل 15", "Deal 16": "ڈیل 16",
-        "Deal 17": "ڈیل 17", "Deal 18": "ڈیل 18"
+      const FAMILY_PRICE_OVERRIDES = { 101: 500, 102: 540, 103: 550, 104: 540, 105: 580, 107: 560, 108: 480, 109: 540, 110: 340, 112: 580, 301: 380, 302: 480, 305: 390, 501: 450, 514: 500, 534: 1920, 535: 970, 201: 500, 701: 2220, 604: 170, 1016: 70, 1017: 70 };
+      const URDU_MENU_NAMES = {
+        "Zinger Burger": "زنگر برگر", "Cheese Burger": "چیز برگر", "Chicken Burger": "چکن برگر", "Beef Burger": "بیف برگر",
+        "Club Sandwich": "کلب سینڈوچ", "Quarter Broast (Chest)": "کوارٹر بروسٹ (چیسٹ)", "Full Broast": "فل بروسٹ",
+        "Chicken Roll": "چکن رول", "Chicken Tikka (Chest)": "چکن تکہ (چیسٹ)", "Malai Boti Plate": "ملائی بوٹی پلیٹ",
+        "Chicken Fry": "چکن فرائی", "Chicken Karahi (Full)": "چکن کڑھائی (فل)", "Chicken Biryani (1 Kilo)": "چکن بریانی (1 کلو)",
+        "Pizza (Large)": "پزا (لارج)", "Regular Fries": "ریگولر فرائز", "Chapati": "چپاتی", "Paratha": "پراٹھا", "Deal 01": "ڈیل 01"
       };
-
-      function toUrduItemName(name) {
-        const s = String(name || "").trim();
-        if (URDU_NAME_MAP[s]) return URDU_NAME_MAP[s];
-        const clean = s.replace(/\s*\(Cat\)$/i, "").trim();
-        if (URDU_NAME_MAP[clean]) return URDU_NAME_MAP[clean];
-        return s.replace(/Zinger/gi, "زنگر").replace(/Burger/gi, "برگر").replace(/Sandwich/gi, "سینڈوچ").replace(/Broast/gi, "بروسٹ").replace(/Roll/gi, "رول").replace(/Tikka/gi, "تکہ").replace(/Karahi/gi, "کڑھائی").replace(/Fries/gi, "فرائز").replace(/Pizza/gi, "پزا").replace(/Chicken/gi, "چکن").replace(/Beef/gi, "بیف").replace(/Kabab/gi, "کباب").replace(/Deal/gi, "ڈیل");
-      }
-
-      const DEAL_BREAKDOWN_MAP = {
-        1: [{ name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Bun (pcs)": 1 } }, { name: "Chicken Mayo Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 90, "Mayo (g)": 20, "Bun (pcs)": 1 } }, { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }],
-        2: [{ name: "BBQ Club Sandwich", cat: "Sandwich", station: "BBQ", price: 0, qty: 1, recipe: { "Sandwich Chicken (g)": 160, "Mayo (g)": 25 } }, { name: "Chicken Juicy Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 95, "Mayo (g)": 15, "Bun (pcs)": 1 } }, { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }],
-        3: [{ name: "Crispy Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Sandwich Chicken (g)": 130, "Mayo (g)": 20 } }, { name: "Chicken Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 85, "Mayo (g)": 15, "Bun (pcs)": 1 } }, { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }],
-        4: [{ name: "Club Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Sandwich Chicken (g)": 120, "Mayo (g)": 25 } }, { name: "Beef Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Beef Patty (g)": 95, "Mayo (g)": 15, "Bun (pcs)": 1 } }, { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }],
-        5: [{ name: "Quarter Broast (Chest)", cat: "Broast", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Broast / Breast Chicken (g)": 250, "Oil / Ghee (g)": 25 } }, { name: "Chicken Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 85, "Mayo (g)": 15, "Bun (pcs)": 1 } }, { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }],
-        6: [{ name: "Chicken Burger", cat: "Burger", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Chicken Burger Chicken (g)": 100, "Mayo (g)": 15, "Bun (pcs)": 1 } }, { name: "Malai Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 90, "Mayo / Cream (g)": 20, "Bun (pcs)": 1 } }, { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }],
-        7: [{ name: "Beef Burger", cat: "Burger", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Beef Patty (g)": 120, "Mayo (g)": 15, "Bun (pcs)": 1 } }, { name: "Crispy Drum Stick (1 Pc)", cat: "Broast", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Broast / Breast Chicken (g)": 80, "Oil / Ghee (g)": 10 } }, { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }],
-        8: [{ name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 0, qty: 2, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Bun (pcs)": 1 } }, { name: "Reshmi Kabab Roll", cat: "Roll", station: "FAST_FOOD", price: 0, qty: 2, recipe: { "Boti / Plate Chicken (g)": 95, "Mayo / Cream (g)": 15, "Bun (pcs)": 1 } }, { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 120 } }],
-        9: [{ name: "Quarter Broast (Chest)", cat: "Broast", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Broast / Breast Chicken (g)": 250, "Oil / Ghee (g)": 25 } }, { name: "Club Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Sandwich Chicken (g)": 120, "Mayo (g)": 25 } }, { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 100 } }],
-        10: [{ name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Bun (pcs)": 1 } }, { name: "BBQ Club Sandwich", cat: "Sandwich", station: "BBQ", price: 0, qty: 1, recipe: { "Sandwich Chicken (g)": 160, "Mayo (g)": 25 } }, { name: "Beef Burger", cat: "Burger", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Beef Patty (g)": 120, "Mayo (g)": 15, "Bun (pcs)": 1 } }, { name: "Chicken Burger", cat: "Burger", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Chicken Burger Chicken (g)": 100, "Mayo (g)": 15, "Bun (pcs)": 1 } }],
-        11: [{ name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 0, qty: 2, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Bun (pcs)": 1 } }, { name: "Quarter Broast (Chest)", cat: "Broast", station: "FAST_FOOD", price: 0, qty: 2, recipe: { "Broast / Breast Chicken (g)": 250, "Oil / Ghee (g)": 25 } }],
-        12: [{ name: "Full Broast", cat: "Broast", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Broast / Breast Chicken (g)": 1000, "Oil / Ghee (g)": 80 } }, { name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 0, qty: 4, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Bun (pcs)": 1 } }, { name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 0, qty: 1, recipe: { "Fries (g)": 150 } }],
-        13: [{ name: "Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Tikka Chicken (g)": 220, "Oil / Ghee (g)": 20 } }, { name: "Reshmi Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 220, "Mayo / Cream (g)": 20 } }, { name: "Chapati", cat: "Paratha", station: "BBQ", price: 0, qty: 2, recipe: { "Chapati (pcs)": 1 } }, { name: "Paratha", cat: "Paratha", station: "BBQ", price: 0, qty: 1, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } }],
-        14: [{ name: "Malai Boti Plate", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 240, "Mayo / Cream (g)": 30 } }, { name: "Beef Boti Plate", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } }, { name: "Chapati", cat: "Paratha", station: "BBQ", price: 0, qty: 2, recipe: { "Chapati (pcs)": 1 } }, { name: "Paratha", cat: "Paratha", station: "BBQ", price: 0, qty: 2, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } }],
-        15: [{ name: "Malai Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Tikka Chicken (g)": 220, "Mayo / Cream (g)": 30 } }, { name: "Beef Seekh Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } }, { name: "Paratha", cat: "Paratha", station: "BBQ", price: 0, qty: 2, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } }, { name: "Chapati", cat: "Paratha", station: "BBQ", price: 0, qty: 3, recipe: { "Chapati (pcs)": 1 } }],
-        16: [{ name: "Bihari Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Tikka Chicken (g)": 220, "Oil / Ghee (g)": 25 } }, { name: "Beef Gola Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } }, { name: "Chicken Boti Plate", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 240, "Oil / Ghee (g)": 20 } }, { name: "Paratha", cat: "Paratha", station: "BBQ", price: 0, qty: 2, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } }, { name: "Chapati", cat: "Paratha", station: "BBQ", price: 0, qty: 4, recipe: { "Chapati (pcs)": 1 } }],
-        17: [{ name: "Turkish Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } }, { name: "Beef Gola Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } }, { name: "Paratha", cat: "Paratha", station: "BBQ", price: 0, qty: 1, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } }, { name: "Chapati", cat: "Paratha", station: "BBQ", price: 0, qty: 2, recipe: { "Chapati (pcs)": 1 } }],
-        18: [{ name: "Malai Boti Plate", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 240, "Mayo / Cream (g)": 30 } }, { name: "Reshmi Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Boti / Plate Chicken (g)": 220, "Mayo / Cream (g)": 20 } }, { name: "Beef Seekh Kabab", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } }, { name: "Beef Boti Plate", cat: "BBQ", station: "BBQ", price: 0, qty: 1, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } }, { name: "Chapati", cat: "Paratha", station: "BBQ", price: 0, qty: 6, recipe: { "Chapati (pcs)": 1 } }, { name: "Paratha", cat: "Paratha", station: "BBQ", price: 0, qty: 3, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } }]
-      };
-
       const DEFAULT_MENU_ITEMS = [
         { id: 101, name: "Zinger Burger", cat: "Zinger", station: "FAST_FOOD", price: 480, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Bun (pcs)": 1 } },
         { id: 102, name: "Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 520, recipe: { "Zinger Burger Chicken (g)": 120, "Mayo (g)": 20, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 103, name: "Double Cheeseburger", cat: "Zinger", station: "FAST_FOOD", price: 530, recipe: { "Zinger Burger Chicken (g)": 140, "Mayo (g)": 25, "Cheese (qty)": 2, "Bun (pcs)": 1 } },
-        { id: 104, name: "1000 Burger", cat: "Zinger", station: "FAST_FOOD", price: 520, recipe: { "Zinger Burger Chicken (g)": 130, "Mayo (g)": 25, "Bun (pcs)": 1 } },
-        { id: 105, name: "Pizza Burger", cat: "Zinger", station: "FAST_FOOD", price: 560, recipe: { "Zinger Burger Chicken (g)": 140, "Mayo (g)": 25, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 107, name: "Double Tager Burger", cat: "Zinger", station: "FAST_FOOD", price: 540, recipe: { "Zinger Burger Chicken (g)": 220, "Mayo (g)": 30, "Bun (pcs)": 1 } },
-        { id: 108, name: "Chicken Steak Burger", cat: "Zinger", station: "FAST_FOOD", price: 460, recipe: { "Zinger Burger Chicken (g)": 150, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-        { id: 109, name: "Chatkas Burger", cat: "Zinger", station: "FAST_FOOD", price: 520, recipe: { "Zinger Burger Chicken (g)": 140, "Mayo (g)": 25, "Bun (pcs)": 1 } },
-        { id: 112, name: "Chakhas Cheese Burger", cat: "Zinger", station: "FAST_FOOD", price: 560, recipe: { "Zinger Burger Chicken (g)": 140, "Mayo (g)": 25, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 110, name: "Junior Burger", cat: "Zinger", station: "FAST_FOOD", price: 320, recipe: { "Zinger Burger Chicken (g)": 90, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-        { id: 113, name: "Crispy Sandwich", cat: "Zinger", station: "FAST_FOOD", price: 460, recipe: { "Zinger Burger Chicken (g)": 130, "Mayo (g)": 20 } },
-        { id: 114, name: "Crispy Club Sandwich", cat: "Zinger", station: "FAST_FOOD", price: 520, recipe: { "Zinger Burger Chicken (g)": 150, "Mayo (g)": 25 } },
         { id: 301, name: "Chicken Burger", cat: "Burger", station: "FAST_FOOD", price: 360, recipe: { "Chicken Burger Chicken (g)": 100, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-        { id: 302, name: "Cheese Burger (Chicken)", cat: "Burger", station: "FAST_FOOD", price: 420, recipe: { "Chicken Burger Chicken (g)": 100, "Mayo (g)": 15, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 303, name: "Double Tager Burger (Chicken)", cat: "Burger", station: "FAST_FOOD", price: 520, recipe: { "Chicken Burger Chicken (g)": 190, "Mayo (g)": 25, "Bun (pcs)": 1 } },
-        { id: 304, name: "Double Tager Cheese Burger", cat: "Burger", station: "FAST_FOOD", price: 560, recipe: { "Chicken Burger Chicken (g)": 190, "Mayo (g)": 25, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
         { id: 305, name: "Beef Burger", cat: "Burger", station: "FAST_FOOD", price: 370, recipe: { "Beef Patty (g)": 120, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-        { id: 306, name: "Beef Cheese Burger", cat: "Burger", station: "FAST_FOOD", price: 420, recipe: { "Beef Patty (g)": 120, "Mayo (g)": 15, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 307, name: "Beef Double Decker Burger", cat: "Burger", station: "FAST_FOOD", price: 540, recipe: { "Beef Patty (g)": 220, "Mayo (g)": 25, "Bun (pcs)": 1 } },
-        { id: 308, name: "Beef Double Decker Cheese Burger", cat: "Burger", station: "FAST_FOOD", price: 560, recipe: { "Beef Patty (g)": 220, "Mayo (g)": 25, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 309, name: "Beef Classic Burger", cat: "Burger", station: "FAST_FOOD", price: 420, recipe: { "Beef Patty (g)": 140, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-        { id: 310, name: "Beef Classic Cheese Burger", cat: "Burger", station: "FAST_FOOD", price: 460, recipe: { "Beef Patty (g)": 140, "Mayo (g)": 20, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 311, name: "91 Signature Burger", cat: "Burger", station: "FAST_FOOD", price: 600, recipe: { "Zinger Burger Chicken (g)": 180, "Mayo (g)": 25, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
         { id: 501, name: "Club Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 430, recipe: { "Sandwich Chicken (g)": 120, "Mayo (g)": 25 } },
-        { id: 502, name: "Chicken Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 360, recipe: { "Sandwich Chicken (g)": 110, "Mayo (g)": 20 } },
-        { id: 503, name: "Chicken Calzone", cat: "Sandwich", station: "FAST_FOOD", price: 560, recipe: { "Sandwich Chicken (g)": 150, "Cheese (qty)": 1 } },
-        { id: 504, name: "Club Sandwich Cheese", cat: "Sandwich", station: "FAST_FOOD", price: 480, recipe: { "Sandwich Chicken (g)": 120, "Mayo (g)": 25, "Cheese (qty)": 1 } },
-        { id: 505, name: "Crispy Sandwich (Cat)", cat: "Sandwich", station: "FAST_FOOD", price: 460, recipe: { "Sandwich Chicken (g)": 130, "Mayo (g)": 20 } },
-        { id: 506, name: "BBQ Club Sandwich", cat: "Sandwich", station: "BBQ", price: 470, recipe: { "Sandwich Chicken (g)": 160, "Mayo (g)": 25 } },
-        { id: 507, name: "BBQ Club Sandwich Cheese", cat: "Sandwich", station: "BBQ", price: 520, recipe: { "Sandwich Chicken (g)": 160, "Mayo (g)": 25, "Cheese (qty)": 1 } },
-        { id: 508, name: "Malai Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 490, recipe: { "Sandwich Chicken (g)": 130, "Mayo / Cream (g)": 30 } },
-        { id: 509, name: "Malai Club Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 520, recipe: { "Sandwich Chicken (g)": 140, "Mayo / Cream (g)": 30 } },
-        { id: 510, name: "Malai Club Cheese Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 540, recipe: { "Sandwich Chicken (g)": 140, "Mayo / Cream (g)": 30, "Cheese (qty)": 1 } },
-        { id: 511, name: "Crispy Club Sandwich (Cat)", cat: "Sandwich", station: "FAST_FOOD", price: 520, recipe: { "Sandwich Chicken (g)": 150, "Mayo (g)": 25 } },
-        { id: 512, name: "Special Pizza Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 620, recipe: { "Sandwich Chicken (g)": 160, "Cheese (qty)": 1 } },
-        { id: 513, name: "Creamy Sandwich", cat: "Sandwich", station: "FAST_FOOD", price: 480, recipe: { "Sandwich Chicken (g)": 140, "Mayo / Cream (g)": 35 } },
-        { id: 534, name: "Full Broast", cat: "Broast", station: "FAST_FOOD", price: 1900, recipe: { "Broast / Breast Chicken (g)": 1000, "Oil / Ghee (g)": 80 } },
-        { id: 535, name: "Half Broast", cat: "Broast", station: "FAST_FOOD", price: 950, recipe: { "Broast / Breast Chicken (g)": 500, "Oil / Ghee (g)": 45 } },
         { id: 514, name: "Quarter Broast (Chest)", cat: "Broast", station: "FAST_FOOD", price: 480, recipe: { "Broast / Breast Chicken (g)": 250, "Oil / Ghee (g)": 25 } },
-        { id: 515, name: "Quarter Broast (Leg)", cat: "Broast", station: "FAST_FOOD", price: 400, recipe: { "Broast / Breast Chicken (g)": 220, "Oil / Ghee (g)": 25 } },
-        { id: 516, name: "Mayo Garlic Broast (Chest)", cat: "Broast", station: "FAST_FOOD", price: 520, recipe: { "Broast / Breast Chicken (g)": 250, "Mayo (g)": 25 } },
-        { id: 517, name: "Mayo Garlic Broast (Leg)", cat: "Broast", station: "FAST_FOOD", price: 570, recipe: { "Broast / Breast Chicken (g)": 220, "Mayo (g)": 25 } },
-        { id: 518, name: "Masala Quarter (Chest)", cat: "Broast", station: "FAST_FOOD", price: 520, recipe: { "Broast / Breast Chicken (g)": 250, "Oil / Ghee (g)": 25 } },
-        { id: 519, name: "Masala Quarter (Leg)", cat: "Broast", station: "FAST_FOOD", price: 420, recipe: { "Broast / Breast Chicken (g)": 220, "Oil / Ghee (g)": 25 } },
-        { id: 520, name: "Mayo Masala Quarter (Chest)", cat: "Broast", station: "FAST_FOOD", price: 520, recipe: { "Broast / Breast Chicken (g)": 250, "Mayo (g)": 25 } },
-        { id: 521, name: "Mayo Masala Quarter (Leg)", cat: "Broast", station: "FAST_FOOD", price: 470, recipe: { "Broast / Breast Chicken (g)": 220, "Mayo (g)": 25 } },
-        { id: 522, name: "Lava Broast", cat: "Broast", station: "FAST_FOOD", price: 740, recipe: { "Broast / Breast Chicken (g)": 300, "Mayo (g)": 30 } },
-        { id: 523, name: "Pizza Broast", cat: "Broast", station: "FAST_FOOD", price: 620, recipe: { "Broast / Breast Chicken (g)": 260, "Cheese (qty)": 1 } },
-        { id: 524, name: "Crispy Drum Stick (4 Pcs)", cat: "Broast", station: "FAST_FOOD", price: 550, recipe: { "Broast / Breast Chicken (g)": 320, "Oil / Ghee (g)": 30 } },
-        { id: 525, name: "Masala Drum Stick (4 Pcs)", cat: "Broast", station: "FAST_FOOD", price: 570, recipe: { "Broast / Breast Chicken (g)": 320, "Oil / Ghee (g)": 30 } },
-        { id: 526, name: "Crispy Winger (4 Pcs)", cat: "Broast", station: "FAST_FOOD", price: 500, recipe: { "Broast / Breast Chicken (g)": 240, "Oil / Ghee (g)": 25 } },
-        { id: 527, name: "Masala Winger (4 Pcs)", cat: "Broast", station: "FAST_FOOD", price: 520, recipe: { "Broast / Breast Chicken (g)": 240, "Oil / Ghee (g)": 25 } },
-        { id: 528, name: "Mayo Masala Winger & Drum Stick (4 Pcs)", cat: "Broast", station: "FAST_FOOD", price: 600, recipe: { "Broast / Breast Chicken (g)": 280, "Mayo (g)": 30 } },
-        { id: 529, name: "Mayo Masala Winger (4 Pcs)", cat: "Broast", station: "FAST_FOOD", price: 560, recipe: { "Broast / Breast Chicken (g)": 240, "Mayo (g)": 25 } },
-        { id: 530, name: "Chicken Nuggets (4 Pcs)", cat: "Broast", station: "FAST_FOOD", price: 400, recipe: { "Broast / Breast Chicken (g)": 150, "Oil / Ghee (g)": 20 } },
-        { id: 531, name: "Danta Meat (8 Pcs)", cat: "Broast", station: "FAST_FOOD", price: 380, recipe: { "Broast / Breast Chicken (g)": 160, "Oil / Ghee (g)": 20 } },
-        { id: 532, name: "Chicken Popcorn (8 Pcs)", cat: "Broast", station: "FAST_FOOD", price: 420, recipe: { "Broast / Breast Chicken (g)": 160, "Oil / Ghee (g)": 20 } },
-        { id: 533, name: "Crispy Drum Stick (1 Pc)", cat: "Broast", station: "FAST_FOOD", price: 140, recipe: { "Broast / Breast Chicken (g)": 80, "Oil / Ghee (g)": 10 } },
+        { id: 534, name: "Full Broast", cat: "Broast", station: "FAST_FOOD", price: 1900, recipe: { "Broast / Breast Chicken (g)": 1000, "Oil / Ghee (g)": 80 } },
         { id: 401, name: "Chicken Roll", cat: "Roll", station: "FAST_FOOD", price: 180, recipe: { "Boti / Plate Chicken (g)": 85, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-        { id: 402, name: "Chicken Mayo Roll", cat: "Roll", station: "FAST_FOOD", price: 220, recipe: { "Boti / Plate Chicken (g)": 90, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-        { id: 403, name: "Chicken Cheese Roll", cat: "Roll", station: "FAST_FOOD", price: 230, recipe: { "Boti / Plate Chicken (g)": 90, "Mayo (g)": 15, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 404, name: "Malai Roll", cat: "Roll", station: "FAST_FOOD", price: 210, recipe: { "Boti / Plate Chicken (g)": 90, "Mayo / Cream (g)": 20, "Bun (pcs)": 1 } },
-        { id: 405, name: "Beef Roll", cat: "Roll", station: "FAST_FOOD", price: 240, recipe: { "Beef Patty (g)": 95, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-        { id: 406, name: "Beef Seekh Kabab Mayo Roll", cat: "Roll", station: "FAST_FOOD", price: 210, recipe: { "Beef Patty (g)": 100, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-        { id: 410, name: "Shami Kabab Roll", cat: "Roll", station: "FAST_FOOD", price: 130, recipe: { "Beef Patty (g)": 80, "Bun (pcs)": 1 } },
-        { id: 411, name: "Chicken Bihari Roll", cat: "Roll", station: "FAST_FOOD", price: 220, recipe: { "Boti / Plate Chicken (g)": 95, "Bun (pcs)": 1 } },
-        { id: 412, name: "Chicken Juicy Roll", cat: "Roll", station: "FAST_FOOD", price: 210, recipe: { "Boti / Plate Chicken (g)": 95, "Mayo (g)": 15, "Bun (pcs)": 1 } },
-        { id: 413, name: "Chicken Malai Mayo Roll", cat: "Roll", station: "FAST_FOOD", price: 240, recipe: { "Boti / Plate Chicken (g)": 95, "Mayo / Cream (g)": 25, "Bun (pcs)": 1 } },
-        { id: 414, name: "Chicken Malai Cheese Roll", cat: "Roll", station: "FAST_FOOD", price: 270, recipe: { "Boti / Plate Chicken (g)": 95, "Mayo / Cream (g)": 25, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 415, name: "Beef Boti Roll", cat: "Roll", station: "FAST_FOOD", price: 190, recipe: { "Beef Patty (g)": 95, "Bun (pcs)": 1 } },
-        { id: 416, name: "Beef Bihari Roll", cat: "Roll", station: "FAST_FOOD", price: 240, recipe: { "Beef Patty (g)": 100, "Bun (pcs)": 1 } },
-        { id: 417, name: "Beef Cheese Roll", cat: "Roll", station: "FAST_FOOD", price: 250, recipe: { "Beef Patty (g)": 95, "Mayo (g)": 15, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 418, name: "Beef Kabab Roll", cat: "Roll", station: "FAST_FOOD", price: 190, recipe: { "Beef Patty (g)": 90, "Bun (pcs)": 1 } },
-        { id: 419, name: "Beef Seekh Kabab Cheese Roll", cat: "Roll", station: "FAST_FOOD", price: 260, recipe: { "Beef Patty (g)": 100, "Mayo (g)": 20, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 420, name: "Reshmi Kabab Roll", cat: "Roll", station: "FAST_FOOD", price: 190, recipe: { "Boti / Plate Chicken (g)": 95, "Mayo / Cream (g)": 15, "Bun (pcs)": 1 } },
-        { id: 421, name: "Reshmi Kabab Mayo Roll", cat: "Roll", station: "FAST_FOOD", price: 230, recipe: { "Boti / Plate Chicken (g)": 95, "Mayo / Cream (g)": 20, "Bun (pcs)": 1 } },
-        { id: 422, name: "Twister Roll", cat: "Roll", station: "FAST_FOOD", price: 430, recipe: { "Boti / Plate Chicken (g)": 140, "Mayo (g)": 25, "Bun (pcs)": 1 } },
-        { id: 423, name: "Chicken Fajita Roll", cat: "Roll", station: "FAST_FOOD", price: 300, recipe: { "Boti / Plate Chicken (g)": 110, "Cheese (qty)": 1, "Bun (pcs)": 1 } },
-        { id: 424, name: "Chicken Creamy Roll", cat: "Roll", station: "FAST_FOOD", price: 300, recipe: { "Boti / Plate Chicken (g)": 110, "Mayo / Cream (g)": 25, "Bun (pcs)": 1 } },
-        { id: 425, name: "Chicken Sriracha Roll", cat: "Roll", station: "FAST_FOOD", price: 300, recipe: { "Boti / Plate Chicken (g)": 110, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-        { id: 426, name: "Chicken Mexican Roll", cat: "Roll", station: "FAST_FOOD", price: 300, recipe: { "Boti / Plate Chicken (g)": 110, "Mayo (g)": 20, "Bun (pcs)": 1 } },
-        { id: 427, name: "Shawarma Roll", cat: "Roll", station: "FAST_FOOD", price: 280, recipe: { "Boti / Plate Chicken (g)": 110, "Mayo (g)": 20, "Bun (pcs)": 1 } },
         { id: 201, name: "Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 480, recipe: { "Tikka Chicken (g)": 250, "Oil / Ghee (g)": 20 } },
-        { id: 202, name: "Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 420, recipe: { "Tikka Chicken (g)": 220, "Oil / Ghee (g)": 20 } },
-        { id: 203, name: "Tawa Chicken Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 580, recipe: { "Tikka Chicken (g)": 250, "Oil / Ghee (g)": 30 } },
-        { id: 204, name: "Tawa Chicken Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 500, recipe: { "Tikka Chicken (g)": 220, "Oil / Ghee (g)": 30 } },
-        { id: 205, name: "Bihari Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 520, recipe: { "Tikka Chicken (g)": 250, "Oil / Ghee (g)": 25 } },
-        { id: 206, name: "Bihari Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 480, recipe: { "Tikka Chicken (g)": 220, "Oil / Ghee (g)": 25 } },
-        { id: 207, name: "Malai Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 520, recipe: { "Tikka Chicken (g)": 250, "Mayo / Cream (g)": 30 } },
-        { id: 208, name: "Malai Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 480, recipe: { "Tikka Chicken (g)": 220, "Mayo / Cream (g)": 30 } },
-        { id: 209, name: "Green Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 520, recipe: { "Tikka Chicken (g)": 250, "Oil / Ghee (g)": 20 } },
-        { id: 210, name: "Green Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 480, recipe: { "Tikka Chicken (g)": 220, "Oil / Ghee (g)": 20 } },
-        { id: 211, name: "Balochi Tikka (Chest)", cat: "BBQ", station: "BBQ", price: 560, recipe: { "Tikka Chicken (g)": 250, "Oil / Ghee (g)": 25 } },
-        { id: 212, name: "Balochi Tikka (Leg)", cat: "BBQ", station: "BBQ", price: 500, recipe: { "Tikka Chicken (g)": 220, "Oil / Ghee (g)": 25 } },
-        { id: 213, name: "Chicken Boti Plate", cat: "BBQ", station: "BBQ", price: 430, recipe: { "Boti / Plate Chicken (g)": 240, "Oil / Ghee (g)": 20 } },
-        { id: 214, name: "Beef Boti Plate", cat: "BBQ", station: "BBQ", price: 440, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } },
         { id: 215, name: "Malai Boti Plate", cat: "BBQ", station: "BBQ", price: 460, recipe: { "Boti / Plate Chicken (g)": 240, "Mayo / Cream (g)": 30 } },
-        { id: 216, name: "Beef Bihari Boti Plate", cat: "BBQ", station: "BBQ", price: 460, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } },
-        { id: 217, name: "Beef Seekh Kabab", cat: "BBQ", station: "BBQ", price: 400, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } },
-        { id: 218, name: "Beef Gola Kabab", cat: "BBQ", station: "BBQ", price: 430, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 15 } },
-        { id: 219, name: "Reshmi Kabab", cat: "BBQ", station: "BBQ", price: 440, recipe: { "Boti / Plate Chicken (g)": 220, "Mayo / Cream (g)": 20 } },
-        { id: 220, name: "Turkish Kabab", cat: "BBQ", station: "BBQ", price: 540, recipe: { "Beef Patty (g)": 240, "Oil / Ghee (g)": 20 } },
-        { id: 221, name: "Angara Kabab", cat: "BBQ", station: "BBQ", price: 600, recipe: { "Beef Patty (g)": 250, "Oil / Ghee (g)": 25 } },
-        { id: 223, name: "BBQ Platter Large", cat: "BBQ", station: "BBQ", price: 2800, recipe: { "Boti / Plate Chicken (g)": 800, "Beef Patty (g)": 500, "Mayo / Cream (g)": 60 } },
-        { id: 224, name: "Special Chapli Kabab (250g)", cat: "BBQ", station: "BBQ", price: 400, recipe: { "Beef Patty (g)": 250, "Oil / Ghee (g)": 30 } },
-        { id: 225, name: "Special Chapli Kabab (125g)", cat: "BBQ", station: "BBQ", price: 200, recipe: { "Beef Patty (g)": 125, "Oil / Ghee (g)": 20 } },
-        { id: 226, name: "Special Chapli Kabab (Regular)", cat: "BBQ", station: "BBQ", price: 120, recipe: { "Beef Patty (g)": 80, "Oil / Ghee (g)": 15 } },
         { id: 1001, name: "Chicken Fry", cat: "Fry", station: "FAST_FOOD", price: 420, recipe: { "Boti / Plate Chicken (g)": 250, "Oil / Ghee (g)": 40 } },
-        { id: 1002, name: "Lemon Fry", cat: "Fry", station: "FAST_FOOD", price: 440, recipe: { "Boti / Plate Chicken (g)": 250, "Oil / Ghee (g)": 40 } },
-        { id: 1003, name: "Chicken White Fry", cat: "Fry", station: "FAST_FOOD", price: 460, recipe: { "Boti / Plate Chicken (g)": 250, "Mayo / Cream (g)": 35 } },
-        { id: 1004, name: "Maghaz Fry", cat: "Fry", station: "BBQ", price: 460, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 40 } },
-        { id: 1005, name: "Qeema Fry", cat: "Fry", station: "BBQ", price: 380, recipe: { "Beef Patty (g)": 220, "Oil / Ghee (g)": 35 } },
-        { id: 1006, name: "Kaleji Fry", cat: "Fry", station: "BBQ", price: 320, recipe: { "Beef Patty (g)": 200, "Oil / Ghee (g)": 35 } },
-        { id: 1007, name: "Daal Chana Fry", cat: "Fry", station: "BBQ", price: 240, recipe: { "Oil / Ghee (g)": 25 } },
-        { id: 1008, name: "Daal Maash Fry", cat: "Fry", station: "BBQ", price: 250, recipe: { "Oil / Ghee (g)": 25 } },
-        { id: 1009, name: "Anda Ghotala", cat: "Fry", station: "BBQ", price: 250, recipe: { "Oil / Ghee (g)": 25 } },
-        { id: 1010, name: "Shami Kabab Ghotala", cat: "Fry", station: "BBQ", price: 260, recipe: { "Beef Patty (g)": 150, "Oil / Ghee (g)": 25 } },
-        { id: 1011, name: "Daal Chana Ghotala", cat: "Fry", station: "BBQ", price: 280, recipe: { "Oil / Ghee (g)": 30 } },
-        { id: 1012, name: "Daal Maash Ghotala", cat: "Fry", station: "BBQ", price: 280, recipe: { "Oil / Ghee (g)": 30 } },
-        { id: 1013, name: "Chana", cat: "Fry", station: "BBQ", price: 150, recipe: { "Oil / Ghee (g)": 20 } },
-        { id: 1014, name: "Shami Kabab", cat: "Fry", station: "BBQ", price: 60, recipe: { "Beef Patty (g)": 70, "Oil / Ghee (g)": 10 } },
         { id: 701, name: "Chicken Karahi (Full)", cat: "Karahi", station: "BBQ", price: 2200, recipe: { "Karahi Chicken (g)": 1050, "Oil / Ghee (g)": 150 } },
-        { id: 702, name: "Chicken Karahi (Half)", cat: "Karahi", station: "BBQ", price: 1200, recipe: { "Karahi Chicken (g)": 550, "Oil / Ghee (g)": 90 } },
-        { id: 703, name: "Chicken White Karahi (Full)", cat: "Karahi", station: "BBQ", price: 2400, recipe: { "Karahi Chicken (g)": 1050, "Mayo / Cream (g)": 140 } },
-        { id: 704, name: "Chicken White Karahi (Half)", cat: "Karahi", station: "BBQ", price: 1300, recipe: { "Karahi Chicken (g)": 550, "Mayo / Cream (g)": 80 } },
-        { id: 705, name: "Balochi Karahi (Full)", cat: "Karahi", station: "BBQ", price: 2200, recipe: { "Karahi Chicken (g)": 1050, "Oil / Ghee (g)": 140 } },
-        { id: 706, name: "Balochi Karahi (Half)", cat: "Karahi", station: "BBQ", price: 1200, recipe: { "Karahi Chicken (g)": 550, "Oil / Ghee (g)": 80 } },
-        { id: 707, name: "Charsi Karahi (Full)", cat: "Karahi", station: "BBQ", price: 2200, recipe: { "Karahi Chicken (g)": 1050, "Oil / Ghee (g)": 140 } },
-        { id: 708, name: "Charsi Karahi (Half)", cat: "Karahi", station: "BBQ", price: 1200, recipe: { "Karahi Chicken (g)": 550, "Oil / Ghee (g)": 80 } },
-        { id: 709, name: "Mutton Shahi Karahi (Full)", cat: "Karahi", station: "BBQ", price: 3400, recipe: { "Beef Patty (g)": 1000, "Oil / Ghee (g)": 150 } },
-        { id: 710, name: "Mutton Shahi Karahi (Half)", cat: "Karahi", station: "BBQ", price: 1800, recipe: { "Beef Patty (g)": 500, "Oil / Ghee (g)": 90 } },
-        { id: 711, name: "Mutton Shahi White Karahi (Full)", cat: "Karahi", station: "BBQ", price: 3600, recipe: { "Beef Patty (g)": 1000, "Mayo / Cream (g)": 140 } },
-        { id: 712, name: "Mutton Shahi White Karahi (Half)", cat: "Karahi", station: "BBQ", price: 1800, recipe: { "Beef Patty (g)": 500, "Mayo / Cream (g)": 80 } },
-        { id: 713, name: "Beef Shahi Karahi (Full)", cat: "Karahi", station: "BBQ", price: 2400, recipe: { "Beef Patty (g)": 1000, "Oil / Ghee (g)": 140 } },
-        { id: 714, name: "Beef Shahi Karahi (Half)", cat: "Karahi", station: "BBQ", price: 1300, recipe: { "Beef Patty (g)": 500, "Oil / Ghee (g)": 80 } },
-        { id: 715, name: "Balochi Chanp (Full)", cat: "Karahi", station: "BBQ", price: 3200, recipe: { "Beef Patty (g)": 900, "Oil / Ghee (g)": 120 } },
-        { id: 716, name: "Balochi Chanp (Half)", cat: "Karahi", station: "BBQ", price: 1700, recipe: { "Beef Patty (g)": 450, "Oil / Ghee (g)": 70 } },
-        { id: 717, name: "Chicken Boneless Handi (Full)", cat: "Karahi", station: "BBQ", price: 2600, recipe: { "Boti / Plate Chicken (g)": 900, "Mayo / Cream (g)": 120 } },
-        { id: 718, name: "Chicken Boneless Handi (Half)", cat: "Karahi", station: "BBQ", price: 1300, recipe: { "Boti / Plate Chicken (g)": 450, "Mayo / Cream (g)": 70 } },
-        { id: 719, name: "Mutton Handi (Full)", cat: "Karahi", station: "BBQ", price: 3600, recipe: { "Beef Patty (g)": 950, "Mayo / Cream (g)": 130 } },
-        { id: 720, name: "Mutton Handi (Half)", cat: "Karahi", station: "BBQ", price: 1900, recipe: { "Beef Patty (g)": 500, "Mayo / Cream (g)": 75 } },
-        { id: 721, name: "Karahi Qeema", cat: "Karahi", station: "BBQ", price: 450, recipe: { "Beef Patty (g)": 250, "Oil / Ghee (g)": 40 } },
-        { id: 722, name: "Dal Makhni Chana", cat: "Karahi", station: "BBQ", price: 350, recipe: { "Oil / Ghee (g)": 40 } },
-        { id: 723, name: "Dal Mash Makhni", cat: "Karahi", station: "BBQ", price: 350, recipe: { "Oil / Ghee (g)": 40 } },
-        { id: 724, name: "Sada Rice (Pao)", cat: "Rice", station: "BBQ", price: 100, recipe: { "Oil / Ghee (g)": 15 } },
-        { id: 740, name: "Chicken Biryani (Pao)", cat: "Rice", station: "BBQ", price: 150, recipe: { "Boti / Plate Chicken (g)": 90, "Oil / Ghee (g)": 20 } },
-        { id: 741, name: "Beef Pulao (Pao)", cat: "Rice", station: "BBQ", price: 200, recipe: { "Beef Patty (g)": 100, "Oil / Ghee (g)": 20 } },
-        { id: 742, name: "Chicken Biryani (Derh Pao)", cat: "Rice", station: "BBQ", price: 225, recipe: { "Boti / Plate Chicken (g)": 135, "Oil / Ghee (g)": 30 } },
-        { id: 743, name: "Beef Pulao (Derh Pao)", cat: "Rice", station: "BBQ", price: 300, recipe: { "Beef Patty (g)": 150, "Oil / Ghee (g)": 30 } },
-        { id: 744, name: "Chicken Biryani (Adha Kilo)", cat: "Rice", station: "BBQ", price: 300, recipe: { "Boti / Plate Chicken (g)": 180, "Oil / Ghee (g)": 40 } },
-        { id: 745, name: "Beef Pulao (Adha Kilo)", cat: "Rice", station: "BBQ", price: 400, recipe: { "Beef Patty (g)": 200, "Oil / Ghee (g)": 40 } },
         { id: 746, name: "Chicken Biryani (1 Kilo)", cat: "Rice", station: "BBQ", price: 600, recipe: { "Boti / Plate Chicken (g)": 360, "Oil / Ghee (g)": 80 } },
-        { id: 747, name: "Beef Pulao (1 Kilo)", cat: "Rice", station: "BBQ", price: 800, recipe: { "Beef Patty (g)": 400, "Oil / Ghee (g)": 80 } },
-        { id: 725, name: "Chinese Platter", cat: "Rice", station: "FAST_FOOD", price: 890, recipe: { "Boti / Plate Chicken (g)": 260, "Oil / Ghee (g)": 50 } },
-        { id: 726, name: "BBQ Shashlik With Rice", cat: "Rice", station: "BBQ", price: 480, recipe: { "Boti / Plate Chicken (g)": 180, "Oil / Ghee (g)": 30 } },
-        { id: 727, name: "Chicken Shashlik With Rice", cat: "Rice", station: "FAST_FOOD", price: 440, recipe: { "Boti / Plate Chicken (g)": 160, "Oil / Ghee (g)": 30 } },
-        { id: 728, name: "White Chicken Shashlik With Rice", cat: "Rice", station: "FAST_FOOD", price: 400, recipe: { "Boti / Plate Chicken (g)": 160, "Mayo / Cream (g)": 30 } },
-        { id: 729, name: "Chicken Manchurian With Rice", cat: "Rice", station: "FAST_FOOD", price: 480, recipe: { "Boti / Plate Chicken (g)": 170, "Oil / Ghee (g)": 35 } },
-        { id: 730, name: "Chicken Chilli Dry With Rice", cat: "Rice", station: "FAST_FOOD", price: 520, recipe: { "Boti / Plate Chicken (g)": 180, "Oil / Ghee (g)": 35 } },
-        { id: 731, name: "Beef Chilli With Rice", cat: "Rice", station: "FAST_FOOD", price: 520, recipe: { "Beef Patty (g)": 180, "Oil / Ghee (g)": 35 } },
-        { id: 732, name: "Jalfrezi With Rice", cat: "Rice", station: "FAST_FOOD", price: 430, recipe: { "Boti / Plate Chicken (g)": 150, "Oil / Ghee (g)": 30 } },
-        { id: 733, name: "Chicken Chowmein", cat: "Rice", station: "FAST_FOOD", price: 400, recipe: { "Boti / Plate Chicken (g)": 130, "Oil / Ghee (g)": 25 } },
-        { id: 734, name: "Beef Chowmein", cat: "Rice", station: "FAST_FOOD", price: 420, recipe: { "Beef Patty (g)": 130, "Oil / Ghee (g)": 25 } },
-        { id: 735, name: "Vegetable Chowmein", cat: "Rice", station: "FAST_FOOD", price: 350, recipe: { "Oil / Ghee (g)": 25 } },
-        { id: 736, name: "Singapuri Rice", cat: "Rice", station: "FAST_FOOD", price: 480, recipe: { "Boti / Plate Chicken (g)": 160, "Oil / Ghee (g)": 35 } },
-        { id: 737, name: "BBQ Masala Rice", cat: "Rice", station: "BBQ", price: 370, recipe: { "Boti / Plate Chicken (g)": 120, "Oil / Ghee (g)": 25 } },
-        { id: 738, name: "Chicken Fried Rice", cat: "Rice", station: "FAST_FOOD", price: 280, recipe: { "Boti / Plate Chicken (g)": 100, "Oil / Ghee (g)": 20 } },
-        { id: 739, name: "Egg Fried Rice", cat: "Rice", station: "FAST_FOOD", price: 280, recipe: { "Oil / Ghee (g)": 20 } },
         { id: 601, name: "Pizza (Large)", cat: "Pizza", station: "FAST_FOOD", price: 1000, recipe: { "Boti / Plate Chicken (g)": 200, "Mayo (g)": 45, "Cheese (qty)": 2 } },
-        { id: 602, name: "Pizza (Regular)", cat: "Pizza", station: "FAST_FOOD", price: 700, recipe: { "Boti / Plate Chicken (g)": 140, "Mayo (g)": 30, "Cheese (qty)": 1 } },
-        { id: 603, name: "Pizza (Small)", cat: "Pizza", station: "FAST_FOOD", price: 400, recipe: { "Boti / Plate Chicken (g)": 90, "Mayo (g)": 20, "Cheese (qty)": 1 } },
-        { id: 1301, name: "Chicken Pasta (Regular)", cat: "Pizza", station: "FAST_FOOD", price: 300, recipe: { "Boti / Plate Chicken (g)": 120, "Cheese (qty)": 1 } },
-        { id: 1302, name: "Creamy Garlic Pasta (Large)", cat: "Pizza", station: "FAST_FOOD", price: 500, recipe: { "Boti / Plate Chicken (g)": 180, "Mayo / Cream (g)": 45, "Cheese (qty)": 1 } },
-        { id: 1401, name: "Crown Crust (Large)", cat: "Pizza", station: "FAST_FOOD", price: 200, recipe: { "Cheese (qty)": 1 } },
-        { id: 1402, name: "Cheese Crust (Large)", cat: "Pizza", station: "FAST_FOOD", price: 350, recipe: { "Cheese (qty)": 2 } },
-        { id: 1403, name: "Kabab Crust (Large)", cat: "Pizza", station: "FAST_FOOD", price: 300, recipe: { "Boti / Plate Chicken (g)": 100 } },
-        { id: 1404, name: "Cheese Topping (Large)", cat: "Pizza", station: "FAST_FOOD", price: 150, recipe: { "Cheese (qty)": 1 } },
-        { id: 1405, name: "Cheese Topping (Reg / Small)", cat: "Pizza", station: "FAST_FOOD", price: 100, recipe: { "Cheese (qty)": 1 } },
-        { id: 1406, name: "Meat Topping (Large)", cat: "Pizza", station: "FAST_FOOD", price: 150, recipe: { "Boti / Plate Chicken (g)": 100 } },
-        { id: 1407, name: "Meat Topping (Reg / Small)", cat: "Pizza", station: "FAST_FOOD", price: 100, recipe: { "Boti / Plate Chicken (g)": 70 } },
-        { id: 1408, name: "Dip Sauce", cat: "Pizza", station: "FAST_FOOD", price: 50, recipe: {} },
         { id: 604, name: "Regular Fries", cat: "Fries", station: "FAST_FOOD", price: 150, recipe: { "Fries (g)": 140 } },
-        { id: 605, name: "Masala Fries", cat: "Fries", station: "FAST_FOOD", price: 180, recipe: { "Fries (g)": 150 } },
-        { id: 606, name: "Mayo Fries", cat: "Fries", station: "FAST_FOOD", price: 260, recipe: { "Fries (g)": 160, "Mayo (g)": 30 } },
-        { id: 607, name: "Mayo Masala Fries", cat: "Fries", station: "FAST_FOOD", price: 260, recipe: { "Fries (g)": 160, "Mayo (g)": 30 } },
-        { id: 608, name: "Loaded Fries", cat: "Fries", station: "FAST_FOOD", price: 420, recipe: { "Fries (g)": 200, "Boti / Plate Chicken (g)": 80, "Mayo (g)": 30 } },
-        { id: 609, name: "Pizza Fries (Regular)", cat: "Fries", station: "FAST_FOOD", price: 360, recipe: { "Fries (g)": 180, "Mayo (g)": 20, "Cheese (qty)": 1 } },
-        { id: 610, name: "Pizza Fries (Large)", cat: "Fries", station: "FAST_FOOD", price: 520, recipe: { "Fries (g)": 260, "Mayo (g)": 30, "Cheese (qty)": 1 } },
-        { id: 611, name: "Chicken Pizza Fries Mexican (Regular)", cat: "Fries", station: "FAST_FOOD", price: 420, recipe: { "Fries (g)": 180, "Boti / Plate Chicken (g)": 70, "Mayo (g)": 25, "Cheese (qty)": 1 } },
-        { id: 612, name: "Chicken Pizza Fries Mexican (Large)", cat: "Fries", station: "FAST_FOOD", price: 560, recipe: { "Fries (g)": 260, "Boti / Plate Chicken (g)": 100, "Mayo (g)": 35, "Cheese (qty)": 1 } },
-        { id: 613, name: "Lava Pizza Fries (Regular)", cat: "Fries", station: "FAST_FOOD", price: 520, recipe: { "Fries (g)": 200, "Cheese (qty)": 1, "Mayo (g)": 30 } },
-        { id: 614, name: "Lava Pizza Fries (Large)", cat: "Fries", station: "FAST_FOOD", price: 620, recipe: { "Fries (g)": 280, "Cheese (qty)": 2, "Mayo (g)": 40 } },
         { id: 1015, name: "Chapati", cat: "Paratha", station: "BBQ", price: 20, recipe: { "Chapati (pcs)": 1 } },
         { id: 1016, name: "Paratha", cat: "Paratha", station: "BBQ", price: 60, recipe: { "Chapati (pcs)": 1, "Oil / Ghee (g)": 25 } },
-        { id: 1017, name: "Puri Paratha", cat: "Paratha", station: "BBQ", price: 60, recipe: { "Puri Paratha (pcs)": 1, "Oil / Ghee (g)": 30 } },
-        { id: 901, name: "Regular Cold Drink", cat: "Paratha", station: "FAST_FOOD", price: 80, recipe: {} },
-        { id: 902, name: "300 ML Cold Drink", cat: "Paratha", station: "FAST_FOOD", price: 90, recipe: {} },
-        { id: 903, name: "500 ML Cold Drink", cat: "Paratha", station: "FAST_FOOD", price: 120, recipe: {} },
-        { id: 904, name: "1 Liter Cold Drink", cat: "Paratha", station: "FAST_FOOD", price: 180, recipe: {} },
-        { id: 905, name: "1.5 Liter Cold Drink", cat: "Paratha", station: "FAST_FOOD", price: 240, recipe: {} },
-        { id: 906, name: "Jumbo Cold Drink", cat: "Paratha", station: "FAST_FOOD", price: 320, recipe: {} },
-        { id: 907, name: "Salad", cat: "Paratha", station: "FAST_FOOD", price: 100, recipe: {} },
-        { id: 908, name: "Raita", cat: "Paratha", station: "FAST_FOOD", price: 50, recipe: {} },
-        { id: 1101, name: "Doodh Patti Chai (Small)", cat: "Paratha", station: "FAST_FOOD", price: 70, recipe: {} },
-        { id: 1102, name: "Doodh Patti Chai (Large)", cat: "Paratha", station: "FAST_FOOD", price: 90, recipe: {} },
-        { id: 1103, name: "Special Badami Chai", cat: "Paratha", station: "FAST_FOOD", price: 150, recipe: {} },
-        { id: 1104, name: "Kashmiri Chai", cat: "Paratha", station: "FAST_FOOD", price: 130, recipe: {} },
-        { id: 1105, name: "Green Tea", cat: "Paratha", station: "FAST_FOOD", price: 80, recipe: {} },
-        { id: 1201, name: "Ice Cream Single Scoop", cat: "Paratha", station: "FAST_FOOD", price: 120, recipe: {} },
-        { id: 1202, name: "Ice Cream Double Scoop", cat: "Paratha", station: "FAST_FOOD", price: 220, recipe: {} },
-        { id: 1203, name: "Ice Cream Family Pack (6 Scoop)", cat: "Paratha", station: "FAST_FOOD", price: 650, recipe: {} },
-        { id: 1204, name: "Special Lab-e-Shireen (1 Cup)", cat: "Paratha", station: "FAST_FOOD", price: 250, recipe: {} },
-        { id: 1, name: "Deal 01", cat: "Deals", station: "FAST_FOOD", price: 630, recipe: { "Zinger Burger Chicken (g)": 120, "Boti / Plate Chicken (g)": 90, "Mayo (g)": 35, "Bun (pcs)": 2, "Fries (g)": 100 } },
-        { id: 2, name: "Deal 02", cat: "Deals", station: "FAST_FOOD", price: 680, recipe: { "Sandwich Chicken (g)": 160, "Boti / Plate Chicken (g)": 95, "Mayo (g)": 40, "Bun (pcs)": 1, "Fries (g)": 100 } },
-        { id: 3, name: "Deal 03", cat: "Deals", station: "FAST_FOOD", price: 600, recipe: { "Sandwich Chicken (g)": 130, "Boti / Plate Chicken (g)": 85, "Mayo (g)": 35, "Bun (pcs)": 1, "Fries (g)": 100 } },
-        { id: 4, name: "Deal 04", cat: "Deals", station: "FAST_FOOD", price: 630, recipe: { "Sandwich Chicken (g)": 120, "Beef Patty (g)": 95, "Mayo (g)": 40, "Bun (pcs)": 1, "Fries (g)": 100 } },
-        { id: 5, name: "Deal 05", cat: "Deals", station: "FAST_FOOD", price: 700, recipe: { "Broast / Breast Chicken (g)": 250, "Boti / Plate Chicken (g)": 85, "Mayo (g)": 20, "Bun (pcs)": 1, "Fries (g)": 100 } },
-        { id: 6, name: "Deal 06", cat: "Deals", station: "FAST_FOOD", price: 530, recipe: { "Chicken Burger Chicken (g)": 100, "Boti / Plate Chicken (g)": 90, "Mayo / Cream (g)": 35, "Bun (pcs)": 2, "Fries (g)": 100 } },
-        { id: 7, name: "Deal 07", cat: "Deals", station: "FAST_FOOD", price: 480, recipe: { "Broast / Breast Chicken (g)": 80, "Beef Patty (g)": 120, "Mayo (g)": 20, "Bun (pcs)": 1, "Fries (g)": 100 } },
-        { id: 8, name: "Deal 08", cat: "Deals", station: "FAST_FOOD", price: 1200, recipe: { "Zinger Burger Chicken (g)": 240, "Boti / Plate Chicken (g)": 190, "Mayo (g)": 70, "Bun (pcs)": 4, "Fries (g)": 120 } },
-        { id: 9, name: "Deal 09", cat: "Deals", station: "FAST_FOOD", price: 900, recipe: { "Broast / Breast Chicken (g)": 250, "Sandwich Chicken (g)": 120, "Mayo (g)": 25, "Fries (g)": 100 } },
-        { id: 10, name: "Deal 10", cat: "Deals", station: "FAST_FOOD", price: 1600, recipe: { "Zinger Burger Chicken (g)": 120, "Sandwich Chicken (g)": 160, "Chicken Burger Chicken (g)": 100, "Beef Patty (g)": 120, "Mayo (g)": 60, "Bun (pcs)": 3 } },
-        { id: 11, name: "Deal 11", cat: "Deals", station: "FAST_FOOD", price: 1900, recipe: { "Zinger Burger Chicken (g)": 240, "Broast / Breast Chicken (g)": 500, "Mayo (g)": 40, "Bun (pcs)": 2, "Fries (g)": 100 } },
-        { id: 12, name: "Deal 12", cat: "Deals", station: "FAST_FOOD", price: 3200, recipe: { "Zinger Burger Chicken (g)": 480, "Broast / Breast Chicken (g)": 1000, "Mayo (g)": 80, "Bun (pcs)": 4, "Fries (g)": 150 } },
-        { id: 13, name: "Deal 13", cat: "Deals", station: "BBQ", price: 900, recipe: { "Tikka Chicken (g)": 220, "Boti / Plate Chicken (g)": 220, "Mayo / Cream (g)": 20, "Chapati (pcs)": 3 } },
-        { id: 14, name: "Deal 14", cat: "Deals", station: "BBQ", price: 930, recipe: { "Boti / Plate Chicken (g)": 240, "Beef Patty (g)": 240, "Mayo / Cream (g)": 30, "Chapati (pcs)": 4 } },
-        { id: 15, name: "Deal 15", cat: "Deals", station: "BBQ", price: 990, recipe: { "Tikka Chicken (g)": 220, "Beef Patty (g)": 220, "Mayo / Cream (g)": 30, "Chapati (pcs)": 5 } },
-        { id: 16, name: "Deal 16", cat: "Deals", station: "BBQ", price: 1400, recipe: { "Tikka Chicken (g)": 220, "Boti / Plate Chicken (g)": 240, "Beef Patty (g)": 220, "Chapati (pcs)": 6 } },
-        { id: 17, name: "Deal 17", cat: "Deals", station: "BBQ", price: 1100, recipe: { "Beef Patty (g)": 460, "Chapati (pcs)": 3 } },
-        { id: 18, name: "Deal 18", cat: "Deals", station: "BBQ", price: 1800, recipe: { "Boti / Plate Chicken (g)": 460, "Beef Patty (g)": 460, "Mayo / Cream (g)": 50, "Chapati (pcs)": 9 } }
+        { id: 1, name: "Deal 01", cat: "Deals", station: "FAST_FOOD", price: 630, recipe: { "Zinger Burger Chicken (g)": 120, "Boti / Plate Chicken (g)": 90, "Mayo (g)": 35, "Bun (pcs)": 2, "Fries (g)": 100 } }
       ];
-
       const DEFAULT_CLIENTS = [
-        { id: "bfc-main", name: "بھولو فوڈ سینٹر", plan: "Monthly Pro", fee: 6000, expiry: "2027-02-05", status: "ACTIVE" },
-        { id: "bfc-korangi", name: "بی ایف سی کورنگی", plan: "Monthly Standard", fee: 5000, expiry: "2027-01-20", status: "ACTIVE" }
+        { id: "bfc-main", name: "BFC Food Center", plan: "Monthly Pro", fee: 6000, expiry: "2027-02-05", status: "ACTIVE" },
+        { id: "bfc-korangi", name: "BFC Korangi", plan: "Monthly Standard", fee: 5000, expiry: "2027-01-20", status: "ACTIVE" }
       ];
 
-      const RICE_ITEM_IDS = new Set([724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734, 735, 736, 737, 738, 739, 740, 741, 742, 743, 744, 745, 746, 747]);
-
-      function normalizeCategoryName(cat, itemId, itemName) {
-        if (RICE_ITEM_IDS.has(Number(itemId)) || /biryani|pulao|sada rice|fried rice|chowmein|with rice/i.test(String(itemName || ""))) return "Rice";
-        const low = String(cat || "").trim().toLowerCase();
-        if (low === "rice" || low === "chawal") return "Rice";
-        if (low === "fry" || low.includes("fry")) return "Fry";
-        if (low === "fries") return "Fries";
-        if (low === "paratha" || low.includes("drink")) return "Paratha";
-        if (low === "bbq") return "BBQ";
-        if (low === "zinger") return "Zinger";
-        if (low === "burger") return "Burger";
-        if (low === "sandwich") return "Sandwich";
-        if (low === "broast") return "Broast";
-        if (low === "roll") return "Roll";
-        if (low === "karahi") return "Karahi";
-        if (low === "pizza") return "Pizza";
-        if (low === "deals" || low === "deal") return "Deals";
-        return cat || "General";
-      }
-
-      function normalizeIngredientKey(ing) {
-        const low = String(ing || "").trim().toLowerCase();
-        if (!low) return "";
-        if (low.includes("cheese")) return "Cheese (qty)";
-        if (low.includes("zinger")) return "Zinger Burger Chicken (g)";
-        if (low.includes("chicken burger")) return "Chicken Burger Chicken (g)";
-        if (low.includes("sandwich")) return "Sandwich Chicken (g)";
-        if (low.includes("broast") || low.includes("breast")) return "Broast / Breast Chicken (g)";
-        if (low.includes("karahi")) return "Karahi Chicken (g)";
-        if (low.includes("tikka")) return "Tikka Chicken (g)";
-        if (low.includes("boti") || low.includes("roll chicken") || low === "chicken (g)") return "Boti / Plate Chicken (g)";
-        if (low.includes("bun")) return "Bun (pcs)";
-        if (low.includes("puri paratha")) return "Puri Paratha (pcs)";
-        if (low.includes("chapati") || low.includes("paratha")) return "Chapati (pcs)";
-        return String(ing || "").trim();
-      }
-
-      function sanitizeRecipeObj(recipe) {
-        const out = {};
-        Object.entries(recipe || {}).forEach(([k, v]) => {
-          const nk = normalizeIngredientKey(k), num = Number(v || 0);
-          if (nk && num > 0) out[nk] = (out[nk] || 0) + num;
-        });
-        return out;
-      }
-
-      function getMergedItemGroup(itemObj) {
-        const name = String((itemObj && itemObj.name) || "").toLowerCase();
-        const cat = normalizeCategoryName((itemObj && itemObj.cat) || "", itemObj && itemObj.id, name);
-        if (name.includes("zinger") || (cat === "Zinger" && !name.includes("sandwich"))) return "زنگر برگر";
-        if (name.includes("double decker") || name.includes("double tager") || name.includes("91 signature") || name.includes("1000 burger") || name.includes("pizza burger")) return "بگ برگر";
-        if (cat === "Burger" || name.includes("burger")) return "چکن برگر";
-        if (cat === "Sandwich" || name.includes("sandwich")) return "سینڈوچ";
-        if (cat === "Broast" || name.includes("broast") || name.includes("drum stick") || name.includes("winger") || name.includes("nuggets") || name.includes("popcorn")) return "بروسٹ";
-        return null;
-      }
-
-      const isFryCategory = (c) => normalizeCategoryName(c) === "Fry";
-      const isKarahiCategory = (c) => normalizeCategoryName(c) === "Karahi";
-      const isParathaCategory = (c) => normalizeCategoryName(c) === "Paratha";
-      const isRollCategory = (c) => normalizeCategoryName(c) === "Roll";
-      const getRollBreadLabel = (m) => String((m && m.name) || "").toLowerCase().includes("shami kabab roll") ? "پراٹھا" : "پوری پراٹھا";
-      const getEffectiveItemPrice = (item, bucket) => bucket === "FAM" && item && Object.prototype.hasOwnProperty.call(FAMILY_PRICE_OVERRIDES, item.id) ? Number(FAMILY_PRICE_OVERRIDES[item.id]) : Number((item && item.price) || 0);
+      // Sirf menu items Urdu mein hain; baqi UI English mein rahega.
+      const toUrduMenuName = (name) => URDU_MENU_NAMES[String(name || "").trim()] || String(name || "");
+      const normalizeOrderSetup = (o) => {
+        const raw = String((o && o.setup) || "").toUpperCase().trim();
+        if (["ONLINE", "CASH", "FAMILY"].includes(raw)) return raw;
+        const meta = String((o && o.meta) || "").toUpperCase();
+        if (meta.startsWith("ONLINE")) return "ONLINE";
+        if (meta.startsWith("TAKEAWAY") || meta.startsWith("CASH")) return "CASH";
+        return "FAMILY";
+      };
+      const normalizeOrderShift = (o) => String((o && o.shift) || "").toUpperCase().trim() === "NIGHT" ? "NIGHT" : "EVENING";
+      const isOrderPaid = (o) => String((o && o.paymentStatus) || "PAID").toUpperCase() === "PAID";
+      const formatRs = (n) => "Rs. " + Number(n || 0).toLocaleString();
+      const escapeHtmlText = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
       let clients = JSON.parse(localStorage.getItem("bfc_3r_clients_v1") || "null") || DEFAULT_CLIENTS;
       const params = new URLSearchParams(window.location.search);
-      const urlClientId = (() => { const c = String(params.get("client") || "").trim().toLowerCase(); const f = clients.find((x) => x.id.toLowerCase() === c); return f ? f.id : null; })();
-      let activeClientId = urlClientId || localStorage.getItem("bfc_3r_active_client_v1") || clients[0].id;
+      const urlPortalRaw = String(params.get("portal") || "").trim().toLowerCase();
+      const isIsolatedPortalLink = Boolean(urlPortalRaw) && !["seller", "owner", "admin"].includes(urlPortalRaw);
+
+      let activeClientId = (() => {
+        const c = String(params.get("client") || "").trim().toLowerCase();
+        const f = clients.find((x) => x.id.toLowerCase() === c);
+        return f ? f.id : (localStorage.getItem("bfc_3r_active_client_v1") || clients[0].id);
+      })();
       if (!clients.some((c) => c.id === activeClientId)) activeClientId = clients[0].id;
 
       let activePortal = (() => {
-        const q = String(params.get("portal") || "").trim().toLowerCase();
-        if (["seller", "owner", "admin"].includes(q)) return "SELLER";
-        if (["purchaser", "buyer", "client"].includes(q)) return "PURCHASER";
-        if (["online", "delivery"].includes(q)) return "ONLINE";
-        if (["stock", "inventory", "maal"].includes(q)) return "STOCK";
-        if (["cash", "counter"].includes(q)) return "CASH";
-        return "FAMILY";
+        if (["seller", "owner", "admin"].includes(urlPortalRaw)) return "SELLER";
+        if (["purchaser", "buyer", "client"].includes(urlPortalRaw)) return "PURCHASER";
+        if (["online", "delivery"].includes(urlPortalRaw)) return "ONLINE";
+        if (["stock", "inventory", "maal"].includes(urlPortalRaw)) return "STOCK";
+        if (["cash", "counter"].includes(urlPortalRaw)) return "CASH";
+        if (urlPortalRaw === "family") return "FAMILY";
+        return "SELLER";
       })();
-      let activeCategory = "All", famCart = [], cashCart = [], onlCart = [], supaClient = null, isApplyingRemote = false;
 
+      let activeCategory = "All", famCart = [], cashCart = [], onlCart = [], supaClient = null, isApplyingRemote = false;
       const cfg = window.BFC_SUPABASE_CONFIG || {};
       if (cfg.url && cfg.anonKey && window.supabase && typeof window.supabase.createClient === "function") {
         try { supaClient = window.supabase.createClient(cfg.url, cfg.anonKey); } catch (_) {}
       }
 
-      const setSyncStatus = (msg) => { const el = document.getElementById("statusSyncText"); if (el) el.textContent = msg; };
-      const saveClientsLocal = () => { localStorage.setItem("bfc_3r_clients_v1", JSON.stringify(clients)); localStorage.setItem("bfc_3r_active_client_v1", activeClientId); };
+      const readJson = (k, fb) => JSON.parse(localStorage.getItem(k) || JSON.stringify(fb));
+      const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
       const getActiveClient = () => clients.find((c) => c.id === activeClientId) || clients[0];
       const cidKey = (prefix) => `${prefix}_${getActiveClient().id}`;
       const ordersKey = () => cidKey("bfc_3r_orders");
-      const onlineCustKey = () => cidKey("bfc_3r_online_cust");
       const dayClosingsKey = () => cidKey("bfc_3r_day_closings");
-      const menuKey = () => cidKey("bfc_3r_menu_v13");
       const openDayDateKey = () => cidKey("bfc_3r_open_day_date");
       const activeShiftKey = () => cidKey("bfc_3r_active_shift");
-      const stockCarryKey = () => cidKey("bfc_3r_stock_carry");
       const stockInKey = () => cidKey("bfc_3r_stock_in");
-      const stockHistoryKey = () => cidKey("bfc_3r_stock_hist");
-      const tablesListKey = () => cidKey("bfc_3r_tables");
+      const stockCarryKey = () => cidKey("bfc_3r_stock_carry");
       const customColsHdrKey = () => cidKey("bfc_3r_custom_cols_hdr");
       const customEntriesKey = () => cidKey("bfc_3r_custom_entries");
 
-      const readJson = (k, fb) => JSON.parse(localStorage.getItem(k) || JSON.stringify(fb));
-      const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-      const getTablesList = () => { const s = readJson(tablesListKey(), null); return Array.isArray(s) && s.length ? s : Array.from({ length: 15 }, (_, i) => "Table " + (i + 1)); };
-      const setTablesList = (list) => writeJson(tablesListKey(), list);
-      const getActiveShift = () => String(localStorage.getItem(activeShiftKey()) || "EVENING").toUpperCase() === "NIGHT" ? "NIGHT" : "EVENING";
-      const setActiveShift = (v) => { localStorage.setItem(activeShiftKey(), String(v || "EVENING").toUpperCase() === "NIGHT" ? "NIGHT" : "EVENING"); renderPurchaserShiftControls(); };
-      const normalizeOrderShift = (o) => String((o && o.shift) || "").toUpperCase().trim() === "NIGHT" ? "NIGHT" : "EVENING";
-      const getOpenDayDate = () => { let d = localStorage.getItem(openDayDateKey()); if (!d) { d = CURRENT_SYSTEM_DATE; localStorage.setItem(openDayDateKey(), d); } return d; };
-      const nextCalendarDayIso = (isoStr) => { const p = String(isoStr || CURRENT_SYSTEM_DATE).split("-").map(Number); if (p.length === 3 && p[0] && p[1] && p[2]) { const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2] + 1)); return `${String(dt.getUTCFullYear()).padStart(4, "0")}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`; } return CURRENT_SYSTEM_DATE; };
-      const normalizeOrderSetup = (o) => { const raw = String((o && o.setup) || "").toUpperCase().trim(); if (["ONLINE", "CASH", "FAMILY"].includes(raw)) return raw; const meta = String((o && o.meta) || "").toUpperCase(); if (meta.startsWith("ONLINE")) return "ONLINE"; if (meta.startsWith("TAKEAWAY") || meta.startsWith("CASH")) return "CASH"; return "FAMILY"; };
       const getOrders = () => readJson(ordersKey(), []);
       const setOrdersLocal = (v) => writeJson(ordersKey(), v);
-      const getOnlineCust = () => readJson(onlineCustKey(), []);
-      const setOnlineCustLocal = (v) => writeJson(onlineCustKey(), v);
-      const getDayClosings = () => readJson(dayClosingsKey(), []);
-      const setDayClosingsLocal = (v) => writeJson(dayClosingsKey(), v);
-      const getStockCarry = () => readJson(stockCarryKey(), {});
-      const setStockCarryLocal = (v) => writeJson(stockCarryKey(), v);
-      const getStockInEntries = () => readJson(stockInKey(), []);
-      const setStockInEntriesLocal = (v) => writeJson(stockInKey(), v);
-      const getStockHistory = () => readJson(stockHistoryKey(), []);
-      const setStockHistoryLocal = (v) => writeJson(stockHistoryKey(), v);
-      const getCustomColsHdr = () => readJson(customColsHdrKey(), ["چکن (کلو / گرام)", "کسٹم کالم 2", "کسٹم کالم 3"]);
+      const getOpenDayDate = () => localStorage.getItem(openDayDateKey()) || CURRENT_SYSTEM_DATE;
+      const getActiveShift = () => String(localStorage.getItem(activeShiftKey()) || "EVENING").toUpperCase() === "NIGHT" ? "NIGHT" : "EVENING";
+      const setActiveShift = (v) => { localStorage.setItem(activeShiftKey(), v); renderPurchaserShiftControls(); };
+      const getCustomColsHdr = () => readJson(customColsHdrKey(), ["Chicken (kg / g)", "Custom Col 2", "Custom Col 3"]);
       const setCustomColsHdr = (v) => writeJson(customColsHdrKey(), v);
       const getCustomEntries = () => readJson(customEntriesKey(), []);
       const setCustomEntries = (v) => writeJson(customEntriesKey(), v);
-      function getMenuItems() {
-        const raw = readJson(menuKey(), null);
-        const list = Array.isArray(raw) && raw.length ? raw : DEFAULT_MENU_ITEMS;
-        return list.map((m) => ({ ...m, cat: normalizeCategoryName(m.cat, m.id, m.name), station: m.station === "BBQ" ? "BBQ" : "FAST_FOOD", recipe: sanitizeRecipeObj(m.recipe) }));
-      }
-      const setMenuItemsLocal = (v) => writeJson(menuKey(), v);
-      const isOrderPaid = (o) => String((o && o.paymentStatus) || "PAID").toUpperCase() === "PAID";
-      const formatRs = (n) => "Rs. " + Number(n || 0).toLocaleString();
-      const escapeHtmlText = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      const getEffectiveItemPrice = (item, bucket) => bucket === "FAM" && Object.prototype.hasOwnProperty.call(FAMILY_PRICE_OVERRIDES, item.id) ? Number(FAMILY_PRICE_OVERRIDES[item.id]) : Number(item.price || 0);
 
-      function addRecipeToMap(targetMap, recipeObj, multiplier) {
-        Object.entries(sanitizeRecipeObj(recipeObj)).forEach(([ing, val]) => { targetMap[ing] = (targetMap[ing] || 0) + Number(val || 0) * multiplier; });
+      function getCurrentPortalUrl() {
+        const cid = getActiveClient().id;
+        return activePortal === "SELLER"
+          ? `${location.origin}${location.pathname}?portal=seller`
+          : `${location.origin}${location.pathname}?client=${cid}&portal=${activePortal.toLowerCase()}`;
       }
-      function extractLineBreakdown(rec, qty) {
-        let chickenG = 0, mayoG = 0, beefPattyG = 0; const otherParts = [];
-        Object.entries(rec || {}).forEach(([ing, val]) => {
-          const totalVal = Number(val || 0) * qty; if (!totalVal) return;
-          const low = ing.toLowerCase();
-          if (low.includes("chicken")) chickenG += totalVal; else if (low.includes("mayo")) mayoG += totalVal; else if (low.includes("beef patty")) beefPattyG += totalVal; else otherParts.push(`${ing}: ${totalVal}`);
-        });
-        return { chickenG, mayoG, beefPattyG, otherParts };
+
+      // Strict isolation: har admin link sirf apne orders dekhega; Purchaser sab dekhega.
+      function getPortalOrders() {
+        const all = getOrders();
+        if (activePortal === "PURCHASER" || activePortal === "SELLER") return all;
+        if (activePortal === "FAMILY") return all.filter((o) => normalizeOrderSetup(o) === "FAMILY");
+        if (activePortal === "CASH") return all.filter((o) => normalizeOrderSetup(o) === "CASH");
+        if (activePortal === "ONLINE") return all.filter((o) => normalizeOrderSetup(o) === "ONLINE");
+        return [];
       }
 
       function explodeOrderItems(items) {
-        const allSold = {}, fastFoodUsage = {}, bbqUsage = {}, karahiUsage = {}, fryUsage = {}, recipeTotals = {}, mergedGroups = {};
-        const menuList = getMenuItems();
-
-        function addMergedGroup(itemObj, qty, revenue) {
-          const grp = getMergedItemGroup(itemObj); if (!grp) return;
-          if (!mergedGroups[grp]) mergedGroups[grp] = { name: grp, qty: 0, revenue: 0 };
-          mergedGroups[grp].qty += qty; mergedGroups[grp].revenue += revenue;
-        }
-        function addAllSoldRow(keyName, catName, qty, revenue, rec, extraOtherArr = []) {
-          const bd = extractLineBreakdown(rec, qty);
-          if (!allSold[keyName]) allSold[keyName] = { name: keyName, cat: catName, qty: 0, revenue: 0, chickenG: 0, mayoG: 0, beefPattyG: 0, otherArr: [] };
-          allSold[keyName].qty += qty; allSold[keyName].revenue += revenue; allSold[keyName].chickenG += bd.chickenG; allSold[keyName].mayoG += bd.mayoG; allSold[keyName].beefPattyG += bd.beefPattyG;
-          if (bd.otherParts.length) allSold[keyName].otherArr.push(bd.otherParts.join(", "));
-          if (extraOtherArr.length) allSold[keyName].otherArr.push(...extraOtherArr);
-        }
-        function addSectionUsage(itemCat, itemStation, rec, qty) {
-          if (isFryCategory(itemCat)) addRecipeToMap(fryUsage, rec, qty);
-          else if (isKarahiCategory(itemCat)) addRecipeToMap(karahiUsage, rec, qty);
-          else if (itemStation === "BBQ") addRecipeToMap(bbqUsage, rec, qty);
-          else addRecipeToMap(fastFoodUsage, rec, qty);
-        }
-        function processSingleItem(menuObj, q, lineRev) {
-          const itemCat = normalizeCategoryName(menuObj.cat || "General", menuObj.id, menuObj.name);
-          const itemStation = (menuObj.station || "FAST_FOOD") === "BBQ" ? "BBQ" : "FAST_FOOD";
-          const cleanRec = sanitizeRecipeObj(menuObj.recipe);
-          const urduName = toUrduItemName(menuObj.name);
-
-          if (itemCat === "Deals" && DEAL_BREAKDOWN_MAP[menuObj.id]) {
-            DEAL_BREAKDOWN_MAP[menuObj.id].forEach((sub) => {
-              const subQty = Number(sub.qty || 1) * q;
-              const subCat = normalizeCategoryName(sub.cat || "General", sub.id, sub.name);
-              const subSt = (sub.station || "FAST_FOOD") === "BBQ" ? "BBQ" : "FAST_FOOD";
-              const subRec = sanitizeRecipeObj(sub.recipe);
-              const subUrdu = toUrduItemName(sub.name);
-              addRecipeToMap(recipeTotals, subRec, subQty);
-              addSectionUsage(subCat, subSt, subRec, subQty);
-              addMergedGroup(sub, subQty, 0);
-              const extra = isRollCategory(subCat) ? [`${getRollBreadLabel(sub)}: ${subQty}`] : [];
-              addAllSoldRow(subUrdu, subCat, subQty, 0, subRec, extra);
-            });
-            return;
-          }
-
-          addRecipeToMap(recipeTotals, cleanRec, q);
-          addSectionUsage(itemCat, itemStation, cleanRec, q);
-          addMergedGroup(menuObj, q, lineRev);
-          const extra = isRollCategory(itemCat) ? [`${getRollBreadLabel(menuObj)}: ${q}`] : [];
-          addAllSoldRow(urduName, itemCat, q, lineRev, cleanRec, extra);
-        }
-        items.forEach((it) => {
-          const menuObj = menuList.find((m) => String(m.id) === String(it.id)) || it;
-          const q = Number(it.qty || 1);
-          processSingleItem(menuObj, q, Number(it.price || menuObj.price || 0) * q);
+        const allSold = {}, fastFoodUsage = {}, bbqUsage = {}, karahiUsage = {}, fryUsage = {};
+        (items || []).forEach((it) => {
+          const menuObj = DEFAULT_MENU_ITEMS.find((m) => String(m.id) === String(it.id)) || it;
+          const q = Number(it.qty || 1), rev = Number(it.price || menuObj.price || 0) * q;
+          const menuUrduName = toUrduMenuName(menuObj.name), cat = menuObj.cat || "General";
+          if (!allSold[menuUrduName]) allSold[menuUrduName] = { name: menuUrduName, cat, qty: 0, revenue: 0, chickenG: 0, mayoG: 0, beefPattyG: 0, otherArr: [] };
+          allSold[menuUrduName].qty += q; allSold[menuUrduName].revenue += rev;
+          const rec = menuObj.recipe || {};
+          const usageTarget = cat === "Fry" ? fryUsage : cat === "Karahi" ? karahiUsage : menuObj.station === "BBQ" ? bbqUsage : fastFoodUsage;
+          Object.entries(rec).forEach(([ing, val]) => {
+            const totalVal = Number(val || 0) * q;
+            usageTarget[ing] = (usageTarget[ing] || 0) + totalVal;
+            const low = ing.toLowerCase();
+            if (low.includes("chicken")) allSold[menuUrduName].chickenG += totalVal;
+            else if (low.includes("mayo")) allSold[menuUrduName].mayoG += totalVal;
+            else if (low.includes("beef")) allSold[menuUrduName].beefPattyG += totalVal;
+            else allSold[menuUrduName].otherArr.push(`${ing}: ${totalVal}`);
+          });
         });
-        return { allSold, fastFoodUsage, bbqUsage, karahiUsage, fryUsage, recipeTotals, mergedGroups };
+        return { allSold, fastFoodUsage, bbqUsage, karahiUsage, fryUsage };
       }
 
-      function renderUsageTable(bodyId, mapObj, emptyText) {
+      function renderUsageTable(bodyId, mapObj) {
         const body = document.getElementById(bodyId); if (!body) return;
         const entries = Object.entries(mapObj || {});
-        body.innerHTML = entries.length ? entries.map(([ing, val]) => `<tr><td><strong>${ing}</strong></td><td><strong>${val}</strong></td></tr>`).join("") : `<tr><td colspan="2" style="color:var(--muted);">${emptyText}</td></tr>`;
+        body.innerHTML = entries.length ? entries.map(([k, v]) => `<tr><td><strong>${k}</strong></td><td><strong>${v}</strong></td></tr>`).join("") : '<tr><td colspan="2" style="color:var(--muted);">No usage.</td></tr>';
       }
 
       function renderCustomPurchaseSection() {
         const cols = getCustomColsHdr();
-        const h1 = document.getElementById("hdrCustomCol1"), h2 = document.getElementById("hdrCustomCol2"), h3 = document.getElementById("hdrCustomCol3");
-        if (h1) h1.value = cols[0] || ""; if (h2) h2.value = cols[1] || ""; if (h3) h3.value = cols[2] || "";
-        const t1 = document.getElementById("thCustomCol1"), t2 = document.getElementById("thCustomCol2"), t3 = document.getElementById("thCustomCol3");
-        if (t1) t1.textContent = cols[0] || "کالم 1"; if (t2) t2.textContent = cols[1] || "کالم 2"; if (t3) t3.textContent = cols[2] || "کالم 3";
+        ["hdrCustomCol1", "hdrCustomCol2", "hdrCustomCol3"].forEach((id, i) => { const el = document.getElementById(id); if (el) el.value = cols[i] || ""; });
+        ["thCustomCol1", "thCustomCol2", "thCustomCol3"].forEach((id, i) => { const el = document.getElementById(id); if (el) el.textContent = cols[i] || `Col ${i + 1}`; });
         const entries = getCustomEntries(), body = document.getElementById("purCustomEntriesBody");
         if (!body) return;
-        body.innerHTML = entries.length ? entries.map((e, idx) => `<tr><td>${e.date}</td><td><strong>${escapeHtmlText(e.c1 || "-")}</strong></td><td><strong>${escapeHtmlText(e.c2 || "-")}</strong></td><td><strong>${escapeHtmlText(e.c3 || "-")}</strong></td><td><strong>${formatRs(e.total || 0)}</strong></td><td><button type="button" class="btn-del rm-btn del-custom-entry-btn" data-idx="${idx}">حذف</button></td></tr>`).join("") : '<tr><td colspan="6" style="color:var(--muted);">کوئی انٹری نہیں۔</td></tr>';
+        body.innerHTML = entries.length ? entries.map((e, idx) => `<tr><td>${e.date}</td><td><strong>${escapeHtmlText(e.c1 || "-")}</strong></td><td><strong>${escapeHtmlText(e.c2 || "-")}</strong></td><td><strong>${escapeHtmlText(e.c3 || "-")}</strong></td><td><strong>${formatRs(e.total || 0)}</strong></td><td><button type="button" class="btn-del rm-btn del-custom-entry-btn" data-idx="${idx}">Del</button></td></tr>`).join("") : '<tr><td colspan="6" style="color:var(--muted);">No entries.</td></tr>';
       }
 
-      function getStationCountsFromOrders(orders) {
-        const menuList = getMenuItems();
-        let fastFoodQty = 0, fastFoodSale = 0, bbqQty = 0, bbqSale = 0, karahiQty = 0, karahiSale = 0, fryQty = 0, frySale = 0, parathaQty = 0, parathaSale = 0;
-        (orders || []).forEach((o) => {
-          (o.items || []).forEach((it) => {
-            const m = menuList.find((x) => String(x.id) === String(it.id)) || it;
-            const q = Number(it.qty || 1), lineAmt = Number(it.price || 0) * q;
-            const cat = normalizeCategoryName(m.cat, m.id, m.name), st = (m.station || "FAST_FOOD") === "BBQ" ? "BBQ" : "FAST_FOOD";
-            if (isFryCategory(cat)) { fryQty += q; frySale += lineAmt; }
-            else if (isKarahiCategory(cat)) { karahiQty += q; karahiSale += lineAmt; }
-            else if (isParathaCategory(cat)) { parathaQty += q; parathaSale += lineAmt; }
-            else if (st === "BBQ") { bbqQty += q; bbqSale += lineAmt; }
-            else { fastFoodQty += q; fastFoodSale += lineAmt; }
-          });
-        });
-        return { fastFoodQty, fastFoodSale, bbqQty, bbqSale, karahiQty, karahiSale, fryQty, frySale, parathaQty, parathaSale };
-      }
-
-      function getSetupStatsFromOrders(orders) {
-        let totalSale = 0, paidSale = 0, paidCount = 0, unpaidSale = 0, unpaidCount = 0, famCount = 0, famSale = 0, cashCount = 0, cashSale = 0, onlCount = 0, onlSale = 0, eveningCount = 0, eveningSale = 0, nightCount = 0, nightSale = 0;
-        (orders || []).forEach((o) => {
-          const amt = Number(o.total || 0), setup = normalizeOrderSetup(o), sh = normalizeOrderShift(o);
-          totalSale += amt;
-          if (isOrderPaid(o)) { paidSale += amt; paidCount += 1; } else { unpaidSale += amt; unpaidCount += 1; }
-          if (setup === "FAMILY") { famCount += 1; famSale += amt; } else if (setup === "CASH") { cashCount += 1; cashSale += amt; } else { onlCount += 1; onlSale += amt; }
-          if (sh === "NIGHT") { nightCount += 1; nightSale += amt; } else { eveningCount += 1; eveningSale += amt; }
-        });
-        return { totalOrders: (orders || []).length, totalSale, paidSale, paidCount, unpaidSale, unpaidCount, famCount, famSale, cashCount, cashSale, onlCount, onlSale, eveningCount, eveningSale, nightCount, nightSale };
-      }
-
-      function renderPurchaserAmounts() {
+      function renderPurchaserPortal() {
         renderCustomPurchaseSection();
-        const allOrders = getOrders(), shiftFilter = document.getElementById("purShiftFilterSelect").value;
-        const filteredOrders = shiftFilter === "ALL" ? allOrders : allOrders.filter((o) => normalizeOrderShift(o) === shiftFilter);
-        const stats = getSetupStatsFromOrders(allOrders), stCounts = getStationCountsFromOrders(filteredOrders);
-        const setT = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-        setT("purEveningSale", formatRs(stats.eveningSale)); setT("purEveningOrdersSub", `آرڈرز: ${stats.eveningCount}`);
-        setT("purNightSale", formatRs(stats.nightSale)); setT("purNightOrdersSub", `آرڈرز: ${stats.nightCount}`);
-        setT("purTotalSale", formatRs(stats.totalSale)); setT("purTotalOrdersSub", `آرڈرز: ${stats.totalOrders}`);
-        setT("purPaidSummaryVal", `Paid: ${formatRs(stats.paidSale)}`); setT("purUnpaidSummarySub", `Unpaid: ${formatRs(stats.unpaidSale)} (${stats.unpaidCount})`);
-        setT("purFamilySale", formatRs(stats.famSale)); setT("purFamilyOrdersSub", `آرڈرز: ${stats.famCount}`);
-        setT("purCashSale", formatRs(stats.cashSale)); setT("purCashOrdersSub", `آرڈرز: ${stats.cashCount}`);
-        setT("purOnlineSale", formatRs(stats.onlSale)); setT("purOnlineOrdersSub", `آرڈرز: ${stats.onlCount}`);
-        setT("purFastFoodItemsCount", String(stCounts.fastFoodQty)); setT("purFastFoodSaleSub", `سیل: ${formatRs(stCounts.fastFoodSale)}`);
-        setT("purBbqItemsCount", String(stCounts.bbqQty)); setT("purBbqSaleSub", `سیل: ${formatRs(stCounts.bbqSale)}`);
-        setT("purKarahiItemsCount", String(stCounts.karahiQty)); setT("purKarahiSaleSub", `سیل: ${formatRs(stCounts.karahiSale)}`);
-        setT("purFryItemsCount", String(stCounts.fryQty)); setT("purFrySaleSub", `سیل: ${formatRs(stCounts.frySale)}`);
-        setT("purParathaItemsCount", String(stCounts.parathaQty)); setT("purParathaSaleSub", `سیل: ${formatRs(stCounts.parathaSale)}`);
+        const allOrders = getOrders();
+        let evSale = 0, evCnt = 0, niSale = 0, niCnt = 0, totSale = 0, famSale = 0, famCnt = 0, cashSale = 0, cashCnt = 0, onlSale = 0, onlCnt = 0;
+        allOrders.forEach((o) => {
+          const amt = Number(o.total || 0), setup = normalizeOrderSetup(o), sh = normalizeOrderShift(o);
+          totSale += amt;
+          if (sh === "NIGHT") { niSale += amt; niCnt++; } else { evSale += amt; evCnt++; }
+          if (setup === "FAMILY") { famSale += amt; famCnt++; } else if (setup === "CASH") { cashSale += amt; cashCnt++; } else { onlSale += amt; onlCnt++; }
+        });
+        const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setT("purEveningSale", formatRs(evSale)); setT("purEveningOrdersSub", `${evCnt} orders`);
+        setT("purNightSale", formatRs(niSale)); setT("purNightOrdersSub", `${niCnt} orders`);
+        setT("purTotalSale", formatRs(totSale)); setT("purTotalOrdersSub", `${allOrders.length} orders`);
+        setT("purFamilySale", formatRs(famSale)); setT("purFamilyOrdersSub", `${famCnt} orders`);
+        setT("purCashSale", formatRs(cashSale)); setT("purCashOrdersSub", `${cashCnt} orders`);
+        setT("purOnlineSale", formatRs(onlSale)); setT("purOnlineOrdersSub", `${onlCnt} orders`);
 
-        const tbody = document.getElementById("purchaserOrdersBody");
-        tbody.innerHTML = filteredOrders.length ? filteredOrders.map((o) => {
-          const paid = isOrderPaid(o), sh = normalizeOrderShift(o);
-          return `<tr><td><strong>#${o.id}</strong></td><td>${o.businessDate || getOpenDayDate()}</td><td><span class="badge ${sh === "NIGHT" ? "b-night" : "b-new"}">${sh}</span></td><td>${o.time}</td><td>${o.meta}</td><td><span class="badge ${paid ? "b-done" : "b-exp"}">${paid ? "PAID" : "UNPAID"}</span> <button type="button" class="btn-soft rm-btn toggle-pay-btn" data-id="${o.id}">${paid ? "Unpaid" : "Paid"}</button></td><td>${o.items.map((i) => `${toUrduItemName(i.name)} x${i.qty}`).join(", ")}</td><td><strong>${formatRs(o.total)}</strong></td><td><button type="button" class="btn-del rm-btn del-order-btn" data-id="${o.id}">حذف</button></td></tr>`;
-        }).join("") : '<tr><td colspan="9" style="color:var(--muted);">کوئی آرڈر نہیں۔</td></tr>';
+        document.getElementById("purchaserOrdersBody").innerHTML = allOrders.length ? allOrders.map((o) => `<tr><td><strong>#${o.id}</strong></td><td>${normalizeOrderShift(o)}</td><td>${o.time}</td><td>${normalizeOrderSetup(o)}</td><td>${o.paymentStatus}</td><td>${o.items.map((i) => `${toUrduMenuName(i.name)} x${i.qty}`).join(", ")}</td><td><strong>${formatRs(o.total)}</strong></td></tr>`).join("") : '<tr><td colspan="7">No orders.</td></tr>';
 
-        const flatItems = []; filteredOrders.forEach((o) => (o.items || []).forEach((it) => flatItems.push(it)));
-        const exploded = explodeOrderItems(flatItems);
-
-        const groupOrder = ["زنگر برگر", "بگ برگر", "چکن برگر", "سینڈوچ", "بروسٹ"];
-        document.getElementById("purMergedGroupsBody").innerHTML = groupOrder.map((g) => {
-          const row = exploded.mergedGroups[g] || { qty: 0, revenue: 0 };
-          return `<tr><td><strong>${g}</strong></td><td><strong>${row.qty}</strong></td><td><strong>${formatRs(row.revenue)}</strong></td></tr>`;
-        }).join("");
-
-        renderUsageTable("purFastFoodUsageBody", exploded.fastFoodUsage, "کوئی یوزج نہیں۔");
-        renderUsageTable("purBbqUsageBody", exploded.bbqUsage, "کوئی یوزج نہیں۔");
-        renderUsageTable("purKarahiUsageBody", exploded.karahiUsage, "کوئی یوزج نہیں۔");
-        renderUsageTable("purFryUsageBody", exploded.fryUsage, "کوئی یوزج نہیں۔");
+        const flat = []; allOrders.forEach((o) => (o.items || []).forEach((it) => flat.push(it)));
+        const ex = explodeOrderItems(flat);
+        renderUsageTable("purFastFoodUsageBody", ex.fastFoodUsage);
+        renderUsageTable("purBbqUsageBody", ex.bbqUsage);
+        renderUsageTable("purKarahiUsageBody", ex.karahiUsage);
+        renderUsageTable("purFryUsageBody", ex.fryUsage);
 
         const q = String(document.getElementById("purAllItemsFilter").value || "").trim().toLowerCase();
-        const rows = Object.values(exploded.allSold).filter((r) => !q || r.name.toLowerCase().includes(q) || r.cat.toLowerCase().includes(q)).sort((a, b) => b.qty - a.qty);
-        document.getElementById("purAllItemsSoldBody").innerHTML = rows.length
-          ? rows.map((r) => `<tr><td><strong>${r.name}</strong></td><td>${r.cat}</td><td><strong>${r.qty}</strong></td><td><strong>${formatRs(r.revenue)}</strong></td><td>${r.chickenG ? r.chickenG + " g" : "-"}</td><td>${r.mayoG ? r.mayoG + " g" : "-"}</td><td>${r.beefPattyG ? r.beefPattyG + " g" : "-"}</td><td>${r.otherArr.length ? Array.from(new Set(r.otherArr)).join(" | ") : "-"}</td></tr>`).join("")
-          : '<tr><td colspan="8" style="color:var(--muted);">کوئی آئٹم نہیں۔</td></tr>';
-
-        const monthFilter = document.getElementById("monthlyFilterInput").value, allLogs = getDayClosings();
-        const logs = monthFilter ? allLogs.filter((x) => String(x.date || "").startsWith(monthFilter)) : allLogs;
-        const mBody = document.getElementById("monthlyDayClosingBody");
-        let mSale = 0, mOrders = 0, mFf = 0, mBbq = 0;
-        if (!logs.length) mBody.innerHTML = '<tr><td colspan="11" style="color:var(--muted);">کوئی لاگ نہیں۔</td></tr>';
-        else {
-          mBody.innerHTML = logs.map((r) => {
-            mSale += Number(r.total || 0); mOrders += Number(r.ordersCount || 0); mFf += Number(r.fastFoodItems || 0); mBbq += Number(r.bbqItems || 0);
-            return `<tr><td><strong>${r.date}</strong></td><td>${r.ordersCount || 0}</td><td>${formatRs(r.eveningSale || 0)} (${r.eveningOrders || 0})</td><td>${formatRs(r.nightSale || 0)} (${r.nightOrders || 0})</td><td>${formatRs(r.family || 0)}</td><td>${formatRs(r.cash || 0)}</td><td>${formatRs(r.online || 0)}</td><td>${r.fastFoodItems || 0} / ${r.bbqItems || 0}</td><td><strong>${formatRs(r.total || 0)}</strong></td><td>${r.closedAt || "-"}</td><td><button type="button" class="btn-del rm-btn del-day-log-btn" data-date="${r.date}">حذف</button></td></tr>`;
-          }).join("");
-        }
-        setT("mthClosedDaysCount", String(logs.length)); setT("mthClosedTotalSale", formatRs(mSale)); setT("mthClosedTotalOrders", String(mOrders)); setT("mthClosedStationItems", `${mFf} / ${mBbq}`);
+        const rows = Object.values(ex.allSold).filter((r) => !q || r.name.toLowerCase().includes(q) || r.cat.toLowerCase().includes(q)).sort((a, b) => b.qty - a.qty);
+        document.getElementById("purAllItemsSoldBody").innerHTML = rows.length ? rows.map((r) => `<tr><td><strong>${r.name}</strong></td><td>${r.cat}</td><td><strong>${r.qty}</strong></td><td><strong>${formatRs(r.revenue)}</strong></td><td>${r.chickenG ? r.chickenG + " g" : "-"}</td><td>${r.mayoG ? r.mayoG + " g" : "-"}</td><td>${r.beefPattyG ? r.beefPattyG + " g" : "-"}</td><td>${r.otherArr.length ? Array.from(new Set(r.otherArr)).join(" | ") : "-"}</td></tr>`).join("") : '<tr><td colspan="8">No items.</td></tr>';
       }
 
-      // Stock / Cloud / POS helpers
-      function computeDailyStockRows() {
-        const carryMap = getStockCarry(), inEntries = getStockInEntries(), orders = getOrders(), inMap = {}, usedMap = {};
-        inEntries.forEach((e) => { const k = normalizeIngredientKey(e.material); inMap[k] = (inMap[k] || 0) + Number(e.qty || 0); });
-        orders.forEach((o) => { Object.entries(explodeOrderItems(o.items || []).recipeTotals || {}).forEach(([ing, val]) => { const k = normalizeIngredientKey(ing); usedMap[k] = (usedMap[k] || 0) + Number(val || 0); }); });
-        const uniqueMats = Array.from(new Set([...STOCK_MATERIALS, ...Object.keys(carryMap), ...Object.keys(inMap), ...Object.keys(usedMap)].map(normalizeIngredientKey)));
-        return uniqueMats.map((mat) => { const prevPending = Number(carryMap[mat] || 0), stockIn = Number(inMap[mat] || 0), totalAvail = prevPending + stockIn, used = Number(usedMap[mat] || 0); return { material: mat, prevPending, stockIn, totalAvail, used, pending: totalAvail - used }; });
-      }
       function renderStockPortal() {
-        ["statusBusinessDayText", "purOpenDayDateLbl", "stockOpenDayLbl"].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = getOpenDayDate(); });
-        const rows = computeDailyStockRows();
-        document.getElementById("dailyStockSummaryBody").innerHTML = rows.map((r) => `<tr><td><strong>${r.material}</strong></td><td>${r.prevPending}</td><td><strong>${r.stockIn}</strong></td><td>${r.totalAvail}</td><td>${r.used}</td><td><span class="badge ${r.pending >= 0 ? "b-done" : "b-exp"}">${r.pending}</span></td><td>-</td></tr>`).join("");
-        const inEntries = getStockInEntries();
-        document.getElementById("todayStockInBody").innerHTML = inEntries.length ? inEntries.map((e) => `<tr><td>${e.date}</td><td>${e.time}</td><td><strong>${normalizeIngredientKey(e.material)}</strong></td><td><strong>${e.qty}</strong></td><td>${e.note || "-"}</td><td><button type="button" class="btn-del rm-btn del-stock-in-btn" data-id="${e.id}">حذف</button></td></tr>`).join("") : '<tr><td colspan="6">خالی</td></tr>';
-        const hist = getStockHistory();
-        document.getElementById("stockHistoryBody").innerHTML = hist.length ? hist.map((h, idx) => `<tr><td><strong>${h.date}</strong></td><td>${normalizeIngredientKey(h.material)}</td><td>${h.prevPending}</td><td>${h.stockIn}</td><td>${h.used}</td><td><strong>${h.pending}</strong></td><td><button type="button" class="btn-del rm-btn del-stock-hist-btn" data-idx="${idx}">حذف</button></td></tr>`).join("") : '<tr><td colspan="7">خالی</td></tr>';
-      }
-      function commitStockCarryForwardOnDayClose(closedDate) {
-        const rows = computeDailyStockRows(), hist = getStockHistory(), nextCarry = {};
-        rows.forEach((r) => { if (r.prevPending || r.stockIn || r.used || r.pending) hist.unshift({ date: closedDate, material: r.material, prevPending: r.prevPending, stockIn: r.stockIn, used: r.used, pending: r.pending }); if (r.pending !== 0) nextCarry[r.material] = r.pending; });
-        setStockHistoryLocal(hist.slice(0, 500)); setStockCarryLocal(nextCarry); setStockInEntriesLocal([]);
-      }
-      async function pushBranchStateToCloud() {
-        saveClientsLocal(); if (!supaClient || isApplyingRemote) return;
-        const branch = getActiveClient();
-        try { setSyncStatus("سنک: محفوظ..."); await supaClient.from("pos_state").upsert({ branch_id: branch.id, clients_json: clients, orders_json: getOrders(), online_cust_json: getOnlineCust(), day_closings_json: getDayClosings(), menu_json: getMenuItems(), updated_at: new Date().toISOString() }, { onConflict: "branch_id" }); setSyncStatus("سنک: لائیو"); } catch (_) { setSyncStatus("سنک: لوکل"); }
-      }
-      async function pullBranchStateFromCloud() {
-        if (!supaClient) { setSyncStatus("سنک: لوکل"); return; }
-        try {
-          const { data } = await supaClient.from("pos_state").select("*").eq("branch_id", getActiveClient().id).maybeSingle();
-          if (data) {
-            isApplyingRemote = true;
-            if (Array.isArray(data.clients_json) && data.clients_json.length) { clients = data.clients_json; if (!clients.some((c) => c.id === activeClientId)) activeClientId = clients[0].id; saveClientsLocal(); }
-            if (Array.isArray(data.orders_json)) setOrdersLocal(data.orders_json);
-            if (Array.isArray(data.online_cust_json)) setOnlineCustLocal(data.online_cust_json);
-            if (Array.isArray(data.day_closings_json)) setDayClosingsLocal(data.day_closings_json);
-            if (Array.isArray(data.menu_json) && data.menu_json.length) setMenuItemsLocal(data.menu_json);
-            isApplyingRemote = false; refreshAllMenus(); renderClientSelect(); applyPortalAccess();
-          } else await pushBranchStateToCloud();
-          setSyncStatus("سنک: لائیو");
-        } catch (_) { isApplyingRemote = false; setSyncStatus("سنک: لوکل"); }
-      }
-      function getPortalOrders() {
-        const all = getOrders();
-        if (activePortal === "ONLINE") return all.filter((o) => normalizeOrderSetup(o) === "ONLINE");
-        if (activePortal === "CASH") return all.filter((o) => normalizeOrderSetup(o) === "CASH");
-        if (activePortal === "FAMILY") { const t = document.getElementById("famTableSelect")?.value; return all.filter((o) => normalizeOrderSetup(o) === "FAMILY" && (!t || o.tableName === t || String(o.meta || "").includes(t))); }
-        return all;
-      }
-      function mountOrdersLedgerCardToSidebar(inSidebar) {
-        const card = document.getElementById("mainOrdersLedgerCard"), mainSection = document.getElementById("sharedOrderPrintSection"), sideMount = document.getElementById("onlineSidebarLedgerMount");
-        if (card && mainSection && sideMount) { if (inSidebar && card.parentElement !== sideMount) sideMount.appendChild(card); else if (!inSidebar && card.parentElement !== mainSection) mainSection.appendChild(card); }
-      }
-      function renderTableBoxes() {
-        const wrap = document.getElementById("famTableBoxes"); if (!wrap) return;
-        const currentTable = document.getElementById("famTableSelect")?.value || "Table 1";
-        const allFamOrders = getOrders().filter((o) => normalizeOrderSetup(o) === "FAMILY");
-        wrap.innerHTML = getTablesList().map((tName) => {
-          const tOrders = allFamOrders.filter((o) => o.tableName === tName || String(o.meta || "").includes(tName));
-          const unpaidSum = tOrders.filter((o) => !isOrderPaid(o)).reduce((s, o) => s + Number(o.total || 0), 0);
-          return `<button type="button" class="table-box-btn ${tName === currentTable ? "active-table" : ""} ${unpaidSum > 0 ? "has-unpaid" : ""}" data-table="${tName}"><span class="t-box-name">${tName}</span><span class="t-box-sub">${unpaidSum > 0 ? "Due " + formatRs(unpaidSum) : (tOrders.length ? tOrders.length + " Ord" : "Free")}</span></button>`;
+        document.getElementById("stockOpenDayLbl").textContent = getOpenDayDate();
+        const inEntries = readJson(stockInKey(), []), orders = getOrders(), inMap = {}, usedMap = {};
+        inEntries.forEach((e) => { inMap[e.material] = (inMap[e.material] || 0) + Number(e.qty || 0); });
+        const flat = []; orders.forEach((o) => (o.items || []).forEach((it) => flat.push(it)));
+        const ex = explodeOrderItems(flat);
+        [ex.fastFoodUsage, ex.bbqUsage, ex.karahiUsage, ex.fryUsage].forEach((m) => Object.entries(m).forEach(([k, v]) => { usedMap[k] = (usedMap[k] || 0) + v; }));
+        const carry = readJson(stockCarryKey(), {});
+        document.getElementById("dailyStockSummaryBody").innerHTML = STOCK_MATERIALS.map((mat) => {
+          const prev = Number(carry[mat] || 0), inc = Number(inMap[mat] || 0), used = Number(usedMap[mat] || 0), tot = prev + inc;
+          return `<tr><td><strong>${mat}</strong></td><td>${prev}</td><td><strong>${inc}</strong></td><td>${tot}</td><td>${used}</td><td><strong>${tot - used}</strong></td></tr>`;
         }).join("");
       }
-      function renderCounterSetupSummary() {
-        const stats = getSetupStatsFromOrders(getOrders());
-        const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-        setT("topLiveOrdersCount", String(activePortal === "FAMILY" ? stats.famCount : activePortal === "CASH" ? stats.cashCount : activePortal === "ONLINE" ? stats.onlCount : stats.totalOrders));
-        setT("topLiveSaleVal", formatRs(activePortal === "FAMILY" ? stats.famSale : activePortal === "CASH" ? stats.cashSale : activePortal === "ONLINE" ? stats.onlSale : stats.totalSale));
-        setT("famPortalOrdersCount", String(stats.famCount)); setT("famPortalSaleVal", formatRs(stats.famSale));
-        setT("cashPortalOrdersCount", String(stats.cashCount)); setT("cashPortalSaleVal", formatRs(stats.cashSale));
-        setT("onlPortalOrdersCount", String(stats.onlCount)); setT("onlPortalSaleVal", formatRs(stats.onlSale));
-      }
-      function printOrderSlip(order) {
-        const items = order.items || [], netAmt = items.reduce((s, it) => s + Number(it.price || 0) * Number(it.qty || 1), 0) + Number(order.deliveryCharge || 0);
-        const rows = items.map((it) => `<tr><td class="t-left">${escapeHtmlText(toUrduItemName(it.name))}</td><td class="t-right">${it.qty}</td><td class="t-right">${Number(it.price || 0) * Number(it.qty || 1)}</td></tr>`).join("");
-        document.getElementById("order-receipt").innerHTML = `<div class="t-slip"><div class="t-center"><div class="t-brand-big">بھولو فوڈ سینٹر</div><div class="t-sub-title">انوائس #${order.id}</div></div><table class="t-table"><thead><tr><th class="t-left">آئٹم</th><th class="t-right">تعداد</th><th class="t-right">رقم</th></tr></thead><tbody>${rows}</tbody></table><div class="t-net-line"><span>نیٹ رقم</span><span>${formatRs(netAmt)}</span></div><div class="t-footer">شکریہ</div></div>`;
-        setTimeout(() => window.print(), 120);
-      }
-      function renderPurchaserMenuManager() {
-        const q = String(document.getElementById("purMenuSearch").value || "").trim().toLowerCase();
-        const list = getMenuItems().filter((m) => !q || m.name.toLowerCase().includes(q) || toUrduItemName(m.name).includes(q));
-        document.getElementById("purMenuManageBody").innerHTML = list.map((m) => {
-          const rec = sanitizeRecipeObj(m.recipe), meatVal = Object.entries(rec).find(([k]) => k.includes("(g)"))?.[1] || 0, cheeseQty = rec["Cheese (qty)"] || 0;
-          return `<tr data-menu-id="${m.id}"><td><strong>${escapeHtmlText(toUrduItemName(m.name))}</strong></td><td>${m.cat}</td><td><select class="inline-station-edit edit-item-station"><option value="FAST_FOOD" ${m.station !== "BBQ" ? "selected" : ""}>FAST FOOD</option><option value="BBQ" ${m.station === "BBQ" ? "selected" : ""}>BBQ</option></select></td><td><input type="number" min="1" class="inline-num-edit edit-item-price" value="${m.price}" /></td><td><input type="number" min="0" class="inline-num-edit edit-item-meat" value="${meatVal}" /></td><td><input type="number" min="0" class="inline-num-edit edit-item-cheese" value="${cheeseQty}" /></td><td><button type="button" class="btn-ok rm-btn save-menu-edit-btn" data-id="${m.id}">محفوظ</button></td></tr>`;
-        }).join("");
-      }
+
       function renderOrders() {
-        const allPortalOrders = getPortalOrders(), wrap = document.getElementById("ordersList"); if (!wrap) return;
-        let paidAmt = 0, paidCount = 0, unpaidAmt = 0, unpaidCount = 0;
-        allPortalOrders.forEach((o) => { if (isOrderPaid(o)) { paidAmt += Number(o.total || 0); paidCount++; } else { unpaidAmt += Number(o.total || 0); unpaidCount++; } });
-        document.getElementById("ledgerPaidAmt").textContent = formatRs(paidAmt); document.getElementById("ledgerPaidCount").textContent = `${paidCount} آرڈرز`;
-        document.getElementById("ledgerUnpaidAmt").textContent = formatRs(unpaidAmt); document.getElementById("ledgerUnpaidCount").textContent = `${unpaidCount} آرڈرز`;
+        const list = getPortalOrders(), wrap = document.getElementById("ordersList"); if (!wrap) return;
+        let pAmt = 0, pCnt = 0, uAmt = 0, uCnt = 0;
+        list.forEach((o) => { if (isOrderPaid(o)) { pAmt += Number(o.total || 0); pCnt++; } else { uAmt += Number(o.total || 0); uCnt++; } });
+        document.getElementById("ledgerPaidAmt").textContent = formatRs(pAmt); document.getElementById("ledgerPaidCount").textContent = `${pCnt} orders`;
+        document.getElementById("ledgerUnpaidAmt").textContent = formatRs(uAmt); document.getElementById("ledgerUnpaidCount").textContent = `${uCnt} orders`;
         const f = document.getElementById("paymentFilterSelect").value;
-        const list = allPortalOrders.filter((o) => f === "PAID" ? isOrderPaid(o) : f === "UNPAID" ? !isOrderPaid(o) : true);
-        wrap.innerHTML = list.length ? list.map((o) => {
-          const paid = isOrderPaid(o);
-          return `<div class="order-card ${paid ? "order-paid" : "order-unpaid"}"><div class="order-head"><strong>#${o.id}</strong><span>${paid ? "PAID" : "UNPAID"} • <strong>${formatRs(o.total)}</strong></span></div><div style="font-size:0.74rem; margin-bottom:6px;">${o.items.map((i) => `${toUrduItemName(i.name)} x${i.qty}`).join(", ")}</div><div style="display:flex; gap:4px; flex-wrap:wrap;"><button type="button" class="btn-ok rm-btn toggle-pay-btn" data-id="${o.id}">${paid ? "Unpaid" : "Paid"}</button><button type="button" class="btn-primary rm-btn reprint-order-btn" data-id="${o.id}">پرنٹ</button></div></div>`;
-        }).join("") : '<p style="color:var(--muted); font-size:0.84rem;">کوئی آرڈر نہیں۔</p>';
+        const rows = list.filter((o) => f === "PAID" ? isOrderPaid(o) : f === "UNPAID" ? !isOrderPaid(o) : true);
+        wrap.innerHTML = rows.length ? rows.map((o) => `<div class="order-card ${isOrderPaid(o) ? "order-paid" : "order-unpaid"}"><div class="order-head"><strong>#${o.id}</strong><span>${o.paymentStatus} • <strong>${formatRs(o.total)}</strong></span></div><div style="font-size:0.74rem; margin-bottom:6px;">${o.items.map((i) => `${toUrduMenuName(i.name)} x${i.qty}`).join(", ")}</div><button type="button" class="btn-ok rm-btn toggle-pay-btn" data-id="${o.id}">${isOrderPaid(o) ? "Unpaid" : "Paid"}</button></div>`).join("") : '<p style="color:var(--muted); font-size:0.84rem;">No orders on this link.</p>';
       }
+
       function renderTopCategories() { document.getElementById("topCatList").innerHTML = CATEGORIES_LIST.map((c) => `<button type="button" class="cat-btn ${c === activeCategory ? "active" : ""}" data-cat="${c}">${c}</button>`).join(""); }
       function renderMenuFor(gridId, bucket) {
         const grid = document.getElementById(gridId); if (!grid) return;
-        const list = activeCategory === "All" ? getMenuItems() : getMenuItems().filter((m) => normalizeCategoryName(m.cat, m.id, m.name) === normalizeCategoryName(activeCategory));
-        grid.innerHTML = list.map((item) => `<div class="item-card"><div><div class="item-cat">${item.cat} • ${item.station}</div><div class="item-name">${escapeHtmlText(toUrduItemName(item.name))}</div></div><div style="display:flex; justify-content:space-between; align-items:center;"><span class="item-price">${formatRs(getEffectiveItemPrice(item, bucket))}</span><button type="button" class="btn-primary add-item-btn" data-bucket="${bucket}" data-id="${item.id}">+ ایڈ</button></div></div>`).join("");
+        const items = activeCategory === "All" ? DEFAULT_MENU_ITEMS : DEFAULT_MENU_ITEMS.filter((m) => m.cat === activeCategory);
+        grid.innerHTML = items.map((item) => `<div class="item-card"><div><div class="item-cat">${item.cat}</div><div class="item-name">${escapeHtmlText(toUrduMenuName(item.name))}</div></div><div style="display:flex; justify-content:space-between; align-items:center;"><span class="item-price">${formatRs(getEffectiveItemPrice(item, bucket))}</span><button type="button" class="btn-primary add-item-btn" data-bucket="${bucket}" data-id="${item.id}">+ Add</button></div></div>`).join("");
       }
       function refreshAllMenus() { renderMenuFor("famMenuGrid", "FAM"); renderMenuFor("cashMenuGrid", "CASH"); renderMenuFor("onlMenuGrid", "ONL"); }
-      function getBucketCart(b) { return b === "ONL" ? onlCart : b === "CASH" ? cashCart : famCart; }
-      function renderCart(bucket) {
-        const isOnl = bucket === "ONL", isCash = bucket === "CASH", target = getBucketCart(bucket);
-        const wrap = document.getElementById(isOnl ? "onlCartItems" : isCash ? "cashCartItems" : "famCartItems");
-        const totalEl = document.getElementById(isOnl ? "onlCartTotalLbl" : isCash ? "cashCartTotalLbl" : "famCartTotalLbl");
-        const del = isOnl ? Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0)) : 0;
-        if (isOnl) document.getElementById("onlCartDeliveryLbl").textContent = formatRs(del);
-        if (!target.length) { wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">خالی۔</p>'; totalEl.textContent = formatRs(del); return; }
-        let sub = 0;
-        wrap.innerHTML = target.map((c) => { const p = getEffectiveItemPrice(c, bucket); sub += p * c.qty; return `<div class="cart-row"><div><strong>${escapeHtmlText(toUrduItemName(c.name))}</strong><br/><span style="font-size:0.75rem;">${formatRs(p)} x ${c.qty}</span></div><div class="qty-box"><button type="button" class="qty-btn" data-bucket="${bucket}" data-qty="-1" data-id="${c.id}">-</button><strong>${c.qty}</strong><button type="button" class="qty-btn" data-bucket="${bucket}" data-qty="1" data-id="${c.id}">+</button></div></div>`; }).join("");
+      function getCart(b) { return b === "ONL" ? onlCart : b === "CASH" ? cashCart : famCart; }
+      function renderCart(b) {
+        const cart = getCart(b), wrap = document.getElementById(b === "ONL" ? "onlCartItems" : b === "CASH" ? "cashCartItems" : "famCartItems");
+        const totalEl = document.getElementById(b === "ONL" ? "onlCartTotalLbl" : b === "CASH" ? "cashCartTotalLbl" : "famCartTotalLbl");
+        const del = b === "ONL" ? Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0)) : 0;
+        if (b === "ONL") document.getElementById("onlCartDeliveryLbl").textContent = formatRs(del);
+        if (!cart.length) { wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Empty.</p>'; totalEl.textContent = formatRs(del); return; }
+        const sub = cart.reduce((s, c) => s + getEffectiveItemPrice(c, b) * c.qty, 0);
+        wrap.innerHTML = cart.map((c) => `<div class="cart-row"><div><strong>${escapeHtmlText(toUrduMenuName(c.name))}</strong><br/><span>${formatRs(getEffectiveItemPrice(c, b))} x ${c.qty}</span></div><div class="qty-box"><button type="button" class="qty-btn" data-bucket="${b}" data-qty="-1" data-id="${c.id}">-</button><strong>${c.qty}</strong><button type="button" class="qty-btn" data-bucket="${b}" data-qty="1" data-id="${c.id}">+</button></div></div>`).join("");
         totalEl.textContent = formatRs(sub + del);
       }
-      function placeOrderFrom(bucket) {
-        const isOnl = bucket === "ONL", isCash = bucket === "CASH", cart = getBucketCart(bucket);
-        if (!cart.length) return;
-        const del = isOnl ? Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0)) : 0;
-        const total = cart.reduce((s, c) => s + getEffectiveItemPrice(c, bucket) * c.qty, 0) + del;
-        const payEl = document.getElementById(isOnl ? "onlPaymentStatusSelect" : isCash ? "cashPaymentStatusSelect" : "famPaymentStatusSelect");
-        const order = { id: Math.floor(10 + Math.random() * 990), setup: isOnl ? "ONLINE" : isCash ? "CASH" : "FAMILY", shift: getActiveShift(), businessDate: getOpenDayDate(), meta: document.getElementById(isOnl ? "onlCartMetaLbl" : isCash ? "cashCartMetaLbl" : "famCartMetaLbl").textContent, tableName: !isOnl && !isCash ? document.getElementById("famTableSelect").value : "", items: cart.map((c) => ({ ...c, price: getEffectiveItemPrice(c, bucket) })), deliveryCharge: del, total, paymentStatus: payEl?.value === "PAID" ? "PAID" : "UNPAID", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) };
+      function placeOrder(b) {
+        const cart = getCart(b); if (!cart.length) return;
+        const del = b === "ONL" ? Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0)) : 0;
+        const total = cart.reduce((s, c) => s + getEffectiveItemPrice(c, b) * c.qty, 0) + del;
+        const payEl = document.getElementById(b === "ONL" ? "onlPaymentStatusSelect" : b === "CASH" ? "cashPaymentStatusSelect" : "famPaymentStatusSelect");
+        const order = { id: Math.floor(10 + Math.random() * 990), setup: b === "ONL" ? "ONLINE" : b === "CASH" ? "CASH" : "FAMILY", shift: getActiveShift(), businessDate: getOpenDayDate(), meta: b === "ONL" ? "ONLINE" : b === "CASH" ? "TAKEAWAY" : `FAMILY • ${document.getElementById("famTableSelect").value}`, items: cart.map((c) => ({ ...c, price: getEffectiveItemPrice(c, b) })), total, paymentStatus: payEl?.value === "PAID" ? "PAID" : "UNPAID", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) };
         const all = getOrders(); all.unshift(order); setOrdersLocal(all); pushBranchStateToCloud();
-        if (isOnl) onlCart = []; else if (isCash) cashCart = []; else famCart = [];
-        renderCart(bucket); renderOrders(); renderTableBoxes(); renderCounterSetupSummary();
-        if (document.getElementById(isOnl ? "onlAutoPrint" : isCash ? "cashAutoPrint" : "famAutoPrint")?.checked) printOrderSlip(order);
+        if (b === "ONL") onlCart = []; else if (b === "CASH") cashCart = []; else famCart = [];
+        renderCart(b); renderOrders(); updateTopCounters();
+        if (document.getElementById(b === "ONL" ? "onlAutoPrint" : b === "CASH" ? "cashAutoPrint" : "famAutoPrint")?.checked) {
+          document.getElementById("order-receipt").innerHTML = `<div class="t-slip"><div class="t-center"><div class="t-brand-big">BFC Food Center</div><div class="t-sub-title">${order.setup} #${order.id}</div></div><table class="t-table">${order.items.map((i) => `<tr><td class="t-left">${escapeHtmlText(toUrduMenuName(i.name))}</td><td class="t-right">${i.qty}</td><td class="t-right">${i.price * i.qty}</td></tr>`).join("")}</table><div class="t-net-line"><span>Net Total</span><span>${formatRs(order.total)}</span></div></div>`;
+          setTimeout(() => window.print(), 120);
+        }
       }
+
+      function updateTopCounters() {
+        const list = getPortalOrders(), sum = list.reduce((s, o) => s + Number(o.total || 0), 0);
+        document.getElementById("topLiveOrdersCount").textContent = String(list.length);
+        document.getElementById("topLiveSaleVal").textContent = formatRs(sum);
+        const all = getOrders();
+        const f = all.filter((o) => normalizeOrderSetup(o) === "FAMILY"), c = all.filter((o) => normalizeOrderSetup(o) === "CASH"), n = all.filter((o) => normalizeOrderSetup(o) === "ONLINE");
+        document.getElementById("famPortalOrdersCount").textContent = String(f.length); document.getElementById("famPortalSaleVal").textContent = formatRs(f.reduce((s, o) => s + Number(o.total || 0), 0));
+        document.getElementById("cashPortalOrdersCount").textContent = String(c.length); document.getElementById("cashPortalSaleVal").textContent = formatRs(c.reduce((s, o) => s + Number(o.total || 0), 0));
+        document.getElementById("onlPortalOrdersCount").textContent = String(n.length); document.getElementById("onlPortalSaleVal").textContent = formatRs(n.reduce((s, o) => s + Number(o.total || 0), 0));
+      }
+
       function renderPurchaserShiftControls() {
         const sh = getActiveShift(), badge = document.getElementById("purActiveShiftBadge"), btn = document.getElementById("btnSwitchShift");
         if (badge) { badge.textContent = sh === "NIGHT" ? "NIGHT SHIFT" : "EVENING SHIFT"; badge.className = sh === "NIGHT" ? "badge b-night" : "badge b-new"; }
-        if (btn) btn.textContent = sh === "NIGHT" ? "ایوننگ شفٹ" : "نائٹ شفٹ";
+        if (btn) btn.textContent = sh === "NIGHT" ? "Switch to Evening" : "Switch to Night";
       }
-      function renderClientSelect() { document.getElementById("clientSelect").innerHTML = clients.map((c) => `<option value="${c.id}" ${c.id === activeClientId ? "selected" : ""}>${c.name}</option>`).join(""); }
-      function renderPortalLinks() {
+
+      function renderSellerLinks() {
         const cid = getActiveClient().id, base = (p) => `${location.origin}${location.pathname}?client=${cid}&portal=${p}`;
-        [["Family", base("family")], ["Cash", base("cash")], ["Online", base("online")], ["Stock", base("stock")], ["Purchaser", base("purchaser")], ["Seller", `${location.origin}${location.pathname}?portal=seller`]].forEach(([k, v]) => { document.getElementById(`link${k}Code`).textContent = v; document.getElementById(`link${k}Open`).href = v; });
-      }
-      function renderSellerAdmin() {
+        [["Family", base("family")], ["Cash", base("cash")], ["Online", base("online")], ["Stock", base("stock")], ["Purchaser", base("purchaser")], ["Seller", `${location.origin}${location.pathname}?portal=seller`]].forEach(([k, v]) => {
+          document.getElementById(`link${k}Code`).textContent = v; document.getElementById(`link${k}Open`).href = v;
+        });
         document.getElementById("kpiSellerActive").textContent = String(clients.length);
-        document.getElementById("kpiSellerLocked").textContent = "0";
         document.getElementById("kpiSellerMrr").textContent = formatRs(clients.reduce((s, c) => s + Number(c.fee || 0), 0));
-        document.getElementById("sellerClientsBody").innerHTML = clients.map((c) => `<tr><td>${c.name}</td><td><code>?client=${c.id}</code></td><td>${c.plan}</td><td>${formatRs(c.fee)}</td><td>${c.expiry}</td><td>ACTIVE</td><td><button type="button" class="btn-soft rm-btn" data-action="select" data-id="${c.id}">منتخب</button></td></tr>`).join("");
+        document.getElementById("sellerClientsBody").innerHTML = clients.map((c) => `<tr><td>${c.name}</td><td><code>?client=${c.id}</code></td><td>${c.plan}</td><td>${formatRs(c.fee)}</td><td>${c.expiry}</td><td><button type="button" class="btn-soft rm-btn" data-action="select" data-id="${c.id}">Select</button></td></tr>`).join("");
       }
+
+      async function pushBranchStateToCloud() {
+        if (!supaClient || isApplyingRemote) return;
+        const b = getActiveClient();
+        try { await supaClient.from("pos_state").upsert({ branch_id: b.id, clients_json: clients, orders_json: getOrders(), updated_at: new Date().toISOString() }, { onConflict: "branch_id" }); document.getElementById("statusSyncText").textContent = "Sync: Live"; } catch (_) { document.getElementById("statusSyncText").textContent = "Sync: Local"; }
+      }
+      async function pullBranchStateFromCloud() {
+        if (!supaClient) { document.getElementById("statusSyncText").textContent = "Sync: Local"; return; }
+        try {
+          const { data } = await supaClient.from("pos_state").select("*").eq("branch_id", getActiveClient().id).maybeSingle();
+          if (data && Array.isArray(data.orders_json)) { isApplyingRemote = true; setOrdersLocal(data.orders_json); isApplyingRemote = false; applyPortalAccess(); }
+          document.getElementById("statusSyncText").textContent = "Sync: Live";
+        } catch (_) { isApplyingRemote = false; document.getElementById("statusSyncText").textContent = "Sync: Local"; }
+      }
+
       function applyPortalAccess() {
-        const client = getActiveClient();
-        document.getElementById("portalSelect").value = activePortal;
+        const client = getActiveClient(), portalSel = document.getElementById("portalSelect");
+        portalSel.value = activePortal;
+        Array.from(portalSel.options).forEach((opt) => { opt.disabled = isIsolatedPortalLink && opt.value !== activePortal; });
         document.getElementById("hdrTitle").textContent = client.name;
         document.getElementById("statusBranchText").textContent = client.name;
+        document.getElementById("statusBusinessDayText").textContent = getOpenDayDate();
         document.getElementById("statusPortalText").textContent = PORTAL_LABELS[activePortal] || activePortal;
-        renderCounterSetupSummary();
+
         const map = { FAMILY: "familyPortal", CASH: "cashPortal", ONLINE: "onlinePortal", STOCK: "stockPortal", PURCHASER: "purchaserPortal", SELLER: "sellerPortal" };
         const isCounter = ["FAMILY", "CASH", "ONLINE"].includes(activePortal);
         document.getElementById("topCategoriesBar").classList.toggle("hidden", !isCounter);
         document.getElementById("sidebarTablesBlock").classList.toggle("hidden", activePortal !== "FAMILY");
         document.getElementById("sidebarOnlineLedgerBlock").classList.toggle("hidden", activePortal !== "ONLINE");
-        mountOrdersLedgerCardToSidebar(activePortal === "ONLINE");
+        const sideMount = document.getElementById("onlineSidebarLedgerMount"), mainSec = document.getElementById("sharedOrderPrintSection"), card = document.getElementById("mainOrdersLedgerCard");
+        if (activePortal === "ONLINE" && sideMount && card) sideMount.appendChild(card);
+        else if (mainSec && card) mainSec.appendChild(card);
+
         document.querySelectorAll(".portal-view").forEach((s) => s.classList.toggle("hidden", !(s.id === map[activePortal] || (s.id === "sharedOrderPrintSection" && ["FAMILY", "CASH"].includes(activePortal)))));
-        if (isCounter) { renderTopCategories(); renderTableBoxes(); refreshAllMenus(); renderOrders(); }
+        if (isCounter) { renderTopCategories(); refreshAllMenus(); renderOrders(); }
         if (activePortal === "STOCK") renderStockPortal();
-        if (activePortal === "PURCHASER") { renderPurchaserShiftControls(); renderPurchaserMenuManager(); renderPurchaserAmounts(); }
-        if (activePortal === "SELLER") { renderPortalLinks(); renderSellerAdmin(); }
+        if (activePortal === "PURCHASER") { renderPurchaserShiftControls(); renderPurchaserPortal(); }
+        if (activePortal === "SELLER") renderSellerLinks();
+        updateTopCounters();
       }
-      function bindEvents() {
-        document.getElementById("portalSelect").addEventListener("change", (e) => { activePortal = e.target.value; applyPortalAccess(); });
-        document.getElementById("clientSelect").addEventListener("change", (e) => { activeClientId = e.target.value; saveClientsLocal(); applyPortalAccess(); pullBranchStateFromCloud(); });
-        document.getElementById("btnManualSync").addEventListener("click", pullBranchStateFromCloud);
-        document.getElementById("btnToggleSideTables").addEventListener("click", () => document.getElementById("famTableBoxes").classList.toggle("hidden"));
-        document.getElementById("btnToggleOnlineLedger").addEventListener("click", () => document.getElementById("onlineSidebarLedgerPanel").classList.toggle("hidden"));
-        document.getElementById("btnFamPlaceOrder").addEventListener("click", () => placeOrderFrom("FAM"));
-        document.getElementById("btnCashPlaceOrder").addEventListener("click", () => placeOrderFrom("CASH"));
-        document.getElementById("btnOnlPlaceOrder").addEventListener("click", () => placeOrderFrom("ONL"));
-        document.getElementById("btnFamClearCart").addEventListener("click", () => { famCart = []; renderCart("FAM"); });
-        document.getElementById("btnCashClearCart").addEventListener("click", () => { cashCart = []; renderCart("CASH"); });
-        document.getElementById("btnOnlClearCart").addEventListener("click", () => { onlCart = []; renderCart("ONL"); });
-        document.getElementById("btnSwitchShift").addEventListener("click", () => { setActiveShift(getActiveShift() === "NIGHT" ? "EVENING" : "NIGHT"); renderPurchaserAmounts(); });
-        document.getElementById("purShiftFilterSelect").addEventListener("change", renderPurchaserAmounts);
-        document.getElementById("purAllItemsFilter").addEventListener("input", renderPurchaserAmounts);
-        document.getElementById("paymentFilterSelect").addEventListener("change", renderOrders);
-        ["hdrCustomCol1", "hdrCustomCol2", "hdrCustomCol3"].forEach((id, i) => {
-          document.getElementById(id).addEventListener("input", () => {
-            const cols = getCustomColsHdr();
-            cols[i] = document.getElementById(id).value;
-            setCustomColsHdr(cols);
-            renderCustomPurchaseSection();
-          });
-        });
-        document.getElementById("btnResetCustomHeaders").addEventListener("click", () => {
-          setCustomColsHdr(["چکن (کلو / گرام)", "کسٹم کالم 2", "کسٹم کالم 3"]);
-          renderCustomPurchaseSection();
-        });
-        document.getElementById("purCustomEntryForm").addEventListener("submit", (e) => {
-          e.preventDefault();
-          const entries = getCustomEntries();
-          entries.unshift({ date: getOpenDayDate(), c1: document.getElementById("valCustomCol1").value.trim(), c2: document.getElementById("valCustomCol2").value.trim(), c3: document.getElementById("valCustomCol3").value.trim(), total: Number(document.getElementById("valCustomTotal").value || 0) });
-          setCustomEntries(entries);
-          ["valCustomCol1", "valCustomCol2", "valCustomCol3"].forEach((id) => { document.getElementById(id).value = ""; });
-          document.getElementById("valCustomTotal").value = "0";
-          renderCustomPurchaseSection();
-        });
-        document.getElementById("btnClearCustomEntries").addEventListener("click", () => { setCustomEntries([]); renderCustomPurchaseSection(); });
-        document.getElementById("btnCloseDayNow").addEventListener("click", () => {
-          const d = getOpenDayDate(), stats = getSetupStatsFromOrders(getOrders()), st = getStationCountsFromOrders(getOrders());
-          const logs = getDayClosings(); logs.unshift({ date: d, ordersCount: stats.totalOrders, eveningOrders: stats.eveningCount, eveningSale: stats.eveningSale, nightOrders: stats.nightCount, nightSale: stats.nightSale, family: stats.famSale, cash: stats.cashSale, online: stats.onlSale, fastFoodItems: st.fastFoodQty, bbqItems: st.bbqQty, total: stats.totalSale, closedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
-          setDayClosingsLocal(logs); commitStockCarryForwardOnDayClose(d); localStorage.setItem(openDayDateKey(), nextCalendarDayIso(d)); setOrdersLocal([]); pushBranchStateToCloud(); renderPurchaserAmounts(); renderStockPortal();
-        });
-        document.getElementById("btnPurDeleteAllOrders").addEventListener("click", () => { setOrdersLocal([]); pushBranchStateToCloud(); renderOrders(); renderPurchaserAmounts(); });
-        document.addEventListener("click", (e) => {
-          const delCustom = e.target.closest(".del-custom-entry-btn"); if (delCustom) { const arr = getCustomEntries(); arr.splice(Number(delCustom.dataset.idx), 1); setCustomEntries(arr); renderCustomPurchaseSection(); return; }
-          const catBtn = e.target.closest(".cat-btn"); if (catBtn) { activeCategory = catBtn.dataset.cat; renderTopCategories(); refreshAllMenus(); return; }
-          const tblBtn = e.target.closest(".table-box-btn"); if (tblBtn) { document.getElementById("famTableSelect").value = tblBtn.dataset.table; renderTableBoxes(); renderOrders(); return; }
-          const addBtn = e.target.closest(".add-item-btn"); if (addBtn) { const item = getMenuItems().find((m) => String(m.id) === String(addBtn.dataset.id)); if (!item) return; const b = addBtn.dataset.bucket, cart = getBucketCart(b), ex = cart.find((c) => String(c.id) === String(item.id)); if (ex) ex.qty++; else cart.push({ ...item, price: getEffectiveItemPrice(item, b), qty: 1 }); renderCart(b); return; }
-          const qtyBtn = e.target.closest(".qty-btn"); if (qtyBtn) { const b = qtyBtn.dataset.bucket, cart = getBucketCart(b), idx = cart.findIndex((c) => String(c.id) === String(qtyBtn.dataset.id)); if (idx > -1) { cart[idx].qty += Number(qtyBtn.dataset.qty); if (cart[idx].qty <= 0) cart.splice(idx, 1); renderCart(b); } return; }
-          const togBtn = e.target.closest(".toggle-pay-btn"); if (togBtn) { const all = getOrders(), idx = all.findIndex((o) => String(o.id) === String(togBtn.dataset.id)); if (idx > -1) { all[idx].paymentStatus = isOrderPaid(all[idx]) ? "UNPAID" : "PAID"; setOrdersLocal(all); pushBranchStateToCloud(); renderOrders(); renderTableBoxes(); renderPurchaserAmounts(); } return; }
-          const repBtn = e.target.closest(".reprint-order-btn"); if (repBtn) { const ord = getOrders().find((o) => String(o.id) === String(repBtn.dataset.id)); if (ord) printOrderSlip(ord); }
-        });
-      }
-      document.getElementById("famTableSelect").innerHTML = getTablesList().map((t) => `<option value="${t}">${t}</option>`).join("");
-      saveClientsLocal(); renderClientSelect(); renderCart("FAM"); renderCart("CASH"); renderCart("ONL"); bindEvents(); applyPortalAccess(); pullBranchStateFromCloud();
+
+      document.getElementById("famTableSelect").innerHTML = Array.from({ length: 15 }, (_, i) => `<option value="Table ${i + 1}">Table ${i + 1}</option>`).join("");
+      document.getElementById("famTableBoxes").innerHTML = Array.from({ length: 15 }, (_, i) => `<button type="button" class="table-box-btn" data-table="Table ${i + 1}"><span class="t-box-name">Table ${i + 1}</span></button>`).join("");
+      document.getElementById("clientSelect").innerHTML = clients.map((c) => `<option value="${c.id}" ${c.id === activeClientId ? "selected" : ""}>${c.name}</option>`).join("");
+
+      document.getElementById("portalSelect").addEventListener("change", (e) => { activePortal = e.target.value; applyPortalAccess(); });
+      document.getElementById("clientSelect").addEventListener("change", (e) => { activeClientId = e.target.value; applyPortalAccess(); pullBranchStateFromCloud(); });
+      document.getElementById("btnManualSync").addEventListener("click", pullBranchStateFromCloud);
+      document.getElementById("btnCopyCurrentLink").addEventListener("click", () => navigator.clipboard?.writeText(getCurrentPortalUrl()));
+      document.getElementById("btnToggleSideTables").addEventListener("click", () => document.getElementById("famTableBoxes").classList.toggle("hidden"));
+      document.getElementById("btnToggleOnlineLedger").addEventListener("click", () => document.getElementById("onlineSidebarLedgerPanel").classList.toggle("hidden"));
+      document.getElementById("btnFamPlaceOrder").addEventListener("click", () => placeOrder("FAM"));
+      document.getElementById("btnCashPlaceOrder").addEventListener("click", () => placeOrder("CASH"));
+      document.getElementById("btnOnlPlaceOrder").addEventListener("click", () => placeOrder("ONL"));
+      document.getElementById("btnFamClearCart").addEventListener("click", () => { famCart = []; renderCart("FAM"); });
+      document.getElementById("btnCashClearCart").addEventListener("click", () => { cashCart = []; renderCart("CASH"); });
+      document.getElementById("btnOnlClearCart").addEventListener("click", () => { onlCart = []; renderCart("ONL"); });
+      document.getElementById("btnSwitchShift").addEventListener("click", () => { setActiveShift(getActiveShift() === "NIGHT" ? "EVENING" : "NIGHT"); renderPurchaserPortal(); });
+      document.getElementById("purAllItemsFilter").addEventListener("input", renderPurchaserPortal);
+      document.getElementById("paymentFilterSelect").addEventListener("change", renderOrders);
+      ["hdrCustomCol1", "hdrCustomCol2", "hdrCustomCol3"].forEach((id, i) => {
+        document.getElementById(id).addEventListener("input", () => { const c = getCustomColsHdr(); c[i] = document.getElementById(id).value; setCustomColsHdr(c); renderCustomPurchaseSection(); });
+      });
+      document.getElementById("btnResetCustomHeaders").addEventListener("click", () => { setCustomColsHdr(["Chicken (kg / g)", "Custom Col 2", "Custom Col 3"]); renderCustomPurchaseSection(); });
+      document.getElementById("purCustomEntryForm").addEventListener("submit", (e) => {
+        e.preventDefault(); const arr = getCustomEntries();
+        arr.unshift({ date: getOpenDayDate(), c1: document.getElementById("valCustomCol1").value.trim(), c2: document.getElementById("valCustomCol2").value.trim(), c3: document.getElementById("valCustomCol3").value.trim(), total: Number(document.getElementById("valCustomTotal").value || 0) });
+        setCustomEntries(arr); ["valCustomCol1", "valCustomCol2", "valCustomCol3"].forEach((id) => { document.getElementById(id).value = ""; }); document.getElementById("valCustomTotal").value = "0"; renderCustomPurchaseSection();
+      });
+      document.getElementById("btnClearCustomEntries").addEventListener("click", () => { setCustomEntries([]); renderCustomPurchaseSection(); });
+      document.getElementById("btnCloseDayNow").addEventListener("click", () => {
+        const logs = readJson(dayClosingsKey(), []); logs.unshift({ date: getOpenDayDate(), orders: getOrders().length, total: getOrders().reduce((s, o) => s + Number(o.total || 0), 0) });
+        writeJson(dayClosingsKey(), logs); setOrdersLocal([]); pushBranchStateToCloud(); renderPurchaserPortal(); renderOrders(); updateTopCounters();
+      });
+      document.addEventListener("click", (e) => {
+        const delC = e.target.closest(".del-custom-entry-btn"); if (delC) { const arr = getCustomEntries(); arr.splice(Number(delC.dataset.idx), 1); setCustomEntries(arr); renderCustomPurchaseSection(); return; }
+        const cat = e.target.closest(".cat-btn"); if (cat) { activeCategory = cat.dataset.cat; renderTopCategories(); refreshAllMenus(); return; }
+        const tbl = e.target.closest(".table-box-btn"); if (tbl) { document.getElementById("famTableSelect").value = tbl.dataset.table; return; }
+        const add = e.target.closest(".add-item-btn"); if (add) { const item = DEFAULT_MENU_ITEMS.find((m) => String(m.id) === String(add.dataset.id)); if (!item) return; const b = add.dataset.bucket, cart = getCart(b), ex = cart.find((c) => String(c.id) === String(item.id)); if (ex) ex.qty++; else cart.push({ ...item, price: getEffectiveItemPrice(item, b), qty: 1 }); renderCart(b); return; }
+        const qty = e.target.closest(".qty-btn"); if (qty) { const b = qty.dataset.bucket, cart = getCart(b), idx = cart.findIndex((c) => String(c.id) === String(qty.dataset.id)); if (idx > -1) { cart[idx].qty += Number(qty.dataset.qty); if (cart[idx].qty <= 0) cart.splice(idx, 1); renderCart(b); } return; }
+        const tog = e.target.closest(".toggle-pay-btn"); if (tog) { const all = getOrders(), idx = all.findIndex((o) => String(o.id) === String(tog.dataset.id)); if (idx > -1) { all[idx].paymentStatus = isOrderPaid(all[idx]) ? "UNPAID" : "PAID"; setOrdersLocal(all); pushBranchStateToCloud(); renderOrders(); renderPurchaserPortal(); updateTopCounters(); } }
+      });
+
+      renderCart("FAM"); renderCart("CASH"); renderCart("ONL"); applyPortalAccess(); pullBranchStateFromCloud();
     })();
   </script>
 </body>
