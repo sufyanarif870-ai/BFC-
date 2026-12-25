@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#b91c1c" />
+  <title>BFC — Bholo Food Center POS</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --bg:#f4f6f9; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --brand:#dc2626; --brand-dark:#991b1b; --ok:#15803d; --ok-bg:#dcfce7; --warn:#b45309; --warn-bg:#fef3c7; --bad:#b91c1c; --bad-bg:#fee2e2; --sidebar-w:245px; --right-w:365px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.42; min-height:100vh; }
+    .app-shell { display:grid; grid-template-columns:var(--sidebar-w) 1fr; min-height:100vh; }
+    @media (max-width:900px) { .app-shell { grid-template-columns:1fr; } }
+    .left-sidebar { background:#fff; border-right:1px solid var(--line); padding:12px; display:flex; flex-direction:column; gap:10px; position:sticky; top:0; height:100vh; overflow-y:auto; z-index:25; }
+    @media (max-width:900px) { .left-sidebar { position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); } }
+    .side-brand { background:#111; color:#fff; border-radius:10px; padding:10px; display:flex; align-items:center; gap:10px; border:1px solid #facc15; }
+    .side-logo-badge { width:44px; height:44px; border-radius:8px; background:#000; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; }
+    .side-brand h1 { font-size:.96rem; font-weight:800; line-height:1.2; color:#facc15; }
+    .side-brand p { font-size:.68rem; opacity:.9; margin-top:2px; color:#fff; }
+    .side-block { display:flex; flex-direction:column; gap:6px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+    .side-title { font-size:.7rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; padding:0 4px; }
+    select, input, textarea, button { font-family:inherit; font-size:.86rem; }
+    select, input, textarea { border:1px solid var(--line); border-radius:8px; padding:7px 9px; background:#fff; color:#0f172a; width:100%; }
+    .side-select { font-weight:700; background:#f8fafc; }
+    button { border:none; border-radius:8px; padding:8px 11px; font-weight:600; cursor:pointer; }
+    button:active { transform:scale(.98); }
+    .btn-primary { background:var(--brand); color:#fff; } .btn-primary:hover { background:var(--brand-dark); }
+    .btn-ok { background:var(--ok); color:#fff; } .btn-warn { background:var(--warn); color:#fff; }
+    .btn-del { background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; }
+    .btn-soft { background:#f1f5f9; color:var(--ink); border:1px solid var(--line); }
+    .top-cat-bar { background:#fff; border:1px solid var(--line); border-radius:10px; padding:9px 12px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .top-cat-label { font-size:.72rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-right:4px; }
+    .cat-btn { text-align:center; padding:6px 11px; border-radius:8px; background:#f8fafc; color:var(--ink); border:1px solid var(--line); font-size:.79rem; font-weight:600; }
+    .cat-btn.active { background:var(--brand); color:#fff; border-color:var(--brand); font-weight:700; }
+    .table-boxes-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:7px; margin-bottom:12px; }
+    .table-box-btn { border:1.5px solid var(--line); background:#f8fafc; color:var(--ink); border-radius:9px; padding:8px 6px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:.78rem; }
+    .table-box-btn.active-table { border-color:var(--brand); background:#fef2f2; color:var(--brand-dark); box-shadow:0 0 0 1px var(--brand); }
+    .table-box-btn.has-unpaid { border-color:#f59e0b; background:#fffbeb; }
+    .t-box-name { font-weight:800; font-size:.82rem; } .t-box-sub { font-size:.68rem; color:var(--muted); font-weight:700; }
+    .append-mode-banner { background:#eff6ff; border:1.5px solid #3b82f6; color:#1e3a8a; border-radius:10px; padding:9px 12px; margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:.82rem; font-weight:700; }
+    .main-area { padding:12px 14px 56px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+    .register-top-strip { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .reg-metrics { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .reg-pill { background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:5px 10px; font-size:.78rem; }
+    .reg-actions { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .pos-workspace { display:grid; grid-template-columns:1fr var(--right-w); gap:12px; align-items:start; }
+    @media (max-width:1100px) { .pos-workspace { grid-template-columns:1fr; } }
+    .right-panel { position:sticky; top:12px; display:flex; flex-direction:column; gap:12px; }
+    @media (max-width:1100px) { .right-panel { position:static; } }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:10px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:13px; box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:12px; }
+    .card-head-flex { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+    .card h2 { font-size:1rem; margin-bottom:10px; } .card-head-flex h2,.card-head-flex h3 { margin-bottom:0; }
+    .card h3 { font-size:.86rem; margin-bottom:8px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
+    .portal-summary-strip { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); }
+    .mini-stat { background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+    .mini-stat .m-lbl { font-size:.72rem; color:var(--muted); font-weight:700; } .mini-stat .m-val { font-size:1rem; font-weight:800; margin-top:2px; }
+    .field-lbl { display:flex; flex-direction:column; gap:4px; font-size:.76rem; font-weight:700; color:var(--ink); }
+    .online-box { background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:11px; margin-bottom:12px; }
+    .online-daily-log-wrap { display:flex; flex-direction:column; gap:8px; }
+    .online-day-para { background:#f8fafc; border:1px solid var(--line); border-left:4px solid var(--brand); border-radius:9px; padding:9px 11px; font-size:.81rem; line-height:1.5; }
+    .online-day-para-head { font-weight:800; font-size:.78rem; color:var(--brand-dark); margin-bottom:3px; }
+    .online-loc-edit-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); }
+    .shift-banner { background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px; margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .pay-ledger-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin-bottom:10px; }
+    .pay-stat-box { border-radius:10px; padding:8px 10px; border:1px solid var(--line); background:#f8fafc; }
+    .pay-stat-box.paid-box { background:#f0fdf4; border-color:#86efac; } .pay-stat-box.unpaid-box { background:#fef2f2; border-color:#fca5a5; }
+    .pay-stat-box .p-lbl { font-size:.68rem; font-weight:800; color:var(--muted); text-transform:uppercase; }
+    .pay-stat-box .p-val { font-size:.98rem; font-weight:900; margin-top:2px; }
+    .pay-stat-box.paid-box .p-val { color:var(--ok); } .pay-stat-box.unpaid-box .p-val { color:var(--bad); }
+    .repeat-alert { margin-top:8px; padding:8px 10px; border-radius:8px; font-size:.78rem; font-weight:700; background:#dcfce7; color:#14532d; border:1px solid #86efac; }
+    .new-num-alert { margin-top:8px; padding:8px 10px; border-radius:8px; font-size:.78rem; font-weight:700; background:#e0f2fe; color:#0c4a6e; border:1px solid #7dd3fc; }
+    .menu-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(195px,1fr)); gap:9px; }
+    .item-card { border:1px solid var(--line); border-radius:10px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; background:#fff; }
+    .item-cat { font-size:.7rem; color:var(--brand); font-weight:700; } .item-name { font-size:.92rem; font-weight:700; } .item-price { font-size:.9rem; font-weight:800; }
+    .cart-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:.84rem; }
+    .qty-box { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+    .qty-btn { width:25px; height:25px; padding:0; border-radius:6px; background:#e2e8f0; color:var(--ink); font-weight:800; }
+    .rm-btn { padding:4px 8px; font-size:.74rem; border-radius:6px; }
+    .summary-line { display:flex; justify-content:space-between; font-size:.86rem; margin-top:7px; }
+    .summary-total { font-size:1.05rem; font-weight:800; padding-top:8px; border-top:2px solid var(--line); margin-top:8px; display:flex; justify-content:space-between; }
+    .order-card { border:1px solid var(--line); border-left:4px solid var(--brand); border-radius:9px; padding:8px; margin-bottom:8px; background:#fff; font-size:.78rem; }
+    .order-card.order-paid { border-left-color:var(--ok); background:#fcfffd; } .order-card.order-unpaid { border-left-color:var(--bad); background:#fffafa; }
+    .order-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; font-size:.78rem; margin-bottom:4px; }
+    .badge { display:inline-block; padding:2px 7px; border-radius:999px; font-size:.68rem; font-weight:700; }
+    .b-new { background:var(--warn-bg); color:var(--warn); } .b-done { background:var(--ok-bg); color:var(--ok); } .b-exp { background:var(--bad-bg); color:var(--bad); } .b-night { background:#e0e7ff; color:#3730a3; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; margin-bottom:14px; }
+    .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
+    .kpi.kpi-evening { background:#fffbeb; border-color:#fcd34d; } .kpi.kpi-night { background:#eef2ff; border-color:#a5b4fc; }
+    .kpi .lbl { font-size:.76rem; color:var(--muted); font-weight:700; } .kpi .val { font-size:1.2rem; font-weight:800; margin-top:4px; } .kpi .sub { font-size:.74rem; color:var(--muted); margin-top:2px; }
+    .table-wrap { width:100%; overflow-x:auto; border-radius:8px; border:1px solid var(--line); }
+    table { width:100%; border-collapse:collapse; font-size:.84rem; background:#fff; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    th { background:#f8fafc; font-weight:700; color:var(--muted); font-size:.78rem; }
+    .link-box { display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:#f8fafc; border:1px solid var(--line); padding:8px 10px; border-radius:8px; margin-bottom:8px; font-size:.8rem; }
+    .link-box code { flex:1; min-width:210px; word-break:break-all; font-weight:600; }
+    .lock-banner { background:var(--bad-bg); border:1px solid #fca5a5; color:var(--bad); padding:20px; border-radius:12px; text-align:center; }
+    .inline-num-edit { width:74px; padding:4px 6px; font-size:.8rem; font-weight:700; display:inline-block; }
+    .inline-station-edit { width:112px; padding:4px 6px; font-size:.78rem; font-weight:700; display:inline-block; }
+    .side-table-toggle { width:100%; display:flex; justify-content:space-between; align-items:center; background:#f8fafc; color:var(--ink); border:1px solid var(--line); font-weight:800; padding:8px 10px; border-radius:8px; }
+    .side-tables-panel { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; max-height:280px; overflow-y:auto; }
+    .side-ledger-panel { margin-top:6px; background:#f8fafc; border:1px solid var(--line); border-radius:9px; padding:8px; max-height:62vh; overflow-y:auto; }
+    .hidden { display:none !important; } #order-receipt { display:none; }
+    @media print {
+      @page { margin:0; }
+      html, body { width:100% !important; min-width:100% !important; height:auto !important; margin:0 !important; padding:0 !important; background:#fff !important; color:#000 !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+      body > *:not(#order-receipt) { display:none !important; }
+      #order-receipt { display:block !important; position:static !important; width:100% !important; max-width:100% !important; background:#fff !important; color:#000 !important; font-family:Arial,Helvetica,sans-serif; padding:4px 6px; }
+      .t-slip { width:100%; max-width:300px; min-width:240px; margin:0 auto; color:#000; font-size:13px; line-height:1.38; }
+      .t-slip-break { margin-top:14px; padding-top:12px; border-top:2px dashed #000; break-before:page; page-break-before:always; }
+      .t-center { text-align:center; } .t-brand-big { font-size:18px; font-weight:900; text-transform:uppercase; }
+      .t-logo-box { display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:4px; }
+      .t-addr { font-size:12px; margin-top:2px; }
+      .t-sub-title { font-size:15px; font-weight:800; margin:6px 0; padding:4px 0; border-top:1px dashed #000; border-bottom:1px dashed #000; }
+      .t-meta-grid { display:flex; justify-content:space-between; font-size:11.5px; gap:6px; margin-bottom:6px; }
+      .t-meta-right { text-align:right; white-space:nowrap; }
+      .t-table { width:100%; border-collapse:collapse; margin:4px 0; }
+      .t-table th { background:#e5e7eb !important; color:#000 !important; font-size:11.5px; font-weight:800; padding:4px 3px; border-top:1px solid #000; border-bottom:1px solid #000; }
+      .t-table td { padding:4px 3px; font-size:12px; border-bottom:1px dashed #666; }
+      .t-right { text-align:right; } .t-left { text-align:left; }
+      .t-totals-row { display:flex; justify-content:space-between; font-size:12px; font-weight:700; padding:4px 0; border-bottom:1px dashed #000; }
+      .t-amt-line { display:flex; justify-content:space-between; font-size:12.5px; padding:3px 0; }
+      .t-net-line { display:flex; justify-content:space-between; font-size:15px; font-weight:900; padding:5px 0; border-top:1px solid #000; border-bottom:1px solid #000; margin-top:3px; }
+      .t-pay-hdr { background:#e5e7eb !important; text-align:center; font-weight:800; font-size:12px; padding:4px; margin-top:6px; border-top:1px solid #000; border-bottom:1px solid #000; }
+      .t-pay-row { display:flex; justify-content:space-between; font-size:12px; padding:2px; }
+      .t-footer { text-align:center; font-size:11.5px; margin-top:8px; padding-top:6px; border-top:1px dashed #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="left-sidebar">
+      <div class="side-brand">
+        <div class="side-logo-badge"><strong style="color:#facc15;font-size:.95rem;">BFC</strong></div>
+        <div><h1 id="hdrTitle">BHOLO FOOD CENTER</h1><p id="hdrSub">J Area Korangi No 5, Karachi</p></div>
+      </div>
+      <div class="side-block" style="border-bottom:none;">
+        <span class="side-title">Portal & Branch</span>
+        <select id="portalSelect" class="side-select">
+          <option value="FAMILY">Family Setup Portal</option><option value="CASH">Cash Counter Portal</option>
+          <option value="ONLINE">Online Order Portal</option><option value="STOCK">Client Stock Ledger (Daily)</option>
+          <option value="PURCHASER">Client / Purchaser Portal</option><option value="SELLER">Seller Admin Portal</option>
+        </select>
+        <select id="clientSelect" class="side-select"></select>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-soft rm-btn" id="btnManualSync" style="flex:1;" type="button">Sync</button>
+          <button class="btn-soft rm-btn" id="btnQuickAddCustomer" style="flex:1;" type="button">+ Client</button>
+          <button class="btn-del rm-btn" id="btnQuickDelCustomer" type="button">Del</button>
+        </div>
+      </div>
+      <div id="sidebarTablesBlock" class="side-block" style="border-bottom:none;">
+        <button type="button" id="btnToggleSideTables" class="side-table-toggle"><span>Tables</span><span id="sideTablesArrow">▼</span></button>
+        <div id="famTableBoxes" class="side-tables-panel hidden"></div>
+      </div>
+      <div id="sidebarOnlineLedgerBlock" class="side-block hidden" style="border-bottom:none;">
+        <button type="button" id="btnToggleOnlineLedger" class="side-table-toggle"><span>Online Orders Ledger</span><span id="onlineLedgerArrow">▼</span></button>
+        <div id="onlineSidebarLedgerPanel" class="side-ledger-panel hidden"><div id="onlineSidebarLedgerMount"></div></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="register-top-strip">
+        <div class="reg-metrics">
+          <div class="reg-pill"><span>Branch:</span><strong id="statusBranchText">BHOLO FOOD CENTER</strong></div>
+          <div class="reg-pill"><span>Open Day:</span><strong id="statusBusinessDayText">2026-12-15</strong></div>
+          <div class="reg-pill"><span id="topLiveOrdersLabel">Orders:</span><strong id="topLiveOrdersCount">0</strong></div>
+          <div class="reg-pill"><span id="topLiveSaleLabel">Live Sale:</span><strong id="topLiveSaleVal">Rs. 0</strong></div>
+          <div class="reg-pill" id="statusSyncText">Sync: Connecting...</div>
+        </div>
+        <div class="reg-actions">
+          <span class="badge b-new" id="statusPortalText">FAMILY SETUP PORTAL</span>
+          <button class="btn-ok rm-btn" id="btnOpenRegister" type="button">Open Register</button>
+          <button class="btn-primary rm-btn hidden" id="btnTopDayClose" type="button">Close Register</button>
+        </div>
+      </div>
+
+      <div id="topCategoriesBar" class="top-cat-bar">
+        <span class="top-cat-label">Menu Categories:</span>
+        <div id="topCatList" style="display:flex;flex-wrap:wrap;gap:6px;flex:1;"></div>
+      </div>
+
+      <div id="appendModeBanner" class="append-mode-banner hidden">
+        <span id="appendModeText">Adding items to existing slip...</span>
+        <button type="button" class="btn-soft rm-btn" id="btnCancelAppendMode">Cancel (+ Add Item Mode)</button>
+      </div>
+
+      <section id="quickCustomerSection" class="card hidden">
+        <div class="card-head-flex"><h2>Add New Customer / Branch</h2><button class="btn-soft rm-btn" id="btnCloseQuickCustomer" type="button">Close</button></div>
+        <form id="quickAddCustomerForm" class="grid-3">
+          <label class="field-lbl">Name<input id="quickCustName" type="text" required /></label>
+          <label class="field-lbl">Plan<input id="quickCustPlan" type="text" value="Monthly Pro" required /></label>
+          <label class="field-lbl">Fee (Rs.)<input id="quickCustFee" type="number" value="6000" required /></label>
+          <label class="field-lbl">Expiry<input id="quickCustExpiry" type="date" required /></label>
+          <div style="display:flex;align-items:flex-end;"><button class="btn-primary" style="width:100%;" type="submit">+ Save Customer</button></div>
+        </form>
+      </section>
+
+      <div id="lockNotice" class="lock-banner hidden"><h3>Subscription Expired / Locked</h3><p id="lockReasonText" style="margin:6px 0 12px;"></p></div>
+
+      <section id="stockPortal" class="portal-view hidden">
+        <div class="card">
+          <div class="card-head-flex">
+            <div><h2>Client Daily Stock Ledger (<span id="stockOpenDayLbl">2026-12-15</span>)</h2></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-del" id="btnResetAllPrevPending">Reset Prev Pending</button>
+              <button type="button" class="btn-ok" id="btnStockDayClose">Day Close & Move Pending</button>
+            </div>
+          </div>
+          <form id="addStockInForm" class="grid-3" style="margin-bottom:12px;">
+            <label class="field-lbl">Material<select id="stockMatSelect"><option value="Zinger Burger Chicken (g)">Zinger Burger Chicken (g)</option><option value="Chicken Burger Chicken (g)">Chicken Burger Chicken (g)</option><option value="Sandwich Chicken (g)">Sandwich Chicken (g)</option><option value="Broast / Breast Chicken (g)">Broast / Breast Chicken (g)</option><option value="Boti / Plate Chicken (g)">Boti / Plate Chicken (g)</option><option value="Tikka Chicken (g)">Tikka Chicken (g)</option><option value="Karahi Chicken (g)">Karahi Chicken (g)</option><option value="Mayo (g)">Mayo (g)</option><option value="Mayo / Cream (g)">Mayo / Cream (g)</option><option value="Bun (pcs)">Bun (pcs)</option><option value="Chapati (pcs)">Chapati (pcs)</option><option value="Puri Paratha (pcs)">Puri Paratha (pcs)</option><option value="Oil / Ghee (g)">Oil / Ghee (g)</option><option value="Beef Patty (g)">Beef Patty (g)</option><option value="Cheese (qty)">Cheese (qty)</option><option value="Fries (g)">Fries (g)</option></select></label>
+            <label class="field-lbl">Qty Aaya<input id="stockInQtyInput" type="number" min="1" step="any" required /></label>
+            <label class="field-lbl">Note<input id="stockInNoteInput" type="text" /></label>
+            <div style="display:flex;align-items:flex-end;"><button type="submit" class="btn-primary" style="width:100%;">+ Add Maal</button></div>
+          </form>
+          <div class="table-wrap"><table><thead><tr><th>Material</th><th>Prev Pending</th><th>Aaj Aaya</th><th>Total</th><th>Use Hua</th><th>Pending</th><th>Action</th></tr></thead><tbody id="dailyStockSummaryBody"></tbody></table></div>
+        </div>
+        <div class="card"><div class="card-head-flex"><h3>Aaj Ki Stock Aamad</h3><button type="button" class="btn-del rm-btn" id="btnClearTodayStockIn">Clear</button></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Time</th><th>Material</th><th>Qty</th><th>Note</th><th>Del</th></tr></thead><tbody id="todayStockInBody"></tbody></table></div></div>
+        <div class="card"><div class="card-head-flex"><h3>Stock History</h3><button type="button" class="btn-del rm-btn" id="btnClearStockHistory">Clear</button></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Material</th><th>Opening</th><th>In</th><th>Out</th><th>Pending</th><th>Del</th></tr></thead><tbody id="stockHistoryBody"></tbody></table></div></div>
+      </section>
+
+      <section id="familyPortal" class="portal-view">
+        <div class="pos-workspace">
+          <div class="card">
+            <h2>Family Setup — Order Entry</h2>
+            <div class="grid-3" style="margin-bottom:12px;">
+              <label class="field-lbl">Operator / Waiter<input id="famWaiterInput" type="text" placeholder="Admin / Bilal" /></label>
+              <label class="field-lbl">Selected Table<select id="famTableSelect"></select></label>
+              <label class="field-lbl">Order Note<input id="famOrderNoteInput" type="text" /></label>
+            </div>
+            <div class="menu-grid" id="famMenuGrid"></div>
+          </div>
+          <div class="right-panel">
+            <div class="card">
+              <h2>Family Setup — Cart & Separate Prints</h2>
+              <div id="famCartItems"></div>
+              <div class="summary-line"><span>Setup / Table:</span><strong id="famCartMetaLbl">FAMILY • Table 1</strong></div>
+              <div class="summary-total"><span>Net Amount:</span><span id="famCartTotalLbl">Rs. 0</span></div>
+              <div class="grid-3" style="margin-top:8px;">
+                <label class="field-lbl">Payment Status<select id="famPaymentStatusSelect"><option value="UNPAID" selected>UNPAID</option><option value="PAID">PAID</option></select></label>
+                <label class="field-lbl">Cash Received<input id="famCashReceivedInput" type="number" min="0" /></label>
+              </div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;margin-top:10px;"><input type="checkbox" id="famAutoPrint" checked style="width:auto;" /> Auto Print Slips</label>
+              <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn-ok" id="btnFamPlaceOrder" style="flex:1;" type="button">Accept & Print</button>
+                <button class="btn-warn" id="btnFamPrintFastFood" type="button">Print FF</button>
+                <button class="btn-primary" id="btnFamPrintBbq" type="button">Print BBQ</button>
+                <button class="btn-soft" id="btnFamClearCart" type="button">Clear</button>
+              </div>
+              <p id="famOrderFeedback" style="margin-top:8px;font-size:.8rem;color:var(--ok);font-weight:700;"></p>
+              <div class="portal-summary-strip">
+                <div class="mini-stat"><div class="m-lbl">Family Orders</div><div class="m-val" id="famPortalOrdersCount">0</div></div>
+                <div class="mini-stat"><div class="m-lbl">Family Sale</div><div class="m-val" id="famPortalSaleVal">Rs. 0</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="cashPortal" class="portal-view hidden">
+        <div class="pos-workspace">
+          <div class="card">
+            <h2>Cash Counter — Takeaway Entry</h2>
+            <div class="grid-3" style="margin-bottom:12px;">
+              <label class="field-lbl">Customer / Token<input id="cashCustomerInput" type="text" /></label>
+              <label class="field-lbl">Cashier<input id="cashStaffInput" type="text" value="Admin" /></label>
+              <label class="field-lbl">Note<input id="cashOrderNoteInput" type="text" /></label>
+            </div>
+            <div class="menu-grid" id="cashMenuGrid"></div>
+          </div>
+          <div class="right-panel">
+            <div class="card">
+              <h2>Cash Counter — Cart</h2>
+              <div id="cashCartItems"></div>
+              <div class="summary-line"><span>Counter Info:</span><strong id="cashCartMetaLbl">TAKEAWAY</strong></div>
+              <div class="summary-total"><span>Net Amount:</span><span id="cashCartTotalLbl">Rs. 0</span></div>
+              <div class="grid-3" style="margin-top:8px;">
+                <label class="field-lbl">Payment Status<select id="cashPaymentStatusSelect"><option value="PAID" selected>PAID</option><option value="UNPAID">UNPAID</option></select></label>
+                <label class="field-lbl">Cash Received<input id="cashCashReceivedInput" type="number" min="0" /></label>
+              </div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;margin-top:10px;"><input type="checkbox" id="cashAutoPrint" checked style="width:auto;" /> Auto Print 3 Slips</label>
+              <div style="margin-top:10px;display:flex;gap:8px;"><button class="btn-ok" id="btnCashPlaceOrder" style="flex:1;" type="button">Accept & Print</button><button class="btn-soft" id="btnCashClearCart" type="button">Clear</button></div>
+              <p id="cashOrderFeedback" style="margin-top:8px;font-size:.8rem;color:var(--ok);font-weight:700;"></p>
+              <div class="portal-summary-strip"><div class="mini-stat"><div class="m-lbl">Cash Orders</div><div class="m-val" id="cashPortalOrdersCount">0</div></div><div class="mini-stat"><div class="m-lbl">Cash Sale</div><div class="m-val" id="cashPortalSaleVal">Rs. 0</div></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="onlinePortal" class="portal-view hidden">
+        <div class="pos-workspace">
+          <div>
+            <div class="card">
+              <h2>Online Order Desk</h2>
+              <div class="online-box">
+                <div class="card-head-flex" style="margin-bottom:6px;"><h3>Customer Phone & Location</h3><button type="button" class="btn-soft rm-btn" id="btnUseGpsLoc">Use GPS</button></div>
+                <div class="grid-3">
+                  <label class="field-lbl">Phone<input id="onlinePhoneInput" type="tel" /></label>
+                  <label class="field-lbl">Address<input id="onlineAddressInput" type="text" /></label>
+                  <label class="field-lbl">Delivery (Rs.)<input id="onlineDeliveryInput" type="number" min="0" value="0" /></label>
+                  <label class="field-lbl">Map Link<input id="onlineMapLinkInput" type="text" /></label>
+                  <label class="field-lbl">Operator<input id="onlWaiterInput" type="text" value="Admin" /></label>
+                  <label class="field-lbl">Note<input id="onlOrderNoteInput" type="text" /></label>
+                </div>
+                <div id="onlineLookupBanner" class="hidden"></div>
+              </div>
+              <div class="menu-grid" id="onlMenuGrid"></div>
+            </div>
+            <div class="card">
+              <div class="card-head-flex"><h3>Saved Online Numbers</h3><input id="onlinePortalSearch" type="text" style="max-width:260px;" /></div>
+              <div id="onlineDailyParagraphLog" class="online-daily-log-wrap"></div>
+              <div class="online-loc-edit-row">
+                <select id="onlineEditPhoneSelect" style="max-width:200px;"></select>
+                <input id="onlineEditAddrInput" type="text" style="flex:1;min-width:220px;" />
+                <button type="button" class="btn-ok rm-btn" id="btnSaveSelectedOnlineLoc">Save Location</button>
+                <a id="onlineEditMapLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-soft rm-btn hidden" style="text-decoration:none;">Open Map</a>
+              </div>
+            </div>
+          </div>
+          <div class="right-panel">
+            <div class="card">
+              <h2>Online Desk — Cart</h2>
+              <div id="onlCartItems"></div>
+              <div class="summary-line"><span>Details:</span><strong id="onlCartMetaLbl">ONLINE</strong></div>
+              <div class="summary-line"><span>Delivery:</span><strong id="onlCartDeliveryLbl">Rs. 0</strong></div>
+              <div class="summary-total"><span>Net Amount:</span><span id="onlCartTotalLbl">Rs. 0</span></div>
+              <div class="grid-3" style="margin-top:8px;">
+                <label class="field-lbl">Payment Status<select id="onlPaymentStatusSelect"><option value="UNPAID" selected>UNPAID</option><option value="PAID">PAID</option></select></label>
+                <label class="field-lbl">Cash Received<input id="onlCashReceivedInput" type="number" min="0" /></label>
+              </div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;margin-top:10px;"><input type="checkbox" id="onlAutoPrint" checked style="width:auto;" /> Auto Print 3 Slips</label>
+              <div style="margin-top:10px;display:flex;gap:8px;"><button class="btn-ok" id="btnOnlPlaceOrder" style="flex:1;" type="button">Accept & Print</button><button class="btn-soft" id="btnOnlClearCart" type="button">Clear</button></div>
+              <p id="onlOrderFeedback" style="margin-top:8px;font-size:.8rem;color:var(--ok);font-weight:700;"></p>
+              <div class="portal-summary-strip"><div class="mini-stat"><div class="m-lbl">Online Orders</div><div class="m-val" id="onlPortalOrdersCount">0</div></div><div class="mini-stat"><div class="m-lbl">Online Sale</div><div class="m-val" id="onlPortalSaleVal">Rs. 0</div></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sharedOrderPrintSection" class="portal-view hidden">
+        <div class="card" id="mainOrdersLedgerCard">
+          <div class="card-head-flex">
+            <div><h3 id="ordersQueueTitle">Live Payment Ledger</h3></div>
+            <select id="paymentFilterSelect" style="max-width:210px;"><option value="ALL">All</option><option value="UNPAID">UNPAID</option><option value="PAID">PAID</option></select>
+          </div>
+          <div class="pay-ledger-strip">
+            <div class="pay-stat-box paid-box"><div class="p-lbl">PAID</div><div class="p-val" id="ledgerPaidAmt">Rs. 0</div><div class="p-sub" id="ledgerPaidCount">0 Paid</div></div>
+            <div class="pay-stat-box unpaid-box"><div class="p-lbl">UNPAID</div><div class="p-val" id="ledgerUnpaidAmt">Rs. 0</div><div class="p-sub" id="ledgerUnpaidCount">0 Unpaid</div></div>
+          </div>
+          <div id="ordersList"></div>
+        </div>
+      </section>
+
+      <section id="purchaserPortal" class="portal-view hidden">
+        <div class="card"><h2>Manage Tables</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><input id="newTableNameInput" type="text" style="max-width:260px;" /><button type="button" class="btn-primary" id="btnAddNewTable">+ Add Table</button></div><div id="purTablesList" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
+        <div class="card">
+          <div class="card-head-flex"><h2>Menu & Recipe Editor</h2><button type="button" class="btn-soft rm-btn" id="btnResetDefaultMenu">Reset Default Menu</button></div>
+          <form id="purAddMenuForm" class="grid-3" style="margin-bottom:12px;">
+            <label class="field-lbl">Item Name<input id="purNewItemName" type="text" required /></label>
+            <label class="field-lbl">Category<select id="purNewItemCat"><option value="Zinger">Zinger</option><option value="Burger">Burger</option><option value="Sandwich">Sandwich</option><option value="Broast">Broast</option><option value="Roll">Roll</option><option value="BBQ">BBQ</option><option value="Fry">Fry</option><option value="Karahi">Karahi</option><option value="Rice">Rice</option><option value="Pizza">Pizza</option><option value="Fries">Fries</option><option value="Paratha">Paratha</option><option value="Deals">Deals</option></select></label>
+            <label class="field-lbl">Station<select id="purNewItemStation"><option value="FAST_FOOD">FAST FOOD</option><option value="BBQ">BBQ</option></select></label>
+            <label class="field-lbl">Price<input id="purNewItemPrice" type="number" min="1" required /></label>
+            <label class="field-lbl"><input id="purMeatLabelInput" type="text" value="Chicken / Meat (g)" /><input id="purNewItemChicken" type="number" min="0" step="any" value="0" /></label>
+            <label class="field-lbl">Cheese Qty<input id="purNewItemCheeseQty" type="number" min="0" value="0" /></label>
+            <label class="field-lbl"><input id="purCustomLabel1" type="text" placeholder="Custom 1" /><input id="purCustomVal1" type="number" min="0" step="any" /></label>
+            <label class="field-lbl"><input id="purCustomLabel2" type="text" placeholder="Custom 2" /><input id="purCustomVal2" type="number" min="0" step="any" /></label>
+            <label class="field-lbl"><input id="purCustomLabel3" type="text" placeholder="Custom 3" /><input id="purCustomVal3" type="number" min="0" step="any" /></label>
+            <label class="field-lbl"><input id="purCustomLabel4" type="text" placeholder="Custom 4" /><input id="purCustomVal4" type="number" min="0" step="any" /></label>
+            <div style="display:flex;align-items:flex-end;"><button class="btn-primary" style="width:100%;" type="submit">+ Add Item</button></div>
+          </form>
+          <div class="card-head-flex"><h3>Current Menu</h3><input id="purMenuSearch" type="text" style="max-width:260px;" /></div>
+          <div class="table-wrap"><table><thead><tr><th>Item</th><th>Cat</th><th>Station</th><th>Price</th><th>Meat</th><th>Cheese</th><th>C1</th><th>C2</th><th>C3</th><th>C4</th><th>Action</th></tr></thead><tbody id="purMenuManageBody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-head-flex"><h2>Open Day Sale (<span id="purOpenDayDateLbl">2026-12-15</span>)</h2><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn-ok" id="btnCloseDayNow">Day Close</button><button type="button" class="btn-del rm-btn" id="btnPurDeleteAllOrders">Delete All</button></div></div>
+          <div class="shift-banner"><div>Active Shift: <span class="badge b-new" id="purActiveShiftBadge">EVENING SHIFT</span></div><div style="display:flex;gap:8px;"><button type="button" class="btn-warn" id="btnSwitchShift">Switch Shift</button><select id="purShiftFilterSelect" style="width:auto;"><option value="ALL">All</option><option value="EVENING">Evening</option><option value="NIGHT">Night</option></select></div></div>
+          <div class="kpi-grid">
+            <div class="kpi kpi-evening"><div class="lbl">Evening</div><div class="val" id="purEveningSale">Rs. 0</div><div class="sub" id="purEveningOrdersSub">0</div></div>
+            <div class="kpi kpi-night"><div class="lbl">Night</div><div class="val" id="purNightSale">Rs. 0</div><div class="sub" id="purNightOrdersSub">0</div></div>
+            <div class="kpi"><div class="lbl">Total</div><div class="val" id="purTotalSale">Rs. 0</div><div class="sub" id="purTotalOrdersSub">0</div></div>
+            <div class="kpi"><div class="lbl">Paid / Unpaid</div><div class="val" id="purPaidSummaryVal">Rs. 0</div><div class="sub" id="purUnpaidSummarySub">0</div></div>
+            <div class="kpi"><div class="lbl">Family</div><div class="val" id="purFamilySale">Rs. 0</div><div class="sub" id="purFamilyOrdersSub">0</div></div>
+            <div class="kpi"><div class="lbl">Cash</div><div class="val" id="purCashSale">Rs. 0</div><div class="sub" id="purCashOrdersSub">0</div></div>
+            <div class="kpi"><div class="lbl">Online</div><div class="val" id="purOnlineSale">Rs. 0</div><div class="sub" id="purOnlineOrdersSub">0</div></div>
+            <div class="kpi"><div class="lbl">Fast Food</div><div class="val" id="purFastFoodItemsCount">0</div><div class="sub" id="purFastFoodSaleSub">0</div></div>
+            <div class="kpi"><div class="lbl">BBQ</div><div class="val" id="purBbqItemsCount">0</div><div class="sub" id="purBbqSaleSub">0</div></div>
+            <div class="kpi"><div class="lbl">Fry</div><div class="val" id="purFryItemsCount">0</div><div class="sub" id="purFrySaleSub">0</div></div>
+            <div class="kpi"><div class="lbl">Paratha</div><div class="val" id="purParathaItemsCount">0</div><div class="sub" id="purParathaSaleSub">0</div></div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Inv</th><th>Date</th><th>Shift</th><th>Time</th><th>Setup</th><th>Pay</th><th>Items</th><th>Amount</th><th>Action</th></tr></thead><tbody id="purchaserOrdersBody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-head-flex"><h2>Day Closing History</h2><div style="display:flex;gap:8px;"><input id="monthlyFilterInput" type="month" style="width:auto;" /><button type="button" class="btn-del rm-btn" id="btnClearClosingHistory">Clear</button></div></div>
+          <div class="kpi-grid"><div class="kpi"><div class="lbl">Days</div><div class="val" id="mthClosedDaysCount">0</div></div><div class="kpi"><div class="lbl">Sale</div><div class="val" id="mthClosedTotalSale">Rs. 0</div></div><div class="kpi"><div class="lbl">Orders</div><div class="val" id="mthClosedTotalOrders">0</div></div><div class="kpi"><div class="lbl">FF / BBQ</div><div class="val" id="mthClosedStationItems">0 / 0</div></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Date</th><th>Orders</th><th>Evening</th><th>Night</th><th>Family</th><th>Cash</th><th>Online</th><th>FF/BBQ</th><th>Total</th><th>Closed</th><th>Del</th></tr></thead><tbody id="monthlyDayClosingBody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-head-flex"><h2>Early Selling Summary</h2><button type="button" class="btn-soft rm-btn" id="btnRefreshEarlySelling">Refresh</button></div>
+          <div class="kpi-grid"><div class="kpi"><div class="lbl">Total</div><div class="val" id="earlyTotalSelling">Rs. 0</div></div><div class="kpi"><div class="lbl">Orders</div><div class="val" id="earlyTotalOrders">0</div></div><div class="kpi"><div class="lbl">Months</div><div class="val" id="earlyMonthsCount">0</div></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Month</th><th>Days</th><th>Orders</th><th>Total</th></tr></thead><tbody id="earlySellingBody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-head-flex"><h2>Grouped Quantities</h2><input id="purGroupedFilter" type="text" style="max-width:260px;" /></div>
+          <div class="table-wrap"><table><thead><tr><th>Group</th><th>Qty</th><th>Revenue</th></tr></thead><tbody id="purGroupedQtyBody"></tbody></table></div>
+        </div>
+        <div class="card"><h2>1. Fast Food Usage</h2><div class="table-wrap"><table><thead><tr><th>Material</th><th>Used</th></tr></thead><tbody id="purFastFoodUsageBody"></tbody></table></div></div>
+        <div class="card"><h2>2. BBQ Usage</h2><div class="table-wrap"><table><thead><tr><th>Material</th><th>Used</th></tr></thead><tbody id="purBbqUsageBody"></tbody></table></div></div>
+        <div class="card"><h2>3. Karahi Usage</h2><div class="table-wrap"><table><thead><tr><th>Material</th><th>Used</th></tr></thead><tbody id="purKarahiUsageBody"></tbody></table></div></div>
+        <div class="card"><h2>4. Fry Usage</h2><div class="table-wrap"><table><thead><tr><th>Material</th><th>Used</th></tr></thead><tbody id="purFryUsageBody"></tbody></table></div></div>
+        <div class="card"><h2>5. Merged Usage</h2><div class="table-wrap"><table><thead><tr><th>Material</th><th>Used</th></tr></thead><tbody id="purRecipeUsageBody"></tbody></table></div></div>
+      </section>
+
+      <section id="sellerPortal" class="portal-view hidden">
+        <div class="card">
+          <h2>All Direct Portal Links</h2>
+          <p id="linkClientNote" style="font-size:.82rem;color:var(--muted);margin-bottom:10px;"></p>
+          <div class="link-box"><strong>Family:</strong><code id="linkFamilyCode"></code><button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkFamilyCode">Copy</button><a id="linkFamilyOpen" href="#" class="btn-warn rm-btn" style="text-decoration:none;">Open</a></div>
+          <div class="link-box"><strong>Cash:</strong><code id="linkCashCode"></code><button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkCashCode">Copy</button><a id="linkCashOpen" href="#" class="btn-soft rm-btn" style="text-decoration:none;">Open</a></div>
+          <div class="link-box"><strong>Online:</strong><code id="linkOnlineCode"></code><button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkOnlineCode">Copy</button><a id="linkOnlineOpen" href="#" class="btn-primary rm-btn" style="text-decoration:none;">Open</a></div>
+          <div class="link-box"><strong>Stock:</strong><code id="linkStockCode"></code><button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkStockCode">Copy</button><a id="linkStockOpen" href="#" class="btn-ok rm-btn" style="text-decoration:none;">Open</a></div>
+          <div class="link-box"><strong>Purchaser:</strong><code id="linkPurchaserCode"></code><button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkPurchaserCode">Copy</button><a id="linkPurchaserOpen" href="#" class="btn-ok rm-btn" style="text-decoration:none;">Open</a></div>
+          <div class="link-box"><strong>Seller:</strong><code id="linkSellerCode"></code><button type="button" class="btn-soft rm-btn copy-link-btn" data-target="linkSellerCode">Copy</button><a id="linkSellerOpen" href="#" class="btn-soft rm-btn" style="text-decoration:none;">Open</a></div>
+        </div>
+        <div class="kpi-grid"><div class="kpi"><div class="lbl">Active</div><div class="val" id="kpiSellerActive">0</div></div><div class="kpi"><div class="lbl">MRR</div><div class="val" id="kpiSellerMrr">Rs. 0</div></div><div class="kpi"><div class="lbl">Locked</div><div class="val" id="kpiSellerLocked">0</div></div></div>
+        <div class="card"><h2>Add Client</h2><form id="addClientForm" class="grid-3"><label class="field-lbl">Name<input id="newClientName" type="text" required /></label><label class="field-lbl">Plan<input id="newClientPlan" type="text" value="Monthly Pro" required /></label><label class="field-lbl">Fee<input id="newClientFee" type="number" value="6000" required /></label><label class="field-lbl">Expiry<input id="newClientExpiry" type="date" required /></label><label class="field-lbl">Status<select id="newClientStatus"><option value="ACTIVE">ACTIVE</option><option value="LOCKED">LOCKED</option></select></label><div style="display:flex;align-items:flex-end;"><button class="btn-primary" style="width:100%;" type="submit">+ Add</button></div></form></div>
+        <div class="card"><div class="card-head-flex"><h3>Clients</h3><button type="button" class="btn-del" id="btnWipeActiveBranchData">Reset Branch</button></div><div class="table-wrap"><table><thead><tr><th>Client</th><th>URL</th><th>Plan</th><th>Fee</th><th>Expiry</th><th>Status</th><th>Control</th></tr></thead><tbody id="sellerClientsBody"></tbody></table></div></div>
+      </section>
+    </main>
+  </div>
+  <div id="order-receipt"></div>
+  <script>
+    (function () {
+      const CURRENT_SYSTEM_DATE = "2026-12-15";
+      window.BFC_SUPABASE_CONFIG = { url: "https://memsyipyiffydpcfatcw.supabase.co", anonKey: "sb_publishable_gpJLzQ-68cjbTIKN-G5mRA_lgLhccUs" };
+      const PORTAL_LABELS = { SELLER: "SELLER / OWNER PORTAL", PURCHASER: "CLIENT / PURCHASER PORTAL", ONLINE: "ONLINE ORDER PORTAL", STOCK: "CLIENT DAILY STOCK LEDGER", FAMILY: "FAMILY SETUP PORTAL", CASH: "CASH COUNTER PORTAL" };
+      const CATEGORIES_LIST = ["All", "Zinger", "Burger", "Sandwich", "Broast", "Roll", "BBQ", "Fry", "Karahi", "Rice", "Pizza", "Fries", "Paratha", "Deals"];
+      const CATEGORY_URDU_LABELS = { All: "سب", Zinger: "زنگر", Burger: "برگر", Sandwich: "سینڈوچ", Broast: "بروسٹ", Roll: "رول", BBQ: "باربی کیو", Fry: "فرائی", Karahi: "کڑاہی", Rice: "چاول", Pizza: "پیزا", Fries: "فرائز", Paratha: "پراٹھا", Deals: "ڈیلز" };
+      const FAMILY_PRICE_OVERRIDES = { 101:500, 102:540, 103:550, 104:540, 105:580, 107:560, 108:480, 109:540, 110:340, 112:580, 113:480, 114:540, 301:380, 302:480, 303:540, 304:580, 305:390, 306:440, 307:540, 308:580, 309:440, 310:480, 311:620, 501:450, 502:380, 503:580, 504:500, 505:480, 506:490, 507:540, 508:510, 509:540, 510:560, 511:540, 512:640, 513:500, 534:1920, 535:970, 514:500, 515:420, 516:540, 517:590, 518:540, 519:440, 520:570, 521:590, 522:760, 523:640, 524:580, 525:580, 526:520, 527:540, 528:620, 529:580, 530:420, 531:400, 532:440, 401:200, 402:240, 403:250, 404:230, 405:260, 406:230, 410:140, 411:240, 412:230, 413:260, 414:290, 415:210, 416:260, 417:270, 418:210, 419:280, 420:210, 421:250, 422:450, 423:320, 424:320, 425:320, 426:320, 201:500, 202:440, 203:600, 204:520, 205:540, 206:500, 207:540, 208:500, 209:540, 210:500, 211:580, 212:520, 213:450, 214:460, 215:480, 216:480, 217:420, 218:450, 219:460, 220:560, 221:620, 1001:440, 1002:460, 1003:480, 1004:480, 1005:400, 1006:340, 1007:260, 1008:270, 1009:270, 1010:280, 1011:300, 1012:300, 1013:170, 1014:70, 701:2220, 702:1220, 703:2420, 704:1320, 705:2220, 706:1220, 707:2220, 708:1220, 709:3420, 710:1820, 711:3620, 712:1820, 713:2420, 714:1320, 715:3220, 716:1720, 717:2620, 718:1320, 719:3620, 720:1920, 721:470, 722:370, 723:370, 726:500, 727:460, 728:420, 729:500, 730:540, 731:540, 732:450, 733:420, 734:440, 735:370, 736:500, 737:390, 738:300, 739:300, 604:170, 605:200, 606:280, 607:280, 608:440, 609:380, 610:540, 611:440, 612:580, 613:540, 614:640, 1016:70, 1017:70, 1101:90, 1102:110, 1103:170, 1104:150, 1105:100, 1201:140, 1202:240, 1203:670, 1204:270 };
+      const DEFAULT_MENU_ITEMS = [
+        { id:101, name:"Zinger Burger", cat:"Zinger", station:"FAST_FOOD", price:480, recipe:{"Zinger Burger Chicken (g)":120,"Mayo (g)":20,"Bun (pcs)":1} },
+        { id:102, name:"Cheese Burger", cat:"Zinger", station:"FAST_FOOD", price:520, recipe:{"Zinger Burger Chicken (g)":120,"Mayo (g)":20,"Cheese (qty)":1,"Bun (pcs)":1} },
+        { id:301, name:"Chicken Burger", cat:"Burger", station:"FAST_FOOD", price:360, recipe:{"Chicken Burger Chicken (g)":100,"Mayo (g)":15,"Bun (pcs)":1} },
+        { id:305, name:"Beef Burger", cat:"Burger", station:"FAST_FOOD", price:370, recipe:{"Beef Patty (g)":120,"Mayo (g)":15,"Bun (pcs)":1} },
+        { id:501, name:"Club Sandwich", cat:"Sandwich", station:"FAST_FOOD", price:430, recipe:{"Sandwich Chicken (g)":120,"Mayo (g)":25} },
+        { id:534, name:"Full Broast", cat:"Broast", station:"FAST_FOOD", price:1900, recipe:{"Broast / Breast Chicken (g)":1000,"Oil / Ghee (g)":80} },
+        { id:401, name:"Chicken Roll", cat:"Roll", station:"FAST_FOOD", price:180, recipe:{"Boti / Plate Chicken (g)":85,"Mayo (g)":15,"Bun (pcs)":1} },
+        { id:201, name:"Chicken Tikka (Chest)", cat:"BBQ", station:"BBQ", price:480, recipe:{"Tikka Chicken (g)":250,"Oil / Ghee (g)":20} },
+        { id:1001, name:"Chicken Fry", cat:"Fry", station:"FAST_FOOD", price:420, recipe:{"Boti / Plate Chicken (g)":250,"Oil / Ghee (g)":40} },
+        { id:701, name:"Chicken Karahi (Full)", cat:"Karahi", station:"BBQ", price:2200, recipe:{"Karahi Chicken (g)":1050,"Oil / Ghee (g)":150} },
+        { id:740, name:"Chicken Biryani (Pao)", cat:"Rice", station:"BBQ", price:150, recipe:{"Boti / Plate Chicken (g)":90,"Oil / Ghee (g)":20} },
+        { id:602, name:"Pizza (Regular)", cat:"Pizza", station:"FAST_FOOD", price:700, recipe:{"Boti / Plate Chicken (g)":140,"Mayo (g)":30,"Cheese (qty)":1} },
+        { id:604, name:"Regular Fries", cat:"Fries", station:"FAST_FOOD", price:150, recipe:{"Fries (g)":140} },
+        { id:1015, name:"Chapati", cat:"Paratha", station:"BBQ", price:20, recipe:{"Chapati (pcs)":1} },
+        { id:1, name:"Deal 1", cat:"Deals", station:"FAST_FOOD", price:630, recipe:{"Zinger Burger Chicken (g)":120,"Boti / Plate Chicken (g)":90,"Fries (g)":100} }
+      ];
+      const DEFAULT_CLIENTS = [
+        { id:"bfc-main", name:"BHOLO FOOD CENTER", plan:"Monthly Pro", fee:6000, expiry:"2027-02-05", status:"ACTIVE" },
+        { id:"bfc-korangi", name:"BFC Korangi", plan:"Monthly Standard", fee:5000, expiry:"2027-01-20", status:"ACTIVE" }
+      ];
+
+      function getEffectiveItemPrice(item, bucket) { return (bucket === "FAM" && item && Object.prototype.hasOwnProperty.call(FAMILY_PRICE_OVERRIDES, item.id)) ? Number(FAMILY_PRICE_OVERRIDES[item.id]) : Number((item && item.price) || 0); }
+      function normalizeIngredientKey(ing) { const k = String(ing || "").trim(); const low = k.toLowerCase(); if (low === "cheese (g)" || low === "cheese") return "Cheese (qty)"; return k; }
+      function sanitizeRecipeObj(r) { const out = {}; Object.entries(r || {}).forEach(([k, v]) => { const nk = normalizeIngredientKey(k); const n = Number(v || 0); if (nk && n > 0) out[nk] = (out[nk] || 0) + n; }); return out; }
+      function detectPortalFromUrl() { const q = String(new URLSearchParams(location.search).get("portal") || "").trim().toLowerCase(); if (["seller","owner","admin"].includes(q)) return "SELLER"; if (["purchaser","buyer","client"].includes(q)) return "PURCHASER"; if (["online","delivery"].includes(q)) return "ONLINE"; if (["stock","inventory","maal"].includes(q)) return "STOCK"; if (["cash","counter"].includes(q)) return "CASH"; return "FAMILY"; }
+      function hasExplicitPortalInUrl() { return Boolean(String(new URLSearchParams(location.search).get("portal") || "").trim()); }
+
+      let clients = JSON.parse(localStorage.getItem("bfc_3r_clients_v1") || "null") || DEFAULT_CLIENTS;
+      const cParam = String(new URLSearchParams(location.search).get("client") || "").trim().toLowerCase();
+      let activeClientId = (clients.find((c) => c.id.toLowerCase() === cParam) || {}).id || localStorage.getItem("bfc_3r_active_client_v1") || clients[0].id;
+      if (!clients.some((c) => c.id === activeClientId)) activeClientId = clients[0].id;
+      let activePortal = detectPortalFromUrl();
+      const lockedToUrlPortal = hasExplicitPortalInUrl() && activePortal !== "SELLER";
+      let activeCategory = "All", famCart = [], cashCart = [], onlCart = [], isApplyingRemote = false, supaClient = null;
+      const cfg = window.BFC_SUPABASE_CONFIG || {};
+      if (cfg.url && cfg.anonKey && window.supabase && typeof window.supabase.createClient === "function") { try { supaClient = window.supabase.createClient(cfg.url, cfg.anonKey); } catch (_) {} }
+
+      const getActiveClient = () => clients.find((c) => c.id === activeClientId) || clients[0];
+      const saveClientsLocal = () => { localStorage.setItem("bfc_3r_clients_v1", JSON.stringify(clients)); localStorage.setItem("bfc_3r_active_client_v1", activeClientId); };
+      const k = (p) => `bfc_3r_${p}_${getActiveClient().id}`;
+      const getOrders = () => JSON.parse(localStorage.getItem(k("orders")) || "[]");
+      const setOrdersLocal = (v) => localStorage.setItem(k("orders"), JSON.stringify(v));
+      const getOnlineCust = () => JSON.parse(localStorage.getItem(k("online_cust")) || "[]");
+      const setOnlineCustLocal = (v) => localStorage.setItem(k("online_cust"), JSON.stringify(v));
+      const getDayClosings = () => JSON.parse(localStorage.getItem(k("day_closings")) || "[]");
+      const setDayClosingsLocal = (v) => localStorage.setItem(k("day_closings"), JSON.stringify(v));
+      const getMenuItems = () => { const r = JSON.parse(localStorage.getItem(k("menu_v14")) || "null"); return (Array.isArray(r) && r.length ? r : DEFAULT_MENU_ITEMS).map((m) => ({ ...m, station: m.station === "BBQ" ? "BBQ" : "FAST_FOOD", recipe: sanitizeRecipeObj(m.recipe) })); };
+      const setMenuItemsLocal = (v) => localStorage.setItem(k("menu_v14"), JSON.stringify(v));
+      const getTablesList = () => { const s = JSON.parse(localStorage.getItem(k("tables")) || "null"); return Array.isArray(s) && s.length ? s : Array.from({ length: 15 }, (_, i) => "Table " + (i + 1)); };
+      const getOpenDayDate = () => localStorage.getItem(k("open_day_date")) || CURRENT_SYSTEM_DATE;
+      const getActiveShift = () => localStorage.getItem(k("active_shift")) === "NIGHT" ? "NIGHT" : "EVENING";
+      const isOrderPaid = (o) => String((o && o.paymentStatus) || "PAID").toUpperCase() === "PAID";
+      const normalizeOrderSetup = (o) => { const r = String((o && o.setup) || "").toUpperCase(); return ["ONLINE","CASH","FAMILY"].includes(r) ? r : "FAMILY"; };
+      const formatRs = (n) => "Rs. " + Number(n || 0).toLocaleString();
+      const isBlocked = (c) => c ? (c.status === "LOCKED" || c.status === "EXPIRED" || (c.expiry && c.expiry < CURRENT_SYSTEM_DATE)) : false;
+      const escapeHtml = (s) => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      function setSyncStatus(m) { const el = document.getElementById("statusSyncText"); if (el) el.textContent = m; }
+
+      function mergeOrdersById(localList, remoteList) {
+        const map = new Map();
+        (Array.isArray(localList) ? localList : []).forEach((o) => { if (o && o.id != null) map.set(String(o.id), o); });
+        (Array.isArray(remoteList) ? remoteList : []).forEach((o) => { if (o && o.id != null) map.set(String(o.id), o); });
+        return Array.from(map.values()).sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+      }
+
+      async function pushBranchStateToCloud() {
+        saveClientsLocal(); if (!supaClient || isApplyingRemote) return;
+        const b = getActiveClient();
+        try {
+          setSyncStatus("Sync: Saving...");
+          const { error } = await supaClient.from("pos_state").upsert({ branch_id: b.id, clients_json: clients, orders_json: getOrders(), online_cust_json: getOnlineCust(), day_closings_json: getDayClosings(), menu_json: getMenuItems(), updated_at: new Date().toISOString() }, { onConflict: "branch_id" });
+          if (error) throw error; setSyncStatus("Sync: Live");
+        } catch (_) { setSyncStatus("Sync: Local"); }
+      }
+
+      async function pullBranchStateFromCloud() {
+        if (!supaClient) { setSyncStatus("Sync: Local"); return; }
+        const branchId = getActiveClient().id;
+        try {
+          const { data, error } = await supaClient.from("pos_state").select("*").eq("branch_id", branchId).maybeSingle();
+          if (error) throw error;
+          if (data) {
+            isApplyingRemote = true;
+            if (Array.isArray(data.clients_json) && data.clients_json.length) { clients = data.clients_json; if (!clients.some((c) => c.id === activeClientId)) activeClientId = clients[0].id; saveClientsLocal(); }
+            if (Array.isArray(data.orders_json)) setOrdersLocal(mergeOrdersById(getOrders(), data.orders_json));
+            if (Array.isArray(data.online_cust_json)) setOnlineCustLocal(data.online_cust_json);
+            if (Array.isArray(data.day_closings_json)) setDayClosingsLocal(data.day_closings_json);
+            if (Array.isArray(data.menu_json) && data.menu_json.length) setMenuItemsLocal(data.menu_json);
+            isApplyingRemote = false; refreshAllMenus(); renderClientSelect(); applyPortalAccess();
+          } else { await pushBranchStateToCloud(); }
+          setSyncStatus("Sync: Live");
+        } catch (_) { isApplyingRemote = false; setSyncStatus("Sync: Local"); }
+      }
+
+      function subscribeRealtime() {
+        if (!supaClient) return;
+        const branchId = getActiveClient().id;
+        try {
+          supaClient.channel("pos-state-live-" + branchId)
+            .on("postgres_changes", { event: "*", schema: "public", table: "pos_state", filter: `branch_id=eq.${branchId}` }, () => { pullBranchStateFromCloud(); })
+            .subscribe();
+        } catch (_) {}
+      }
+
+      function buildSlip(order, mode, cls = "", copyLbl = "") {
+        const typeLbl = normalizeOrderSetup(order) === "CASH" ? "TAKEAWAY" : (normalizeOrderSetup(order) === "ONLINE" ? "ONLINE" : (order.tableName || "FAMILY"));
+        if (mode === "FAST_FOOD" || mode === "BBQ" || mode === "MERGE_PACKING") {
+          const list = mode === "MERGE_PACKING" ? (order.items || []) : (order.items || []).filter((i) => (i.station || "FAST_FOOD") === mode);
+          if (!list.length) return null;
+          return `<div class="t-slip ${cls}"><div class="t-center"><div class="t-brand-big">BHOLO FOOD CENTER</div><div class="t-sub-title">${mode}</div></div><div class="t-meta-grid"><div>Inv: <strong>${order.id}</strong> • ${typeLbl}</div><div class="t-meta-right">${order.time || ""}</div></div><table class="t-table"><thead><tr><th>Item</th><th class="t-right">Qty</th></tr></thead><tbody>${list.map((i) => `<tr><td>${escapeHtml(i.name)}</td><td class="t-right"><strong>${i.qty}</strong></td></tr>`).join("")}</tbody></table></div>`;
+        }
+        const total = Number(order.total || 0);
+        return `<div class="t-slip ${cls}"><div class="t-center"><div class="t-brand-big">BHOLO FOOD CENTER</div><div class="t-addr">J Area Korangi No 5, Karachi</div><div class="t-sub-title">Receipt ${copyLbl}</div></div><div class="t-meta-grid"><div>Inv: <strong>${order.id}</strong> • ${typeLbl}</div><div class="t-meta-right">${order.time || ""}</div></div><table class="t-table"><thead><tr><th>Item</th><th class="t-right">Qty</th><th class="t-right">Amt</th></tr></thead><tbody>${(order.items || []).map((i) => `<tr><td>${escapeHtml(i.name)}</td><td class="t-right">${i.qty}</td><td class="t-right">${Number(i.price || 0) * Number(i.qty || 1)}</td></tr>`).join("")}</tbody></table><div class="t-net-line"><span>Net Amount</span><span>${formatRs(total)}</span></div></div>`;
+      }
+
+      function printFamilySlips(order) {
+        const parts = [];
+        const ff = buildSlip(order, "FAST_FOOD", ""); if (ff) parts.push(ff);
+        const bbq = buildSlip(order, "BBQ", parts.length ? "t-slip-break" : ""); if (bbq) parts.push(bbq);
+        const full = buildSlip(order, "FULL", parts.length ? "t-slip-break" : ""); if (full) parts.push(full);
+        document.getElementById("order-receipt").innerHTML = parts.join(""); setTimeout(() => window.print(), 100);
+      }
+
+      function print3Slips(order) {
+        const parts = [buildSlip(order, "MERGE_PACKING", ""), buildSlip(order, "FULL", "t-slip-break", "Copy 1"), buildSlip(order, "FULL", "t-slip-break", "Copy 2")].filter(Boolean);
+        document.getElementById("order-receipt").innerHTML = parts.join(""); setTimeout(() => window.print(), 100);
+      }
+
+      function renderClientSelect() {
+        const sel = document.getElementById("clientSelect"); sel.innerHTML = "";
+        clients.forEach((c) => { const o = document.createElement("option"); o.value = c.id; o.textContent = c.name + (isBlocked(c) ? " [LOCKED]" : ""); if (c.id === activeClientId) o.selected = true; sel.appendChild(o); });
+      }
+
+      function initTables() {
+        const sel = document.getElementById("famTableSelect"), list = getTablesList();
+        sel.innerHTML = list.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+        renderTableBoxes();
+      }
+
+      function renderTableBoxes() {
+        const wrap = document.getElementById("famTableBoxes"); if (!wrap) return;
+        const cur = document.getElementById("famTableSelect").value;
+        wrap.innerHTML = getTablesList().map((t) => `<button type="button" class="table-box-btn ${t === cur ? "active-table" : ""}" data-table="${escapeHtml(t)}"><span class="t-box-name">${escapeHtml(t)}</span></button>`).join("");
+      }
+
+      function renderTopCategories() {
+        const wrap = document.getElementById("topCatList"); if (!wrap) return;
+        wrap.innerHTML = CATEGORIES_LIST.map((c) => `<button type="button" class="cat-btn ${c === activeCategory ? "active" : ""}" data-cat="${c}">${CATEGORY_URDU_LABELS[c]} (${c})</button>`).join("");
+      }
+
+      function renderMenuFor(gridId, bucket) {
+        const grid = document.getElementById(gridId); if (!grid) return;
+        const list = activeCategory === "All" ? getMenuItems() : getMenuItems().filter((m) => m.cat === activeCategory);
+        grid.innerHTML = list.map((item) => `<div class="item-card"><div><div class="item-cat">${item.cat} • ${item.station}</div><div class="item-name">${escapeHtml(item.name)}</div></div><div style="display:flex;justify-content:space-between;align-items:center;"><span class="item-price">${formatRs(getEffectiveItemPrice(item, bucket))}</span><button type="button" class="btn-primary add-item-btn" data-bucket="${bucket}" data-id="${item.id}">+ Add</button></div></div>`).join("");
+      }
+      function refreshAllMenus() { renderMenuFor("famMenuGrid", "FAM"); renderMenuFor("cashMenuGrid", "CASH"); renderMenuFor("onlMenuGrid", "ONL"); }
+
+      const getBucketCart = (b) => b === "ONL" ? onlCart : (b === "CASH" ? cashCart : famCart);
+      function renderCart(bucket) {
+        const target = getBucketCart(bucket), wrap = document.getElementById(bucket === "ONL" ? "onlCartItems" : (bucket === "CASH" ? "cashCartItems" : "famCartItems"));
+        const totalEl = document.getElementById(bucket === "ONL" ? "onlCartTotalLbl" : (bucket === "CASH" ? "cashCartTotalLbl" : "famCartTotalLbl"));
+        const del = bucket === "ONL" ? Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0)) : 0;
+        if (bucket === "ONL") document.getElementById("onlCartDeliveryLbl").textContent = formatRs(del);
+        if (!target.length) { wrap.innerHTML = '<p style="color:var(--muted);font-size:.84rem;">Cart khali hai.</p>'; totalEl.textContent = formatRs(del); return; }
+        let sub = 0;
+        wrap.innerHTML = target.map((c) => { const p = getEffectiveItemPrice(c, bucket); sub += p * c.qty; return `<div class="cart-row"><div><strong>${escapeHtml(c.name)}</strong><br/><span style="font-size:.75rem;color:var(--muted);">${formatRs(p)} x ${c.qty}</span></div><div class="qty-box"><button type="button" class="qty-btn" data-bucket="${bucket}" data-qty="-1" data-id="${c.id}">-</button><strong>${c.qty}</strong><button type="button" class="qty-btn" data-bucket="${bucket}" data-qty="1" data-id="${c.id}">+</button><button type="button" class="btn-soft rm-btn remove-cart-btn" data-bucket="${bucket}" data-id="${c.id}">Del</button></div></div>`; }).join("");
+        totalEl.textContent = formatRs(sub + del);
+      }
+
+      function placeOrderFrom(bucket) {
+        const cart = getBucketCart(bucket); if (!cart.length) return;
+        const del = bucket === "ONL" ? Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0)) : 0;
+        const total = cart.reduce((s, c) => s + getEffectiveItemPrice(c, bucket) * c.qty, 0) + del;
+        const setup = bucket === "ONL" ? "ONLINE" : (bucket === "CASH" ? "CASH" : "FAMILY");
+        const order = { id: Math.floor(100 + Math.random() * 900), setup, shift: getActiveShift(), businessDate: getOpenDayDate(), tableName: bucket === "FAM" ? document.getElementById("famTableSelect").value : "", items: cart.map((c) => ({ ...c, price: getEffectiveItemPrice(c, bucket) })), total, paymentStatus: "PAID", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+        const orders = getOrders(); orders.unshift(order); setOrdersLocal(orders); pushBranchStateToCloud();
+        if (bucket === "ONL") onlCart = []; else if (bucket === "CASH") cashCart = []; else famCart = [];
+        renderCart(bucket); renderOrders();
+        if (setup === "FAMILY") printFamilySlips(order); else print3Slips(order);
+      }
+
+      function renderOrders() {
+        const wrap = document.getElementById("ordersList"); if (!wrap) return;
+        const orders = getOrders();
+        let paid = 0, unpaid = 0, pCnt = 0, uCnt = 0;
+        orders.forEach((o) => { if (isOrderPaid(o)) { paid += Number(o.total || 0); pCnt++; } else { unpaid += Number(o.total || 0); uCnt++; } });
+        document.getElementById("ledgerPaidAmt").textContent = formatRs(paid); document.getElementById("ledgerPaidCount").textContent = `${pCnt} Paid`;
+        document.getElementById("ledgerUnpaidAmt").textContent = formatRs(unpaid); document.getElementById("ledgerUnpaidCount").textContent = `${uCnt} Unpaid`;
+        document.getElementById("topLiveOrdersCount").textContent = String(orders.length);
+        document.getElementById("topLiveSaleVal").textContent = formatRs(paid + unpaid);
+        wrap.innerHTML = orders.length ? orders.map((o) => `<div class="order-card ${isOrderPaid(o) ? "order-paid" : "order-unpaid"}"><div class="order-head"><strong>#${o.id} • ${o.setup}</strong><strong>${formatRs(o.total)}</strong></div><div style="color:var(--muted);">${(o.items || []).map((i) => `${escapeHtml(i.name)} x${i.qty}`).join(", ")}</div></div>`).join("") : '<p style="color:var(--muted);font-size:.84rem;">Koi order nahi hai.</p>';
+      }
+
+      function renderPortalLinks() {
+        const cid = getActiveClient().id, base = location.origin + location.pathname;
+        const map = { Family: `${base}?client=${cid}&portal=family`, Cash: `${base}?client=${cid}&portal=cash`, Online: `${base}?client=${cid}&portal=online`, Stock: `${base}?client=${cid}&portal=stock`, Purchaser: `${base}?client=${cid}&portal=purchaser`, Seller: `${base}?portal=seller` };
+        document.getElementById("linkClientNote").textContent = `Client: ${getActiveClient().name} (${cid})`;
+        Object.entries(map).forEach(([kName, url]) => { document.getElementById(`link${kName}Code`).textContent = url; document.getElementById(`link${kName}Open`).href = url; });
+      }
+
+      function renderSellerAdmin() {
+        document.getElementById("kpiSellerActive").textContent = String(clients.filter((c) => !isBlocked(c)).length);
+        document.getElementById("kpiSellerLocked").textContent = String(clients.filter((c) => isBlocked(c)).length);
+        document.getElementById("kpiSellerMrr").textContent = formatRs(clients.filter((c) => !isBlocked(c)).reduce((s, c) => s + Number(c.fee || 0), 0));
+        document.getElementById("sellerClientsBody").innerHTML = clients.map((c) => `<tr><td><strong>${escapeHtml(c.name)}</strong></td><td><code>${c.id}</code></td><td>${escapeHtml(c.plan)}</td><td>${formatRs(c.fee)}</td><td>${c.expiry}</td><td><span class="badge ${isBlocked(c) ? "b-exp" : "b-done"}">${isBlocked(c) ? "LOCKED" : "ACTIVE"}</span></td><td><button type="button" class="btn-soft rm-btn select-client-btn" data-id="${c.id}">Select</button></td></tr>`).join("");
+      }
+
+      function applyPortalAccess() {
+        const client = getActiveClient(), blocked = isBlocked(client), isSeller = activePortal === "SELLER";
+        document.getElementById("portalSelect").value = activePortal;
+        const hideSwitchers = lockedToUrlPortal || !isSeller;
+        document.getElementById("portalSelect").classList.toggle("hidden", hideSwitchers);
+        document.getElementById("clientSelect").classList.toggle("hidden", hideSwitchers);
+        document.getElementById("btnQuickAddCustomer").classList.toggle("hidden", !isSeller);
+        document.getElementById("btnQuickDelCustomer").classList.toggle("hidden", !isSeller);
+        document.getElementById("hdrTitle").textContent = client.name;
+        document.getElementById("statusBranchText").textContent = `${client.name} (${blocked ? "LOCKED" : "ACTIVE"})`;
+        document.getElementById("statusPortalText").textContent = PORTAL_LABELS[activePortal] || activePortal;
+        document.getElementById("statusBusinessDayText").textContent = getOpenDayDate();
+        const ids = { FAMILY:"familyPortal", CASH:"cashPortal", ONLINE:"onlinePortal", STOCK:"stockPortal", PURCHASER:"purchaserPortal", SELLER:"sellerPortal" };
+        document.querySelectorAll(".portal-view").forEach((s) => s.classList.toggle("hidden", !(s.id === ids[activePortal] || (s.id === "sharedOrderPrintSection" && ["FAMILY","CASH","ONLINE"].includes(activePortal)))));
+        document.getElementById("topCategoriesBar").classList.toggle("hidden", !["FAMILY","CASH","ONLINE"].includes(activePortal));
+        document.getElementById("sidebarTablesBlock").classList.toggle("hidden", activePortal !== "FAMILY");
+        if (activePortal === "SELLER") { renderPortalLinks(); renderSellerAdmin(); }
+        renderOrders();
+      }
+
+      function bindEvents() {
+        document.getElementById("portalSelect").addEventListener("change", (e) => { activePortal = e.target.value; applyPortalAccess(); });
+        document.getElementById("clientSelect").addEventListener("change", (e) => { activeClientId = e.target.value; saveClientsLocal(); initTables(); applyPortalAccess(); pullBranchStateFromCloud(); subscribeRealtime(); });
+        document.getElementById("btnManualSync").addEventListener("click", pullBranchStateFromCloud);
+        document.getElementById("btnToggleSideTables").addEventListener("click", () => document.getElementById("famTableBoxes").classList.toggle("hidden"));
+        document.getElementById("topCatList").addEventListener("click", (e) => { const b = e.target.closest(".cat-btn"); if (b) { activeCategory = b.dataset.cat; renderTopCategories(); refreshAllMenus(); } });
+        document.body.addEventListener("click", (e) => {
+          const add = e.target.closest(".add-item-btn");
+          if (add) {
+            const item = getMenuItems().find((m) => String(m.id) === String(add.dataset.id)); if (!item) return;
+            const cart = getBucketCart(add.dataset.bucket), ex = cart.find((c) => String(c.id) === String(item.id));
+            if (ex) ex.qty++; else cart.push({ ...item, qty: 1 });
+            renderCart(add.dataset.bucket); return;
+          }
+          const q = e.target.closest(".qty-btn");
+          if (q) { const cart = getBucketCart(q.dataset.bucket), idx = cart.findIndex((c) => String(c.id) === String(q.dataset.id)); if (idx > -1) { cart[idx].qty += Number(q.dataset.qty); if (cart[idx].qty <= 0) cart.splice(idx, 1); renderCart(q.dataset.bucket); } return; }
+          const rm = e.target.closest(".remove-cart-btn");
+          if (rm) { const b = rm.dataset.bucket; if (b === "ONL") onlCart = onlCart.filter((c) => String(c.id) !== String(rm.dataset.id)); else if (b === "CASH") cashCart = cashCart.filter((c) => String(c.id) !== String(rm.dataset.id)); else famCart = famCart.filter((c) => String(c.id) !== String(rm.dataset.id)); renderCart(b); return; }
+          const sel = e.target.closest(".select-client-btn");
+          if (sel) { activeClientId = sel.dataset.id; saveClientsLocal(); initTables(); applyPortalAccess(); pullBranchStateFromCloud(); }
+          const copy = e.target.closest(".copy-link-btn");
+          if (copy) { navigator.clipboard && navigator.clipboard.writeText(document.getElementById(copy.dataset.target).textContent); copy.textContent = "Copied"; setTimeout(() => (copy.textContent = "Copy"), 1000); }
+        });
+        document.getElementById("btnFamPlaceOrder").addEventListener("click", () => placeOrderFrom("FAM"));
+        document.getElementById("btnCashPlaceOrder").addEventListener("click", () => placeOrderFrom("CASH"));
+        document.getElementById("btnOnlPlaceOrder").addEventListener("click", () => placeOrderFrom("ONL"));
+        document.getElementById("btnFamClearCart").addEventListener("click", () => { famCart = []; renderCart("FAM"); });
+        document.getElementById("btnCashClearCart").addEventListener("click", () => { cashCart = []; renderCart("CASH"); });
+        document.getElementById("btnOnlClearCart").addEventListener("click", () => { onlCart = []; renderCart("ONL"); });
+      }
+
+      saveClientsLocal(); initTables(); renderClientSelect(); renderTopCategories(); refreshAllMenus();
+      renderCart("FAM"); renderCart("CASH"); renderCart("ONL"); bindEvents(); applyPortalAccess();
+      pullBranchStateFromCloud(); subscribeRealtime();
+    })();
+  </script>
+</body>
+</html>
