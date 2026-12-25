@@ -862,7 +862,7 @@
             <div>
               <h2>Client Daily Stock Ledger — Aaya, Use Hua & Pending (<span id="stockOpenDayLbl">2026-12-15</span>)</h2>
               <p style="font-size:0.8rem; color:var(--muted);">
-                Pichle din ka pending maal aaj ke <strong>Opening Carry-Forward</strong> mein auto add ho jata hai. Cheese <strong>qty (pcs)</strong> mein aur Bun / Puri Paratha / Chapati alag count hote hain.
+                Pichle din ka pending maal aaj ke <strong>Opening Carry-Forward</strong> mein auto add ho jata hai.
               </p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1940,40 +1940,306 @@
         return out;
       }
 
+      const FULL_URDU_MENU_MAP = {
+        "Zinger Burger": "زنگر برگر",
+        "Cheese Burger": "چیز برگر",
+        "Double Cheeseburger": "ڈبل چیز برگر",
+        "1000 Burger": "1000 برگر",
+        "Pizza Burger": "پیزا برگر",
+        "Double Tager Burger": "ڈبل ٹیگر برگر",
+        "Chicken Steak Burger": "چکن اسٹیک برگر",
+        "Chatkas Burger": "چٹکاس برگر",
+        "Chakhas Cheese Burger": "چکھاس چیز برگر",
+        "Junior Burger": "جونیئر برگر",
+        "Crispy Sandwich": "کرسپی سینڈوچ",
+        "Crispy Club Sandwich": "کرسپی کلب سینڈوچ",
+        "Malai Tikka Sub Burger": "ملائی تکہ سب برگر",
+        "BBQ Sub Tikka Burger": "باربی کیو سب تکہ برگر",
+        "Chicken Fajita Burger": "چکن فجیتا برگر",
+        "Zinger Lava Burger": "زنگر لاوا برگر",
+        "Zinger Pizza Burger": "زنگر پیزا برگر",
+
+        "Chicken Burger": "چکن برگر",
+        "Cheese Burger (Chicken)": "چیز برگر (چکن)",
+        "Double Tager Burger (Chicken)": "ڈبل ٹیگر برگر (چکن)",
+        "Double Tager Cheese Burger": "ڈبل ٹیگر چیز برگر",
+        "Beef Burger": "بیف برگر",
+        "Beef Cheese Burger": "بیف چیز برگر",
+        "Beef Double Decker Burger": "بیف ڈبل ڈیکر برگر",
+        "Beef Double Decker Cheese Burger": "بیف ڈبل ڈیکر چیز برگر",
+        "Beef Classic Burger": "بیف کلاسک برگر",
+        "Beef Classic Cheese Burger": "بیف کلاسک چیز برگر",
+        "91 Signature Burger": "91 سگنیچر برگر",
+
+        "Club Sandwich": "کلب سینڈوچ",
+        "Chicken Sandwich": "چکن سینڈوچ",
+        "Chicken Calzone": "چکن کالزون",
+        "Club Sandwich Cheese": "کلب سینڈوچ چیز",
+        "Crispy Sandwich (Cat)": "کرسپی سینڈوچ",
+        "BBQ Club Sandwich": "باربی کیو کلب سینڈوچ",
+        "BBQ Club Sandwich Cheese": "باربی کیو کلب سینڈوچ چیز",
+        "Malai Sandwich": "ملائی سینڈوچ",
+        "Malai Club Sandwich": "ملائی کلب سینڈوچ",
+        "Malai Club Cheese Sandwich": "ملائی کلب چیز سینڈوچ",
+        "Crispy Club Sandwich (Cat)": "کرسپی کلب سینڈوچ",
+        "Special Pizza Sandwich": "اسپیشل پیزا سینڈوچ",
+        "Creamy Sandwich": "کریمی سینڈوچ",
+
+        "Full Broast": "فل بروسٹ",
+        "Half Broast": "ہاف بروسٹ",
+        "Quarter Broast (Chest)": "کوارٹر بروسٹ (چیسٹ)",
+        "Quarter Broast (Leg)": "کوارٹر بروسٹ (لیگ)",
+        "Mayo Garlic Broast (Chest)": "مایو گارلک بروسٹ (چیسٹ)",
+        "Mayo Garlic Broast (Leg)": "مایو گارلک بروسٹ (لیگ)",
+        "Masala Quarter (Chest)": "مصالحہ کوارٹر (چیسٹ)",
+        "Masala Quarter (Leg)": "مصالحہ کوارٹر (لیگ)",
+        "Mayo Masala Quarter (Chest)": "مایو مصالحہ کوارٹر (چیسٹ)",
+        "Mayo Masala Quarter (Leg)": "مایو مصالحہ کوارٹر (لیگ)",
+        "Lava Broast": "لاوا بروسٹ",
+        "Pizza Broast": "پیزا بروسٹ",
+        "Crispy Drum Stick (4 Pcs)": "کرسپی ڈرم اسٹک (4 پیس)",
+        "Masala Drum Stick (4 Pcs)": "مصالحہ ڈرم اسٹک (4 پیس)",
+        "Crispy Winger (4 Pcs)": "کرسپی ونگر (4 پیس)",
+        "Masala Winger (4 Pcs)": "مصالحہ ونگر (4 پیس)",
+        "Mayo Masala Winger & Drum Stick (4 Pcs)": "مایو مصالحہ ونگر و ڈرم اسٹک (4 پیس)",
+        "Mayo Masala Winger (4 Pcs)": "مایو مصالحہ ونگر (4 پیس)",
+        "Chicken Nuggets (4 Pcs)": "چکن نگٹس (4 پیس)",
+        "Danta Meat (8 Pcs)": "ڈانٹا میٹ (8 پیس)",
+        "Chicken Popcorn (8 Pcs)": "چکن پاپ کارن (8 پیس)",
+        "Crispy Drum Stick (1 Pc)": "کرسپی ڈرم اسٹک (1 پیس)",
+
+        "Chicken Roll": "چکن رول",
+        "Chicken Mayo Roll": "چکن مایو رول",
+        "Chicken Cheese Roll": "چکن چیز رول",
+        "Malai Roll": "ملائی رول",
+        "Beef Roll": "بیف رول",
+        "Beef Seekh Kabab Mayo Roll": "بیف سیخ کباب مایو رول",
+        "Shami Kabab Roll": "شامی کباب رول",
+        "Chicken Bihari Roll": "چکن بہاری رول",
+        "Chicken Juicy Roll": "چکن جوسی رول",
+        "Chicken Malai Mayo Roll": "چکن ملائی مایو رول",
+        "Chicken Malai Cheese Roll": "چکن ملائی چیز رول",
+        "Beef Boti Roll": "بیف بوٹی رول",
+        "Beef Bihari Roll": "بیف بہاری رول",
+        "Beef Cheese Roll": "بیف چیز رول",
+        "Beef Kabab Roll": "بیف کباب رول",
+        "Beef Seekh Kabab Cheese Roll": "بیف سیخ کباب چیز رول",
+        "Reshmi Kabab Roll": "ریشمی کباب رول",
+        "Reshmi Kabab Mayo Roll": "ریشمی کباب مایو رول",
+        "Twister Roll": "ٹوسٹر رول",
+        "Chicken Fajita Roll": "چکن فجیتا رول",
+        "Chicken Creamy Roll": "چکن کریمی رول",
+        "Chicken Sriracha Roll": "چکن سریراچا رول",
+        "Chicken Mexican Roll": "چکن میکسیکن رول",
+        "Shawarma Roll": "شوارما رول",
+        "Crispy Zinger Roll": "کرسپی زنگر رول",
+        "Crispy Zinger Cheese Roll": "کرسپی زنگر چیز رول",
+        "Beef Mayo Roll": "بیف مایو رول",
+
+        "Chicken Tikka (Chest)": "چکن تکہ (چیسٹ)",
+        "Chicken Tikka (Leg)": "چکن تکہ (لیگ)",
+        "Tawa Chicken Tikka (Chest)": "توا چکن تکہ (چیسٹ)",
+        "Tawa Chicken Tikka (Leg)": "توا چکن تکہ (لیگ)",
+        "Bihari Tikka (Chest)": "بہاری تکہ (چیسٹ)",
+        "Bihari Tikka (Leg)": "بہاری تکہ (لیگ)",
+        "Malai Tikka (Chest)": "ملائی تکہ (چیسٹ)",
+        "Malai Tikka (Leg)": "ملائی تکہ (لیگ)",
+        "Green Tikka (Chest)": "گرین تکہ (چیسٹ)",
+        "Green Tikka (Leg)": "گرین تکہ (لیگ)",
+        "Balochi Tikka (Chest)": "بلوچی تکہ (چیسٹ)",
+        "Balochi Tikka (Leg)": "بلوچی تکہ (لیگ)",
+        "Chicken Boti Plate": "چکن بوٹی پلیٹ",
+        "Beef Boti Plate": "بیف بوٹی پلیٹ",
+        "Malai Boti Plate": "ملائی بوٹی پلیٹ",
+        "Beef Bihari Boti Plate": "بیف بہاری بوٹی پلیٹ",
+        "Beef Seekh Kabab": "بیف سیخ کباب",
+        "Beef Gola Kabab": "بیف گولا کباب",
+        "Reshmi Kabab": "ریشمی کباب",
+        "Turkish Kabab": "ترکش کباب",
+        "Angara Kabab": "انگارا کباب",
+        "BBQ Platter Large": "باربی کیو پلیٹر لارج",
+        "Special Chapli Kabab (250g)": "اسپیشل چپلی کباب (250 گرام)",
+        "Special Chapli Kabab (125g)": "اسپیشل چپلی کباب (125 گرام)",
+        "Special Chapli Kabab (Regular)": "اسپیشل چپلی کباب (ریگولر)",
+
+        "Chicken Fry": "چکن فرائی",
+        "Lemon Fry": "لیمن فرائی",
+        "Chicken White Fry": "چکن وائٹ فرائی",
+        "Maghaz Fry": "مغز فرائی",
+        "Qeema Fry": "قیمہ فرائی",
+        "Kaleji Fry": "کلیجی فرائی",
+        "Daal Chana Fry": "دال چنا فرائی",
+        "Daal Maash Fry": "دال ماش فرائی",
+        "Anda Ghotala": "انڈا گھوٹالا",
+        "Shami Kabab Ghotala": "شامی کباب گھوٹالا",
+        "Daal Chana Ghotala": "دال چنا گھوٹالا",
+        "Daal Maash Ghotala": "دال ماش گھوٹالا",
+        "Chana": "چنا",
+        "Shami Kabab": "شامی کباب",
+
+        "Chicken Karahi (Full)": "چکن کڑاہی (فل)",
+        "Chicken Karahi (Half)": "چکن کڑاہی (ہاف)",
+        "Chicken White Karahi (Full)": "چکن وائٹ کڑاہی (فل)",
+        "Chicken White Karahi (Half)": "چکن وائٹ کڑاہی (ہاف)",
+        "Balochi Karahi (Full)": "بلوچی کڑاہی (فل)",
+        "Balochi Karahi (Half)": "بلوچی کڑاہی (ہاف)",
+        "Charsi Karahi (Full)": "چرسی کڑاہی (فل)",
+        "Charsi Karahi (Half)": "چرسی کڑاہی (ہاف)",
+        "Mutton Shahi Karahi (Full)": "مٹن شاہی کڑاہی (فل)",
+        "Mutton Shahi Karahi (Half)": "مٹن شاہی کڑاہی (ہاف)",
+        "Mutton Shahi White Karahi (Full)": "مٹن شاہی وائٹ کڑاہی (فل)",
+        "Mutton Shahi White Karahi (Half)": "مٹن شاہی وائٹ کڑاہی (ہاف)",
+        "Beef Shahi Karahi (Full)": "بیف شاہی کڑاہی (فل)",
+        "Beef Shahi Karahi (Half)": "بیف شاہی کڑاہی (ہاف)",
+        "Balochi Chanp (Full)": "بلوچی چانپ (فل)",
+        "Balochi Chanp (Half)": "بلوچی چانپ (ہاف)",
+        "Chicken Boneless Handi (Full)": "چکن بون لیس ہانڈی (فل)",
+        "Chicken Boneless Handi (Half)": "چکن بون لیس ہانڈی (ہاف)",
+        "Mutton Handi (Full)": "مٹن ہانڈی (فل)",
+        "Mutton Handi (Half)": "مٹن ہانڈی (ہاف)",
+        "Karahi Qeema": "کڑاہی قیمہ",
+        "Dal Makhni Chana": "دال مکھنی چنا",
+        "Dal Mash Makhni": "دال ماش مکھنی",
+
+        "Sada Rice (Pao)": "سادہ چاول (پاؤ)",
+        "Chicken Biryani (Pao)": "چکن بریانی (پاؤ)",
+        "Beef Pulao (Pao)": "بیف پلاؤ (پاؤ)",
+        "Chicken Biryani (Derh Pao)": "چکن بریانی (ڈیڑھ پاؤ)",
+        "Beef Pulao (Derh Pao)": "بیف پلاؤ (ڈیڑھ پاؤ)",
+        "Chicken Biryani (Adha Kilo)": "چکن بریانی (آدھا کلو)",
+        "Beef Pulao (Adha Kilo)": "بیف پلاؤ (آدھا کلو)",
+        "Chicken Biryani (1 Kilo)": "چکن بریانی (1 کلو)",
+        "Beef Pulao (1 Kilo)": "بیف پلاؤ (1 کلو)",
+        "Chinese Platter": "چائنیز پلیٹر",
+        "BBQ Shashlik With Rice": "باربی کیو شاشلک ود رائس",
+        "Chicken Shashlik With Rice": "چکن شاشلک ود رائس",
+        "White Chicken Shashlik With Rice": "وائٹ چکن شاشلک ود رائس",
+        "Chicken Manchurian With Rice": "چکن منچورین ود رائس",
+        "Chicken Chilli Dry With Rice": "چکن چلی ڈرائی ود رائس",
+        "Beef Chilli With Rice": "بیف چلی ود رائس",
+        "Jalfrezi With Rice": "جلفریزی ود رائس",
+        "Chicken Chowmein": "چکن چاؤمین",
+        "Beef Chowmein": "بیف چاؤمین",
+        "Vegetable Chowmein": "ویجیٹیبل چاؤمین",
+        "Singapuri Rice": "سنگاپوری رائس",
+        "BBQ Masala Rice": "باربی کیو مصالحہ رائس",
+        "Chicken Fried Rice": "چکن فرائیڈ رائس",
+        "Egg Fried Rice": "ایگ فرائیڈ رائس",
+
+        "Pizza (Large)": "پیزا (لارج)",
+        "Pizza (Regular)": "پیزا (ریگولر)",
+        "Pizza (Small)": "پیزا (سمال)",
+        "Chicken Pasta (Regular)": "چکن پاستا (ریگولر)",
+        "Creamy Garlic Pasta (Large)": "کریمی گارلک پاستا (لارج)",
+        "Crown Crust (Large)": "کراؤن کرسٹ (لارج)",
+        "Cheese Crust (Large)": "چیز کرسٹ (لارج)",
+        "Kabab Crust (Large)": "کباب کرسٹ (لارج)",
+        "Cheese Topping (Large)": "چیز ٹاپنگ (لارج)",
+        "Cheese Topping (Reg / Small)": "چیز ٹاپنگ (ریگولر / سمال)",
+        "Meat Topping (Large)": "میٹ ٹاپنگ (لارج)",
+        "Meat Topping (Reg / Small)": "میٹ ٹاپنگ (ریگولر / سمال)",
+        "Dip Sauce": "ڈپ ساس",
+
+        "Regular Fries": "ریگولر فرائز",
+        "Masala Fries": "مصالحہ فرائز",
+        "Mayo Fries": "مایو فرائز",
+        "Mayo Masala Fries": "مایو مصالحہ فرائز",
+        "Loaded Fries": "لوڈڈ فرائز",
+        "Pizza Fries (Regular)": "پیزا فرائز (ریگولر)",
+        "Pizza Fries (Large)": "پیزا فرائز (لارج)",
+        "Chicken Pizza Fries Mexican (Regular)": "چکن پیزا فرائز میکسیکن (ریگولر)",
+        "Chicken Pizza Fries Mexican (Large)": "چکن پیزا فرائز میکسیکن (لارج)",
+        "Lava Pizza Fries (Regular)": "لاوا پیزا فرائز (ریگولر)",
+        "Lava Pizza Fries (Large)": "لاوا پیزا فرائز (لارج)",
+
+        "Chapati": "چپاتی",
+        "Paratha": "پراٹھا",
+        "Puri Paratha": "پوری پراٹھا",
+        "Regular Cold Drink": "ریگولر کولڈ ڈرنک",
+        "300 ML Cold Drink": "300 ملی کولڈ ڈرنک",
+        "500 ML Cold Drink": "500 ملی کولڈ ڈرنک",
+        "1 Liter Cold Drink": "1 لیٹر کولڈ ڈرنک",
+        "1.5 Liter Cold Drink": "1.5 لیٹر کولڈ ڈرنک",
+        "Jumbo Cold Drink": "جمبو کولڈ ڈرنک",
+        "Salad": "سلاد",
+        "Raita": "رائتہ",
+        "Doodh Patti Chai (Small)": "دودھ پتی چائے (سمال)",
+        "Doodh Patti Chai (Large)": "دودھ پتی چائے (لارج)",
+        "Special Badami Chai": "اسپیشل بادامی چائے",
+        "Kashmiri Chai": "کشمیری چائے",
+        "Green Tea": "گرین ٹی",
+        "Ice Cream Single Scoop": "آئس کریم سنگل اسکوپ",
+        "Ice Cream Double Scoop": "آئس کریم ڈبل اسکوپ",
+        "Ice Cream Family Pack (6 Scoop)": "آئس کریم فیملی پیک (6 اسکوپ)",
+        "Special Lab-e-Shireen (1 Cup)": "اسپیشل لب شیریں (1 کپ)",
+
+        "Single Chapli Kabab Platter": "سنگل چپلی کباب پلیٹر",
+        "Winter Special Deal": "ونٹر اسپیشل ڈیل",
+        "Mini Platter": "منی پلیٹر",
+        "Platter 1": "پلیٹر 1",
+        "Platter 2": "پلیٹر 2",
+        "Platter 3": "پلیٹر 3",
+        "Platter 4": "پلیٹر 4"
+      };
+
+      const URDU_WORD_REPLACEMENTS = [
+        [/\bdeal\b/gi, "ڈیل"],
+        [/\bplatter\b/gi, "پلیٹر"],
+        [/\bzinger\b/gi, "زنگر"],
+        [/\bburger\b/gi, "برگر"],
+        [/\bsandwich\b/gi, "سینڈوچ"],
+        [/\bbroast\b/gi, "بروسٹ"],
+        [/\broll\b/gi, "رول"],
+        [/\btikka\b/gi, "تکہ"],
+        [/\bkabab\b/gi, "کباب"],
+        [/\bboti\b/gi, "بوٹی"],
+        [/\bkarahi\b/gi, "کڑاہی"],
+        [/\bhandi\b/gi, "ہانڈی"],
+        [/\bbiryani\b/gi, "بریانی"],
+        [/\bpulao\b/gi, "پلاؤ"],
+        [/\brice\b/gi, "چاول"],
+        [/\bpizza\b/gi, "پیزا"],
+        [/\bpasta\b/gi, "پاستا"],
+        [/\bfries\b/gi, "فرائز"],
+        [/\bfry\b/gi, "فرائی"],
+        [/\bparatha\b/gi, "پراٹھا"],
+        [/\bchapati\b/gi, "چپاتی"],
+        [/\bchicken\b/gi, "چکن"],
+        [/\bbeef\b/gi, "بیف"],
+        [/\bmutton\b/gi, "مٹن"],
+        [/\bcheese\b/gi, "چیز"],
+        [/\bmayo\b/gi, "مایو"],
+        [/\bmalai\b/gi, "ملائی"],
+        [/\bbihari\b/gi, "بہاری"],
+        [/\bbalochi\b/gi, "بلوچی"],
+        [/\bmasala\b/gi, "مصالحہ"],
+        [/\bcrispy\b/gi, "کرسپی"],
+        [/\bspecial\b/gi, "اسپیشل"],
+        [/\bdouble\b/gi, "ڈبل"],
+        [/\bfull\b/gi, "فل"],
+        [/\bhalf\b/gi, "ہاف"],
+        [/\bquarter\b/gi, "کوارٹر"],
+        [/\blarge\b/gi, "لارج"],
+        [/\bregular\b/gi, "ریگولر"],
+        [/\bsmall\b/gi, "سمال"],
+        [/\bcold drink\b/gi, "کولڈ ڈرنک"],
+        [/\bchai\b/gi, "چائے"],
+        [/\bice cream\b/gi, "آئس کریم"]
+      ];
+
       function getUrduMenuDisplayName(item) {
-        const name = String(item.name || "");
-        if (item.cat === "Deals" || /^Deal\s*\d+/i.test(name)) {
-          const m = name.match(/Deal\s*0*(\d+)/i);
-          if (m) return `ڈیل ${m[1]}`;
-        }
-        const urduMap = {
-          "Zinger Burger": "زنگر برگر", "Cheese Burger": "چیز برگر", "Double Cheeseburger": "ڈبل چیز برگر",
-          "1000 Burger": "1000 برگر", "Pizza Burger": "پیزا برگر", "Chicken Burger": "چکن برگر",
-          "Beef Burger": "بیف برگر", "Club Sandwich": "کلب سینڈوچ", "Chicken Sandwich": "چکن سینڈوچ",
-          "BBQ Club Sandwich": "باربی کیو کلب سینڈوچ", "Full Broast": "فل بروسٹ", "Half Broast": "ہاف بروسٹ",
-          "Quarter Broast (Chest)": "کوارٹر بروسٹ (چیسٹ)", "Quarter Broast (Leg)": "کوارٹر بروسٹ (لیگ)",
-          "Chicken Roll": "چکن رول", "Chicken Mayo Roll": "چکن مایو رول", "Chicken Cheese Roll": "چکن چیز رول",
-          "Malai Roll": "ملائی رول", "Beef Roll": "بیف رول", "Chicken Tikka (Chest)": "چکن تکہ (چیسٹ)",
-          "Chicken Tikka (Leg)": "چکن تکہ (لیگ)", "Tawa Chicken Tikka (Chest)": "توا چکن تکہ (چیسٹ)",
-          "Tawa Chicken Tikka (Leg)": "توا چکن تکہ (لیگ)", "Bihari Tikka (Chest)": "بہاری تکہ (چیسٹ)",
-          "Bihari Tikka (Leg)": "بہاری تکہ (لیگ)", "Malai Tikka (Chest)": "ملائی تکہ (چیسٹ)",
-          "Malai Tikka (Leg)": "ملائی تکہ (لیگ)", "Green Tikka (Chest)": "گرین تکہ (چیسٹ)",
-          "Green Tikka (Leg)": "گرین تکہ (لیگ)", "Balochi Tikka (Chest)": "بلوچی تکہ (چیسٹ)",
-          "Balochi Tikka (Leg)": "بلوچی تکہ (لیگ)", "Chicken Boti Plate": "چکن بوٹی پلیٹ",
-          "Beef Boti Plate": "بیف بوٹی پلیٹ", "Malai Boti Plate": "ملائی بوٹی پلیٹ",
-          "Beef Seekh Kabab": "بیف سیخ کباب", "Beef Gola Kabab": "بیف گولا کباب",
-          "Reshmi Kabab": "ریشمی کباب", "Turkish Kabab": "ترکش کباب", "Angara Kabab": "انگارا کباب",
-          "Chicken Fry": "چکن فرائی", "Chapati": "چپاتی", "Paratha": "پراٹھا", "Puri Paratha": "پوری پراٹھا",
-          "Regular Fries": "ریگولر فرائز", "Masala Fries": "مصالحہ فرائز", "Loaded Fries": "لوڈڈ فرائز",
-          "Crispy Zinger Roll": "کرسپی زنگر رول", "Crispy Zinger Cheese Roll": "کرسپی زنگر چیز رول",
-          "Beef Mayo Roll": "بیف مایو رول", "Malai Tikka Sub Burger": "ملائی تکہ سب برگر",
-          "BBQ Sub Tikka Burger": "باربی کیو سب تکہ برگر", "Chicken Fajita Burger": "چکن فجیتا برگر",
-          "Zinger Lava Burger": "زنگر لاوا برگر", "Zinger Pizza Burger": "زنگر پیزا برگر",
-          "Single Chapli Kabab Platter": "سنگل چپلی کباب پلیٹر", "Winter Special Deal": "ونٹر اسپیشل ڈیل",
-          "Mini Platter": "منی پلیٹر", "Platter 1": "پلیٹر 1", "Platter 2": "پلیٹر 2",
-          "Platter 3": "پلیٹر 3", "Platter 4": "پلیٹر 4"
-        };
-        return urduMap[name] || name;
+        const name = String((item && item.name) || "").trim();
+        if (!name) return "";
+        if (FULL_URDU_MENU_MAP[name]) return FULL_URDU_MENU_MAP[name];
+
+        const dealMatch = name.match(/^Deal\s*0*(\d+)$/i);
+        if (dealMatch) return `ڈیل ${dealMatch[1]}`;
+
+        let translated = name;
+        URDU_WORD_REPLACEMENTS.forEach(([rx, ur]) => {
+          translated = translated.replace(rx, ur);
+        });
+        return translated;
       }
 
       function isFryCategory(catName) { return normalizeCategoryName(catName) === "Fry"; }
@@ -2296,15 +2562,12 @@
           return true;
         }
 
-        safeRemote.forEach((o) => {
-          if (allowOrder(o)) map.set(String(o.id), o);
-        });
+        safeRemote.forEach((o) => { if (allowOrder(o)) map.set(String(o.id), o); });
         safeLocal.forEach((o) => {
           if (!allowOrder(o)) return;
           const key = String(o.id);
-          if (!map.has(key)) {
-            map.set(key, o);
-          } else {
+          if (!map.has(key)) map.set(key, o);
+          else {
             const prev = map.get(key);
             const prevTs = Number(prev.updatedAt || prev.createdAt || 0);
             const curTs = Number(o.updatedAt || o.createdAt || 0);
@@ -2317,12 +2580,8 @@
 
       function mergeByKey(localList, remoteList, keyField) {
         const map = new Map();
-        (Array.isArray(remoteList) ? remoteList : []).forEach((item) => {
-          if (item && item[keyField] != null) map.set(String(item[keyField]), item);
-        });
-        (Array.isArray(localList) ? localList : []).forEach((item) => {
-          if (item && item[keyField] != null) map.set(String(item[keyField]), item);
-        });
+        (Array.isArray(remoteList) ? remoteList : []).forEach((item) => { if (item && item[keyField] != null) map.set(String(item[keyField]), item); });
+        (Array.isArray(localList) ? localList : []).forEach((item) => { if (item && item[keyField] != null) map.set(String(item[keyField]), item); });
         return Array.from(map.values());
       }
 
@@ -2360,45 +2619,22 @@
       async function pushBranchStateToCloud(forceReplace = false) {
         saveClientsLocal();
         if (!supaClient || isApplyingRemote) return;
-        if (isPushingCloud) {
-          setTimeout(() => pushBranchStateToCloud(forceReplace), 600);
-          return;
-        }
+        if (isPushingCloud) { setTimeout(() => pushBranchStateToCloud(forceReplace), 600); return; }
         const branch = getActiveClient();
         isPushingCloud = true;
         try {
           setSyncStatus("Sync: Saving...");
-          let ordersToSave = getOrders();
-          let onlineCustToSave = getOnlineCust();
-          let closingsToSave = getDayClosings();
-
+          let ordersToSave = getOrders(), onlineCustToSave = getOnlineCust(), closingsToSave = getDayClosings();
           if (!forceReplace) {
-            const { data: remoteRow } = await supaClient
-              .from("pos_state")
-              .select("orders_json, online_cust_json, day_closings_json")
-              .eq("branch_id", branch.id)
-              .maybeSingle();
-
+            const { data: remoteRow } = await supaClient.from("pos_state").select("orders_json, online_cust_json, day_closings_json").eq("branch_id", branch.id).maybeSingle();
             if (remoteRow) {
               ordersToSave = mergeOrdersById(ordersToSave, remoteRow.orders_json);
               onlineCustToSave = mergeByKey(onlineCustToSave, remoteRow.online_cust_json, "phone");
               closingsToSave = mergeByKey(closingsToSave, remoteRow.day_closings_json, "date");
-
-              setOrdersLocal(ordersToSave);
-              setOnlineCustLocal(onlineCustToSave);
-              setDayClosingsLocal(closingsToSave);
+              setOrdersLocal(ordersToSave); setOnlineCustLocal(onlineCustToSave); setDayClosingsLocal(closingsToSave);
             }
           }
-
-          const payload = {
-            branch_id: branch.id,
-            clients_json: clients,
-            orders_json: ordersToSave,
-            online_cust_json: onlineCustToSave,
-            day_closings_json: closingsToSave,
-            menu_json: getMenuItems(),
-            updated_at: new Date().toISOString()
-          };
+          const payload = { branch_id: branch.id, clients_json: clients, orders_json: ordersToSave, online_cust_json: onlineCustToSave, day_closings_json: closingsToSave, menu_json: getMenuItems(), updated_at: new Date().toISOString() };
           const { error } = await supaClient.from("pos_state").upsert(payload, { onConflict: "branch_id" });
           if (error) throw error;
           setSyncStatus("Sync: Live");
@@ -2423,25 +2659,12 @@
               if (!clients.some((c) => c.id === activeClientId)) activeClientId = clients[0].id;
               saveClientsLocal();
             }
-            if (Array.isArray(data.orders_json)) {
-              setOrdersLocal(mergeOrdersById(getOrders(), data.orders_json));
-            }
-            if (Array.isArray(data.online_cust_json)) {
-              setOnlineCustLocal(mergeByKey(getOnlineCust(), data.online_cust_json, "phone"));
-            }
-            if (Array.isArray(data.day_closings_json)) {
-              setDayClosingsLocal(mergeByKey(getDayClosings(), data.day_closings_json, "date"));
-            }
-            if (Array.isArray(data.menu_json) && data.menu_json.length) {
-              setMenuItemsLocal(data.menu_json);
-            }
+            if (Array.isArray(data.orders_json)) setOrdersLocal(mergeOrdersById(getOrders(), data.orders_json));
+            if (Array.isArray(data.online_cust_json)) setOnlineCustLocal(mergeByKey(getOnlineCust(), data.online_cust_json, "phone"));
+            if (Array.isArray(data.day_closings_json)) setDayClosingsLocal(mergeByKey(getDayClosings(), data.day_closings_json, "date"));
+            if (Array.isArray(data.menu_json) && data.menu_json.length) setMenuItemsLocal(data.menu_json);
             isApplyingRemote = false;
-
-            refreshAllMenus();
-            renderClientSelect();
-            renderOrders();
-            renderTableBoxes();
-            renderCounterSetupSummary();
+            refreshAllMenus(); renderClientSelect(); renderOrders(); renderTableBoxes(); renderCounterSetupSummary();
             if (activePortal === "PURCHASER") renderPurchaserAmounts();
             if (activePortal === "STOCK") renderStockPortal();
             if (activePortal === "ONLINE") renderOnlineCustomersPortal();
@@ -2459,29 +2682,14 @@
       function subscribeRealtime() {
         if (!supaClient) return;
         try {
-          if (liveChannel) {
-            supaClient.removeChannel(liveChannel);
-            liveChannel = null;
-          }
+          if (liveChannel) { supaClient.removeChannel(liveChannel); liveChannel = null; }
           const branchId = getActiveClient().id;
-          liveChannel = supaClient
-            .channel("pos-state-live-" + branchId)
-            .on(
-              "postgres_changes",
-              { event: "*", schema: "public", table: "pos_state", filter: `branch_id=eq.${branchId}` },
-              () => { pullBranchStateFromCloud(); }
-            )
-            .subscribe((status) => {
-              if (status === "SUBSCRIBED") setSyncStatus("Sync: Live");
-            });
+          liveChannel = supaClient.channel("pos-state-live-" + branchId)
+            .on("postgres_changes", { event: "*", schema: "public", table: "pos_state", filter: `branch_id=eq.${branchId}` }, () => { pullBranchStateFromCloud(); })
+            .subscribe((status) => { if (status === "SUBSCRIBED") setSyncStatus("Sync: Live"); });
         } catch (_) {}
-
         if (livePollTimer) clearInterval(livePollTimer);
-        livePollTimer = setInterval(() => {
-          if (!document.hidden && navigator.onLine) {
-            pullBranchStateFromCloud();
-          }
-        }, 4000);
+        livePollTimer = setInterval(() => { if (!document.hidden && navigator.onLine) pullBranchStateFromCloud(); }, 4000);
       }
 
       function todayIso() { return getOpenDayDate(); }
@@ -2548,12 +2756,12 @@
       function renderPurchaserMenuManager() {
         const body = document.getElementById("purMenuManageBody"); if (!body) return;
         const q = String(document.getElementById("purMenuSearch").value || "").trim().toLowerCase();
-        const list = getMenuItems().filter((m) => !q || m.name.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q));
+        const list = getMenuItems().filter((m) => !q || m.name.toLowerCase().includes(q) || getUrduMenuDisplayName(m).toLowerCase().includes(q) || m.cat.toLowerCase().includes(q));
         if (!list.length) { body.innerHTML = '<tr><td colspan="11" style="color:var(--muted);">Koi menu item nahi mila.</td></tr>'; return; }
         body.innerHTML = list.map((m) => {
           const rec = sanitizeRecipeObj(m.recipe), meat = getPrimaryMeatGrams(rec), cheeseQty = Number(rec["Cheese (qty)"] || 0), isBbq = m.station === "BBQ", customs = getCustomRecipeEntries(rec);
           const customCells = customs.map((c, idx) => `<td><input type="text" class="inline-station-edit edit-custom-lbl-${idx}" value="${escapeHtmlText(c.label)}" placeholder="Name" style="width:92px;" /> <input type="number" min="0" step="any" class="inline-num-edit edit-custom-val-${idx}" value="${c.val}" placeholder="Qty" style="width:62px;" /></td>`).join("");
-          return `<tr data-menu-id="${m.id}"><td><strong>${escapeHtmlText(m.name)}</strong></td><td>${escapeHtmlText(m.cat)}</td><td><select class="inline-station-edit edit-item-station"><option value="FAST_FOOD" ${!isBbq ? "selected" : ""}>FAST FOOD</option><option value="BBQ" ${isBbq ? "selected" : ""}>BBQ</option></select></td><td><input type="number" min="1" class="inline-num-edit edit-item-price" value="${Number(m.price || 0)}" /></td><td><input type="text" class="inline-station-edit edit-meat-lbl" value="${escapeHtmlText(meat.key)}" style="width:120px;" /> <input type="number" min="0" step="any" class="inline-num-edit edit-item-meat" value="${meat.val}" style="width:62px;" /></td><td><input type="number" min="0" step="1" class="inline-num-edit edit-item-cheese" value="${cheeseQty}" /></td>${customCells}<td><button type="button" class="btn-ok rm-btn save-menu-edit-btn" data-id="${m.id}">Save</button> <button type="button" class="btn-del rm-btn del-menu-item-btn" data-id="${m.id}">Delete</button></td></tr>`;
+          return `<tr data-menu-id="${m.id}"><td><strong>${escapeHtmlText(getUrduMenuDisplayName(m))}</strong></td><td>${escapeHtmlText(CATEGORY_URDU_LABELS[m.cat] || m.cat)}</td><td><select class="inline-station-edit edit-item-station"><option value="FAST_FOOD" ${!isBbq ? "selected" : ""}>FAST FOOD</option><option value="BBQ" ${isBbq ? "selected" : ""}>BBQ</option></select></td><td><input type="number" min="1" class="inline-num-edit edit-item-price" value="${Number(m.price || 0)}" /></td><td><input type="text" class="inline-station-edit edit-meat-lbl" value="${escapeHtmlText(meat.key)}" style="width:120px;" /> <input type="number" min="0" step="any" class="inline-num-edit edit-item-meat" value="${meat.val}" style="width:62px;" /></td><td><input type="number" min="0" step="1" class="inline-num-edit edit-item-cheese" value="${cheeseQty}" /></td>${customCells}<td><button type="button" class="btn-ok rm-btn save-menu-edit-btn" data-id="${m.id}">Save</button> <button type="button" class="btn-del rm-btn del-menu-item-btn" data-id="${m.id}">Delete</button></td></tr>`;
         }).join("");
       }
 
@@ -2579,7 +2787,7 @@
         }
         list[idx] = { ...list[idx], station: newStation, price: newPrice, recipe: sanitizeRecipeObj(nextRec) };
         setMenuItemsLocal(list); pushBranchStateToCloud(); refreshAllMenus(); renderPurchaserMenuManager(); renderPurchaserAmounts();
-        alert(`"${list[idx].name}" update ho gaya!`);
+        alert(`"${getUrduMenuDisplayName(list[idx])}" update ho gaya!`);
       }
 
       function addMenuItemFromPurchaser(name, cat, station, price, chickenG, cheeseQty) {
@@ -2613,7 +2821,7 @@
 
       function deleteMenuItemById(id) {
         const list = getMenuItems(), target = list.find((m) => String(m.id) === String(id));
-        if (!target || !confirm(`Kya aap "${target.name}" ko menu se hatana chahte hain?`)) return;
+        if (!target || !confirm(`Kya aap "${getUrduMenuDisplayName(target)}" ko menu se hatana chahte hain?`)) return;
         setMenuItemsLocal(list.filter((m) => String(m.id) !== String(id))); pushBranchStateToCloud(); refreshAllMenus(); renderPurchaserMenuManager();
       }
 
@@ -2803,479 +3011,366 @@
         document.getElementById("topCategoriesBar").classList.toggle("hidden", !isCounterPortal);
         document.getElementById("sidebarTablesBlock").classList.toggle("hidden", activePortal !== "FAMILY");
         document.getElementById("sidebarOnlineLedgerBlock").classList.toggle("hidden", !isOnlineLedgerInSidebar);
-        mountOrdersLedgerCardToSidebar(isOnlineLedgerInSidebar);
+
+        Object.values(portalIdMap).forEach((id) => document.getElementById(id).classList.add("hidden"));
+        document.getElementById("sharedOrderPrintSection").classList.add("hidden");
+        document.getElementById("lockNotice").classList.add("hidden");
 
         if (blocked && !isSeller) {
           document.getElementById("lockNotice").classList.remove("hidden");
-          document.getElementById("lockReasonText").textContent = `${client.name} ki subscription lock ya expire ho gayi hai.`;
-          document.querySelectorAll(".portal-view").forEach((s) => s.classList.add("hidden"));
-          return;
+          document.getElementById("lockReasonText").textContent = `${client.name} ka subscription status ${client.status} hai (Expiry: ${client.expiry}).`;
+          mountOrdersLedgerCardToSidebar(false); return;
         }
-        document.getElementById("lockNotice").classList.add("hidden");
-        document.querySelectorAll(".portal-view").forEach((s) => { s.classList.toggle("hidden", !(s.id === portalIdMap[activePortal] || (s.id === "sharedOrderPrintSection" && (activePortal === "FAMILY" || activePortal === "CASH")))); });
-        cancelDirectAppendMode();
-
+        document.getElementById(portalIdMap[activePortal] || "familyPortal").classList.remove("hidden");
         if (isCounterPortal) {
-          const qTitle = document.getElementById("ordersQueueTitle");
-          if (qTitle) qTitle.textContent = activePortal === "FAMILY" ? `Family Setup (${document.getElementById("famTableSelect").value || "Table 1"}) — Live Payment Ledger` : `${activePortal === "CASH" ? "Cash Counter" : "Online Order"} — Live Payment Ledger`;
-          renderTopCategories(); renderTableBoxes(); refreshAllMenus(); renderOrders();
-        }
-        if (activePortal === "ONLINE") renderOnlineCustomersPortal();
-        else if (activePortal === "STOCK") renderStockPortal();
-        else if (activePortal === "PURCHASER") { renderPurchaserTables(); renderPurchaserShiftControls(); renderPurchaserMenuManager(); renderPurchaserAmounts(); }
-        else if (activePortal === "SELLER") { renderPortalLinks(); renderSellerAdmin(); }
+          if (isOnlineLedgerInSidebar) mountOrdersLedgerCardToSidebar(true);
+          else { mountOrdersLedgerCardToSidebar(false); document.getElementById("sharedOrderPrintSection").classList.remove("hidden"); }
+          refreshAllMenus(); renderOrders(); renderTableBoxes();
+          if (activePortal === "ONLINE") renderOnlineCustomersPortal();
+        } else { mountOrdersLedgerCardToSidebar(false); }
+        if (activePortal === "STOCK") renderStockPortal();
+        if (activePortal === "PURCHASER") { renderPurchaserTables(); renderPurchaserShiftControls(); renderPurchaserMenuManager(); renderPurchaserAmounts(); }
+        if (activePortal === "SELLER") { renderPortalLinks(); renderSellerAdmin(); }
+        syncUrlState();
       }
 
-      function initTables() {
-        const sel = document.getElementById("famTableSelect"), prev = sel.value, list = getTablesList();
-        sel.innerHTML = "";
-        list.forEach((tName) => { const o = document.createElement("option"); o.value = tName; o.textContent = tName; sel.appendChild(o); });
-        if (list.includes(prev)) sel.value = prev;
-        if (!sel.dataset.bound) { sel.dataset.bound = "1"; sel.addEventListener("change", () => { updateFamMeta(); renderTableBoxes(); renderOrders(); }); }
-        renderPurchaserTables(); renderRegisterButtons();
-      }
-
-      function updateFamMeta() {
-        const waiter = document.getElementById("famWaiterInput").value.trim(), tbl = document.getElementById("famTableSelect").value, note = document.getElementById("famOrderNoteInput").value.trim();
-        document.getElementById("famCartMetaLbl").textContent = ["FAMILY", tbl, waiter ? "Op: " + waiter : "", note || ""].filter(Boolean).join(" • ");
-      }
-      function updateCashMeta() {
-        const cust = document.getElementById("cashCustomerInput").value.trim(), staff = document.getElementById("cashStaffInput").value.trim(), note = document.getElementById("cashOrderNoteInput").value.trim();
-        document.getElementById("cashCartMetaLbl").textContent = ["TAKEAWAY", cust ? "Cust: " + cust : "", staff ? "Op: " + staff : "", note || ""].filter(Boolean).join(" • ");
-      }
-      function updateOnlMeta() {
-        const phone = normalizePhone(document.getElementById("onlinePhoneInput").value), addr = document.getElementById("onlineAddressInput").value.trim(), delFee = Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0)), agent = document.getElementById("onlWaiterInput").value.trim(), note = document.getElementById("onlOrderNoteInput").value.trim();
-        document.getElementById("onlCartMetaLbl").textContent = ["ONLINE", phone ? "Ph: " + phone : "", addr ? "Loc: " + addr : "", delFee > 0 ? "Del: " + formatRs(delFee) : "", agent ? "Op: " + agent : "", note || ""].filter(Boolean).join(" • ");
-        renderCart("ONL");
-      }
-
-      function renderTopCategories() {
-        const wrap = document.getElementById("topCatList"); if (!wrap) return;
-        wrap.innerHTML = "";
-        CATEGORIES_LIST.forEach((c) => {
-          const b = document.createElement("button"); b.type = "button"; b.className = "cat-btn" + (c === activeCategory ? " active" : "");
-          b.textContent = CATEGORY_URDU_LABELS[c] ? `${CATEGORY_URDU_LABELS[c]} (${c})` : c;
-          b.addEventListener("click", () => { activeCategory = c; renderTopCategories(); refreshAllMenus(); });
-          wrap.appendChild(b);
+      function renderCategoryNav() {
+        const listEl = document.getElementById("topCatList"); if (!listEl) return; listEl.innerHTML = "";
+        CATEGORIES_LIST.forEach((cat) => {
+          const btn = document.createElement("button"); btn.type = "button";
+          btn.className = "cat-btn" + (cat === activeCategory ? " active" : "");
+          btn.textContent = CATEGORY_URDU_LABELS[cat] || cat;
+          btn.addEventListener("click", () => { activeCategory = cat; renderCategoryNav(); refreshAllMenus(); });
+          listEl.appendChild(btn);
         });
       }
 
-      function renderMenuFor(gridId, targetBucket) {
-        const grid = document.getElementById(gridId); if (!grid) return;
-        const menuSource = getMenuItems();
-        const list = activeCategory === "All" ? menuSource : menuSource.filter((m) => normalizeCategoryName(m.cat, m.id, m.name) === normalizeCategoryName(activeCategory));
-        grid.innerHTML = "";
-        list.forEach((item) => {
+      function renderMenuGrid(gridId, bucket) {
+        const grid = document.getElementById(gridId); if (!grid) return; grid.innerHTML = "";
+        const items = getMenuItems().filter((m) => activeCategory === "All" || normalizeCategoryName(m.cat, m.id, m.name) === activeCategory);
+        items.forEach((item) => {
           const card = document.createElement("div"); card.className = "item-card";
-          const displayPrice = getEffectiveItemPrice(item, targetBucket);
-          const urduName = getUrduMenuDisplayName(item);
-          const catUrdu = CATEGORY_URDU_LABELS[item.cat] || item.cat;
-          card.innerHTML = `<div><div class="item-cat">${catUrdu} • ${item.station === "BBQ" ? "باربی کیو" : "فاسٹ فوڈ"}</div><div class="item-name">${urduName}</div></div><div style="display:flex; justify-content:space-between; align-items:center;"><span class="item-price">${formatRs(displayPrice)}</span><button type="button" class="btn-primary add-item-btn" data-bucket="${targetBucket}" data-id="${item.id}">+ Add</button></div>`;
+          const displayPrice = getEffectiveItemPrice(item, bucket), urduName = getUrduMenuDisplayName(item), catLabel = CATEGORY_URDU_LABELS[item.cat] || item.cat;
+          card.innerHTML = `<div><div class="item-cat">${catLabel} • ${item.station === "BBQ" ? "BBQ" : "FAST FOOD"}</div><div class="item-name">${urduName}</div></div><div style="display:flex; justify-content:space-between; align-items:center;"><span class="item-price">${formatRs(displayPrice)}</span><button type="button" class="btn-primary rm-btn add-item-btn">+ Add</button></div>`;
+          card.querySelector(".add-item-btn").addEventListener("click", () => {
+            if (appendTargetOrderId != null) {
+              const updated = appendItemDirectlyToOrder(appendTargetOrderId, item, 1);
+              if (updated) {
+                const fb = document.getElementById(bucket === "FAM" ? "famOrderFeedback" : (bucket === "CASH" ? "cashOrderFeedback" : "onlOrderFeedback"));
+                if (fb) fb.textContent = `${urduName} Invoice #${updated.id} mein add ho gaya!`;
+              }
+              return;
+            }
+            const cart = bucket === "FAM" ? famCart : (bucket === "CASH" ? cashCart : onlCart), found = cart.find((c) => c.id === item.id);
+            if (found) found.qty += 1; else cart.push({ ...item, price: displayPrice, qty: 1 });
+            renderCart(bucket);
+          });
           grid.appendChild(card);
         });
       }
-      function refreshAllMenus() { renderMenuFor("famMenuGrid", "FAM"); renderMenuFor("cashMenuGrid", "CASH"); renderMenuFor("onlMenuGrid", "ONL"); }
 
-      function getBucketCart(bucket) { return bucket === "ONL" ? onlCart : (bucket === "CASH" ? cashCart : famCart); }
-      function addToCart(id, bucket) {
-        const item = getMenuItems().find((m) => String(m.id) === String(id)); if (!item) return;
-        if (appendTargetOrderId) { const targetId = appendTargetOrderId; cancelDirectAppendMode(); appendItemDirectlyToOrder(targetId, item, 1); return; }
-        const effectivePrice = getEffectiveItemPrice(item, bucket), target = getBucketCart(bucket), ex = target.find((c) => String(c.id) === String(item.id));
-        if (ex) { ex.qty += 1; ex.price = effectivePrice; } else target.push({ ...item, price: effectivePrice, qty: 1 });
-        renderCart(bucket);
-      }
-      function changeQty(id, d, bucket) {
-        const target = getBucketCart(bucket), idx = target.findIndex((c) => String(c.id) === String(id)); if (idx === -1) return;
-        target[idx].qty += d; if (target[idx].qty <= 0) target.splice(idx, 1); renderCart(bucket);
-      }
-      function removeCartItem(id, bucket) {
-        if (bucket === "ONL") onlCart = onlCart.filter((c) => String(c.id) !== String(id));
-        else if (bucket === "CASH") cashCart = cashCart.filter((c) => String(c.id) !== String(id));
-        else famCart = famCart.filter((c) => String(c.id) !== String(id));
-        renderCart(bucket);
-      }
+      function refreshAllMenus() { renderMenuGrid("famMenuGrid", "FAM"); renderMenuGrid("cashMenuGrid", "CASH"); renderMenuGrid("onlMenuGrid", "ONL"); }
+      function updateFamMeta() { const tbl = document.getElementById("famTableSelect").value, op = document.getElementById("famWaiterInput").value.trim() || "Admin"; document.getElementById("famCartMetaLbl").textContent = `FAMILY • ${tbl} • ${op}`; }
+      function updateCashMeta() { const cust = document.getElementById("cashCustomerInput").value.trim() || "Counter", staff = document.getElementById("cashStaffInput").value.trim() || "Admin"; document.getElementById("cashCartMetaLbl").textContent = `TAKEAWAY • ${cust} • ${staff}`; }
+      function updateOnlMeta() { const phone = normalizePhone(document.getElementById("onlinePhoneInput").value), del = Number(document.getElementById("onlineDeliveryInput").value || 0); document.getElementById("onlCartMetaLbl").textContent = phone ? `ONLINE • ${phone}` : "ONLINE"; document.getElementById("onlCartDeliveryLbl").textContent = formatRs(del); }
 
       function renderCart(bucket) {
-        const isOnl = bucket === "ONL", isCash = bucket === "CASH", target = getBucketCart(bucket);
-        const wrap = document.getElementById(isOnl ? "onlCartItems" : (isCash ? "cashCartItems" : "famCartItems"));
-        const totalEl = document.getElementById(isOnl ? "onlCartTotalLbl" : (isCash ? "cashCartTotalLbl" : "famCartTotalLbl"));
-        const delCharge = isOnl ? Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0)) : 0;
-        if (isOnl) document.getElementById("onlCartDeliveryLbl").textContent = formatRs(delCharge);
-        if (!target.length) { wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi item add nahi hua.</p>'; totalEl.textContent = formatRs(delCharge); return; }
-        let subtotal = 0; wrap.innerHTML = "";
-        target.forEach((c) => {
-          const linePrice = getEffectiveItemPrice(c, bucket); subtotal += linePrice * c.qty;
-          const row = document.createElement("div"); row.className = "cart-row";
-          row.innerHTML = `<div><strong>${getUrduMenuDisplayName(c)}</strong><br /><span style="color:var(--muted); font-size:0.76rem;">${formatRs(linePrice)} x ${c.qty} = ${formatRs(linePrice * c.qty)}</span></div><div class="qty-box"><button type="button" class="qty-btn" data-bucket="${bucket}" data-qty="-1" data-id="${c.id}">-</button><strong>${c.qty}</strong><button type="button" class="qty-btn" data-bucket="${bucket}" data-qty="1" data-id="${c.id}">+</button><button type="button" class="btn-soft rm-btn remove-cart-btn" data-bucket="${bucket}" data-id="${c.id}">Del</button></div>`;
-          wrap.appendChild(row);
-        });
-        totalEl.textContent = formatRs(subtotal + delCharge);
-      }
-
-      function addRecipeToMap(targetMap, recipeObj, multiplier) {
-        Object.entries(sanitizeRecipeObj(recipeObj)).forEach(([ing, val]) => { targetMap[ing] = (targetMap[ing] || 0) + Number(val || 0) * multiplier; });
-      }
-
-      function getGroupedBucketName(itemName, itemCat) {
-        const rawName = String(itemName || "").trim();
-        const name = rawName.toLowerCase();
-        const cat = normalizeCategoryName(itemCat || "", 0, itemName);
-
-        if (name.includes("platter")) return rawName;
-        if (cat === "Deals" || /^deal\s*\d+/i.test(rawName) || name.includes("deal")) return rawName;
-
-        if (name.includes("tikka")) return "Tikka";
-        if (name.includes("double decker") || name.includes("double tager") || name.includes("signature burger") || name.includes("big burger")) return "Big Burger";
-        if (cat === "Zinger" || name.includes("zinger")) return "Zinger Burger";
-        if (cat === "Burger" && name.includes("chicken")) return "Chicken Burger";
-        if (cat === "Burger") return "Burger";
-        if (cat === "Sandwich" || name.includes("sandwich") || name.includes("calzone")) return "Sandwich";
-        if (cat === "Broast" || name.includes("broast") || name.includes("drum stick") || name.includes("winger") || name.includes("nuggets") || name.includes("popcorn") || name.includes("danta meat")) return "Broast";
-        if (name.includes("kabab")) return "Kabab";
-        if (name.includes("boti")) return "Boti";
-        if (cat === "Karahi" || name.includes("karahi") || name.includes("handi") || name.includes("chanp")) return "Karahi";
-        if (cat === "Roll" || name.includes("roll")) return "Roll";
-        if (cat === "Fry" || name.includes("fry") || name.includes("ghotala")) return "Fry";
-        if (cat === "Paratha" || name.includes("paratha") || name.includes("chapati")) return "Paratha";
-        if (cat === "Rice" || name.includes("rice") || name.includes("biryani") || name.includes("pulao") || name.includes("chowmein")) return "Rice";
-        if (cat === "Pizza" || name.includes("pizza") || name.includes("pasta")) return "Pizza";
-        if (cat === "Fries") return "Fries";
-        return rawName || cat || "General";
-      }
-
-      function explodeOrderItems(items) {
-        const fastFoodUsage = {}, bbqUsage = {}, karahiUsage = {}, fryUsage = {}, recipeTotals = {}, menuList = getMenuItems();
-        const groupedQty = {
-          "Zinger Burger": { name: "Zinger Burger", qty: 0, revenue: 0 },
-          "Big Burger": { name: "Big Burger", qty: 0, revenue: 0 },
-          "Chicken Burger": { name: "Chicken Burger", qty: 0, revenue: 0 },
-          "Burger": { name: "Burger", qty: 0, revenue: 0 },
-          "Sandwich": { name: "Sandwich", qty: 0, revenue: 0 },
-          "Broast": { name: "Broast", qty: 0, revenue: 0 },
-          "Tikka": { name: "Tikka", qty: 0, revenue: 0 },
-          "Kabab": { name: "Kabab", qty: 0, revenue: 0 },
-          "Boti": { name: "Boti", qty: 0, revenue: 0 },
-          "Roll": { name: "Roll", qty: 0, revenue: 0 },
-          "Karahi": { name: "Karahi", qty: 0, revenue: 0 },
-          "Fry": { name: "Fry", qty: 0, revenue: 0 },
-          "Paratha": { name: "Paratha", qty: 0, revenue: 0 },
-          "Rice": { name: "Rice", qty: 0, revenue: 0 },
-          "Pizza": { name: "Pizza", qty: 0, revenue: 0 },
-          "Fries": { name: "Fries", qty: 0, revenue: 0 }
-        };
-
-        (items || []).forEach((it) => {
-          const menuMatch = menuList.find((m) => String(m.id) === String(it.id)) || it;
-          const qty = Number(it.qty || 1), price = Number(it.price || 0), cat = normalizeCategoryName(menuMatch.cat || it.cat, menuMatch.id, menuMatch.name || it.name);
-          const groupKey = getGroupedBucketName(menuMatch.name || it.name, cat);
-          if (!groupedQty[groupKey]) groupedQty[groupKey] = { name: groupKey, qty: 0, revenue: 0 };
-          groupedQty[groupKey].qty += qty;
-          groupedQty[groupKey].revenue += qty * price;
-          const dealParts = DEAL_BREAKDOWN_MAP[Number(it.id)];
-          if (Array.isArray(dealParts) && dealParts.length) {
-            dealParts.forEach((part) => {
-              const partQty = qty * Number(part.qty || 1);
-              addRecipeToMap(recipeTotals, part.recipe, partQty);
-              if (part.station === "BBQ") addRecipeToMap(bbqUsage, part.recipe, partQty);
-              else addRecipeToMap(fastFoodUsage, part.recipe, partQty);
-            });
-          } else {
-            const rec = sanitizeRecipeObj(menuMatch.recipe || it.recipe);
-            addRecipeToMap(recipeTotals, rec, qty);
-            const st = (menuMatch.station || it.station || "FAST_FOOD") === "BBQ" ? "BBQ" : "FAST_FOOD";
-            if (isFryCategory(cat)) addRecipeToMap(fryUsage, rec, qty);
-            else if (cat === "Karahi") addRecipeToMap(karahiUsage, rec, qty);
-            else if (st === "BBQ") addRecipeToMap(bbqUsage, rec, qty);
-            else addRecipeToMap(fastFoodUsage, rec, qty);
-          }
-        });
-        return { fastFoodUsage, bbqUsage, karahiUsage, fryUsage, recipeTotals, groupedQty };
-      }
-
-      async function placeOrder(bucket) {
-        const isOnl = bucket === "ONL", isCash = bucket === "CASH", cart = getBucketCart(bucket);
-        const fbEl = document.getElementById(isOnl ? "onlOrderFeedback" : (isCash ? "cashOrderFeedback" : "famOrderFeedback"));
-        if (!cart.length) { fbEl.textContent = "Pehle kam az kam 1 item add karein."; return; }
-        if (!isRegisterOpen()) { localStorage.setItem(regOpenKey(), "OPEN"); renderRegisterButtons(); }
-        let phone = "", address = "", mapLink = "", deliveryCharge = 0, operator = "Admin", note = "", meta = "", tableName = "", paymentStatus = "PAID", cashReceived = 0;
-        const subtotal = cart.reduce((s, c) => s + getEffectiveItemPrice(c, bucket) * c.qty, 0);
-        if (isOnl) {
-          phone = normalizePhone(document.getElementById("onlinePhoneInput").value); address = document.getElementById("onlineAddressInput").value.trim(); mapLink = document.getElementById("onlineMapLinkInput").value.trim();
-          deliveryCharge = Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0)); operator = document.getElementById("onlWaiterInput").value.trim() || "Admin"; note = document.getElementById("onlOrderNoteInput").value.trim();
-          paymentStatus = document.getElementById("onlPaymentStatusSelect").value || "UNPAID";
-          const rawCash = Number(document.getElementById("onlCashReceivedInput").value || 0);
-          cashReceived = rawCash > 0 ? rawCash : (paymentStatus === "PAID" ? subtotal + deliveryCharge : 0);
-          if (!phone) { fbEl.textContent = "Online order ke liye phone number zaroori hai."; return; }
-          recordOnlineCustomerOrder(phone, address, mapLink);
-          meta = ["ONLINE", "Ph: " + phone, address ? "Loc: " + address : "", deliveryCharge > 0 ? "Del: " + formatRs(deliveryCharge) : "", operator ? "Op: " + operator : "", note || ""].filter(Boolean).join(" • ");
-        } else if (isCash) {
-          const cust = document.getElementById("cashCustomerInput").value.trim(); operator = document.getElementById("cashStaffInput").value.trim() || "Admin"; note = document.getElementById("cashOrderNoteInput").value.trim();
-          paymentStatus = document.getElementById("cashPaymentStatusSelect").value || "PAID";
-          const rawCash = Number(document.getElementById("cashCashReceivedInput").value || 0);
-          cashReceived = rawCash > 0 ? rawCash : (paymentStatus === "PAID" ? subtotal : 0);
-          meta = ["TAKEAWAY", cust ? "Cust: " + cust : "", operator ? "Op: " + operator : "", note || ""].filter(Boolean).join(" • ");
-        } else {
-          tableName = document.getElementById("famTableSelect").value; operator = document.getElementById("famWaiterInput").value.trim() || "Admin"; note = document.getElementById("famOrderNoteInput").value.trim();
-          paymentStatus = document.getElementById("famPaymentStatusSelect").value || "UNPAID";
-          const rawCash = Number(document.getElementById("famCashReceivedInput").value || 0);
-          cashReceived = rawCash > 0 ? rawCash : (paymentStatus === "PAID" ? subtotal : 0);
-          meta = ["FAMILY", tableName, operator ? "Op: " + operator : "", note || ""].filter(Boolean).join(" • ");
+        const cart = bucket === "FAM" ? famCart : (bucket === "CASH" ? cashCart : onlCart);
+        const listEl = document.getElementById(bucket === "FAM" ? "famCartItems" : (bucket === "CASH" ? "cashCartItems" : "onlCartItems"));
+        const totalEl = document.getElementById(bucket === "FAM" ? "famCartTotalLbl" : (bucket === "CASH" ? "cashCartTotalLbl" : "onlCartTotalLbl"));
+        if (!cart.length) {
+          listEl.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Abhi koi item add nahi hua.</p>';
+          totalEl.textContent = formatRs(bucket === "ONL" ? Number(document.getElementById("onlineDeliveryInput").value || 0) : 0);
+          return;
         }
-        const nowTs = Date.now();
-        const order = { id: "INV-" + nowTs.toString().slice(-6), createdAt: nowTs, updatedAt: nowTs, businessDate: getOpenDayDate(), shift: getActiveShift(), setup: isOnl ? "ONLINE" : (isCash ? "CASH" : "FAMILY"), tableName, meta, operator, note, customerPhone: phone, customerAddress: address, customerMapLink: mapLink, deliveryCharge, paymentStatus, cashReceived, paidAt: paymentStatus === "PAID" ? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "", items: cart.map((c) => ({ ...c, price: getEffectiveItemPrice(c, bucket) })), total: subtotal + deliveryCharge, status: paymentStatus === "PAID" ? "PAID" : "NEW", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) };
-        const list = getOrders(); list.unshift(order); setOrdersLocal(list);
-        if (isOnl) { onlCart = []; document.getElementById("onlineDeliveryInput").value = "0"; document.getElementById("onlCashReceivedInput").value = ""; }
-        else if (isCash) { cashCart = []; document.getElementById("cashCashReceivedInput").value = ""; }
-        else { famCart = []; document.getElementById("famCashReceivedInput").value = ""; }
-        renderCart(bucket); renderOrders(); renderTableBoxes(); renderCounterSetupSummary(); pushBranchStateToCloud();
-        fbEl.textContent = `Order ${order.id} (${paymentStatus}) accept ho gaya.`;
-        const autoPrint = document.getElementById(isOnl ? "onlAutoPrint" : (isCash ? "cashAutoPrint" : "famAutoPrint")).checked;
-        if (autoPrint) { if (!isOnl && !isCash) printFamilySeparateSlips(order); else printMergeAndCustomerSlips(order); }
+        let sub = 0; listEl.innerHTML = "";
+        cart.forEach((item, idx) => {
+          sub += item.price * item.qty;
+          const row = document.createElement("div"); row.className = "cart-row";
+          row.innerHTML = `<div><strong>${getUrduMenuDisplayName(item)}</strong><div style="font-size:0.75rem; color:var(--muted);">${formatRs(item.price)} each</div></div><div class="qty-box"><button type="button" class="qty-btn dec-btn">-</button><strong>${item.qty}</strong><button type="button" class="qty-btn inc-btn">+</button><button type="button" class="btn-del rm-btn">x</button></div>`;
+          row.querySelector(".dec-btn").addEventListener("click", () => { if (item.qty > 1) item.qty -= 1; else cart.splice(idx, 1); renderCart(bucket); });
+          row.querySelector(".inc-btn").addEventListener("click", () => { item.qty += 1; renderCart(bucket); });
+          row.querySelector(".rm-btn").addEventListener("click", () => { cart.splice(idx, 1); renderCart(bucket); });
+          listEl.appendChild(row);
+        });
+        const del = bucket === "ONL" ? Number(document.getElementById("onlineDeliveryInput").value || 0) : 0;
+        totalEl.textContent = formatRs(sub + del);
+      }
+
+      function placeOrder(bucket) {
+        const cart = bucket === "FAM" ? famCart : (bucket === "CASH" ? cashCart : onlCart);
+        const fbEl = document.getElementById(bucket === "FAM" ? "famOrderFeedback" : (bucket === "CASH" ? "cashOrderFeedback" : "onlOrderFeedback"));
+        if (!cart.length) { fbEl.textContent = "Pehle kam az kam 1 item cart mein add karein."; return; }
+        let setup = "FAMILY", meta = "", operator = "Admin", note = "", deliveryCharge = 0, customerPhone = "", customerAddress = "", customerMapLink = "", tableName = "", paymentStatus = "PAID", cashReceivedInput = 0, autoPrint = true;
+        if (bucket === "FAM") {
+          tableName = document.getElementById("famTableSelect").value; operator = document.getElementById("famWaiterInput").value.trim() || "Admin"; note = document.getElementById("famOrderNoteInput").value.trim(); meta = `FAMILY • ${tableName}`;
+          paymentStatus = document.getElementById("famPaymentStatusSelect").value || "UNPAID"; cashReceivedInput = Number(document.getElementById("famCashReceivedInput").value || 0); autoPrint = document.getElementById("famAutoPrint").checked;
+        } else if (bucket === "CASH") {
+          setup = "CASH"; const cust = document.getElementById("cashCustomerInput").value.trim() || "Counter"; operator = document.getElementById("cashStaffInput").value.trim() || "Admin"; note = document.getElementById("cashOrderNoteInput").value.trim(); meta = `TAKEAWAY • ${cust}`;
+          paymentStatus = document.getElementById("cashPaymentStatusSelect").value || "PAID"; cashReceivedInput = Number(document.getElementById("cashCashReceivedInput").value || 0); autoPrint = document.getElementById("cashAutoPrint").checked;
+        } else {
+          setup = "ONLINE"; customerPhone = normalizePhone(document.getElementById("onlinePhoneInput").value); customerAddress = document.getElementById("onlineAddressInput").value.trim(); customerMapLink = document.getElementById("onlineMapLinkInput").value.trim();
+          deliveryCharge = Math.max(0, Number(document.getElementById("onlineDeliveryInput").value || 0)); operator = document.getElementById("onlWaiterInput").value.trim() || "Admin"; note = document.getElementById("onlOrderNoteInput").value.trim();
+          meta = customerPhone ? `ONLINE • ${customerPhone}` : "ONLINE ORDER";
+          paymentStatus = document.getElementById("onlPaymentStatusSelect").value || "UNPAID"; cashReceivedInput = Number(document.getElementById("onlCashReceivedInput").value || 0); autoPrint = document.getElementById("onlAutoPrint").checked;
+          if (customerPhone) recordOnlineCustomerOrder(customerPhone, customerAddress, customerMapLink);
+        }
+        const subtotal = cart.reduce((s, it) => s + it.price * it.qty, 0), total = subtotal + deliveryCharge, isPaid = paymentStatus === "PAID", cashRec = isPaid ? (cashReceivedInput > 0 ? cashReceivedInput : total) : cashReceivedInput;
+        const order = { id: "INV-" + Date.now().toString().slice(-6), date: todayIso(), businessDate: getOpenDayDate(), shift: getActiveShift(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }), createdAt: Date.now(), updatedAt: Date.now(), setup, tableName, meta, operator, note, customerPhone, customerAddress, customerMapLink, deliveryCharge, items: cart.map((x) => ({ ...x })), total, paymentStatus: isPaid ? "PAID" : "UNPAID", cashReceived: cashRec, status: "NEW" };
+        const orders = getOrders(); orders.unshift(order); setOrdersLocal(orders); pushBranchStateToCloud();
+        if (bucket === "FAM") { famCart = []; document.getElementById("famOrderNoteInput").value = ""; document.getElementById("famCashReceivedInput").value = ""; }
+        else if (bucket === "CASH") { cashCart = []; document.getElementById("cashCustomerInput").value = ""; document.getElementById("cashOrderNoteInput").value = ""; document.getElementById("cashCashReceivedInput").value = ""; }
+        else { onlCart = []; document.getElementById("onlOrderNoteInput").value = ""; document.getElementById("onlCashReceivedInput").value = ""; }
+        renderCart(bucket); renderOrders(); renderTableBoxes(); renderCounterSetupSummary();
+        fbEl.textContent = `Order #${order.id} (${order.paymentStatus}) accept ho gaya!`;
+        if (autoPrint) { if (bucket === "FAM") printFamilySeparateSlips(order); else printMergeAndCustomerSlips(order); }
       }
 
       function renderOrders() {
-        const wrap = document.getElementById("ordersList"); if (!wrap) return;
-        const orders = getPortalOrders(), payFilter = (document.getElementById("paymentFilterSelect") || {}).value || "ALL";
-        const paidOrders = orders.filter((o) => isOrderPaid(o)), unpaidOrders = orders.filter((o) => !isOrderPaid(o));
-        const paidSum = paidOrders.reduce((s, o) => s + Number(o.total || 0), 0), unpaidSum = unpaidOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+        const wrap = document.getElementById("ordersList"); if (!wrap) return; wrap.innerHTML = "";
+        const portalOrders = getPortalOrders(), filterVal = document.getElementById("paymentFilterSelect") ? document.getElementById("paymentFilterSelect").value : "ALL";
+        let paidSum = 0, paidCnt = 0, unpaidSum = 0, unpaidCnt = 0;
+        portalOrders.forEach((o) => { const amt = Number(o.total || 0); if (isOrderPaid(o)) { paidSum += amt; paidCnt += 1; } else { unpaidSum += amt; unpaidCnt += 1; } });
         const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-        setT("ledgerPaidAmt", formatRs(paidSum)); setT("ledgerPaidCount", `${paidOrders.length} Orders Paid`);
-        setT("ledgerUnpaidAmt", formatRs(unpaidSum)); setT("ledgerUnpaidCount", `${unpaidOrders.length} Orders Unpaid`);
-        const filtered = orders.filter((o) => payFilter === "PAID" ? isOrderPaid(o) : (payFilter === "UNPAID" ? !isOrderPaid(o) : true));
-        wrap.innerHTML = "";
-        if (!filtered.length) { wrap.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">Is filter mein koi order nahi hai.</p>'; return; }
-        filtered.forEach((o) => {
+        setT("ledgerPaidAmt", formatRs(paidSum)); setT("ledgerPaidCount", `${paidCnt} Orders Paid`);
+        setT("ledgerUnpaidAmt", formatRs(unpaidSum)); setT("ledgerUnpaidCount", `${unpaidCnt} Orders Unpaid`);
+        const filteredOrders = portalOrders.filter((o) => filterVal === "ALL" ? true : (filterVal === "PAID" ? isOrderPaid(o) : !isOrderPaid(o)));
+        if (!filteredOrders.length) { wrap.innerHTML = '<p style="color:var(--muted); font-size:0.84rem;">Is filter mein koi order nahi hai.</p>'; return; }
+        filteredOrders.forEach((o) => {
           const paid = isOrderPaid(o), card = document.createElement("div");
           card.className = `order-card ${paid ? "order-paid" : "order-unpaid"}`;
           const itemsTxt = (o.items || []).map((i) => `${getUrduMenuDisplayName(i)} x${i.qty}`).join(", ");
-          const canDelete = activePortal === "PURCHASER" || activePortal === "SELLER";
-          card.innerHTML = `<div class="order-head"><strong>#${o.id} • ${formatRs(o.total)}</strong><span class="badge ${paid ? "b-done" : "b-exp"}">${paid ? "PAID" : "UNPAID"}</span></div><div style="font-size:0.74rem; color:var(--muted);">${o.meta || o.setup} • ${o.time || ""}</div><div style="margin:4px 0;">${itemsTxt}</div><div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:5px;"><button type="button" class="${paid ? "btn-soft" : "btn-ok"} rm-btn toggle-pay-btn" data-id="${o.id}">${paid ? "Mark Unpaid" : "Mark Paid"}</button><button type="button" class="btn-warn rm-btn append-item-btn" data-id="${o.id}">+ Add Item</button><button type="button" class="btn-primary rm-btn reprint-order-btn" data-id="${o.id}">Print</button>${canDelete ? `<button type="button" class="btn-del rm-btn del-order-btn" data-id="${o.id}">Del</button>` : ""}</div>`;
+          card.innerHTML = `<div class="order-head"><strong>#${o.id}</strong><span class="badge ${paid ? "b-done" : "b-exp"}">${paid ? "PAID" : "UNPAID"}</span></div><div style="font-size:0.74rem; color:var(--muted);">${o.meta} • ${o.time}</div><div style="margin:4px 0;">${itemsTxt}</div><div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;"><strong>${formatRs(o.total)}</strong><div style="display:flex; gap:4px; flex-wrap:wrap;"><button type="button" class="${paid ? "btn-soft" : "btn-ok"} rm-btn pay-toggle-btn">${paid ? "Mark Unpaid" : "Mark Paid"}</button><button type="button" class="btn-soft rm-btn add-more-btn">+ Add Item</button><button type="button" class="btn-warn rm-btn print-btn">Print</button></div></div>`;
+          card.querySelector(".pay-toggle-btn").addEventListener("click", () => toggleOrderPaymentStatus(o.id));
+          card.querySelector(".add-more-btn").addEventListener("click", () => startDirectAppendToOrder(o.id));
+          card.querySelector(".print-btn").addEventListener("click", () => { if (normalizeOrderSetup(o) === "FAMILY") printFamilySeparateSlips(o); else printMergeAndCustomerSlips(o); });
           wrap.appendChild(card);
         });
       }
 
-      function renderUsageTable(bodyId, mapObj) {
-        const body = document.getElementById(bodyId); if (!body) return;
-        const entries = Object.entries(mapObj || {}).filter(([, v]) => Number(v) > 0);
-        body.innerHTML = entries.length ? entries.map(([k, v]) => `<tr><td><strong>${escapeHtmlText(k)}</strong></td><td>${Number(v).toLocaleString()}</td></tr>`).join("") : '<tr><td colspan="2" style="color:var(--muted);">Abhi koi usage record nahi.</td></tr>';
+      function explodeOrderItems(items) {
+        const menuList = getMenuItems(), recipeTotals = {}, groupedQty = {}, groupedRev = {};
+        (items || []).forEach((it) => {
+          const qty = Number(it.qty || 1), price = Number(it.price || 0), m = menuList.find((x) => String(x.id) === String(it.id)) || it;
+          const grp = getUrduMenuDisplayName(m);
+          groupedQty[grp] = (groupedQty[grp] || 0) + qty; groupedRev[grp] = (groupedRev[grp] || 0) + price * qty;
+          const breakdown = DEAL_BREAKDOWN_MAP[Number(it.id)];
+          if (Array.isArray(breakdown) && breakdown.length) {
+            breakdown.forEach((sub) => {
+              const subQty = qty * Number(sub.qty || 1), subGrp = getUrduMenuDisplayName(sub);
+              groupedQty[subGrp] = (groupedQty[subGrp] || 0) + subQty;
+              Object.entries(sanitizeRecipeObj(sub.recipe)).forEach(([ing, v]) => { recipeTotals[ing] = (recipeTotals[ing] || 0) + Number(v || 0) * subQty; });
+            });
+          } else { Object.entries(sanitizeRecipeObj(m.recipe)).forEach(([ing, v]) => { recipeTotals[ing] = (recipeTotals[ing] || 0) + Number(v || 0) * qty; }); }
+        });
+        return { recipeTotals, groupedQty, groupedRev };
       }
 
       function renderPurchaserAmounts() {
-        renderOpenDayLabel(); renderPurchaserShiftControls();
-        const allOrders = getOrders(), shiftFilter = (document.getElementById("purShiftFilterSelect") || {}).value || "ALL";
-        const orders = shiftFilter === "ALL" ? allOrders : allOrders.filter((o) => normalizeOrderShift(o) === shiftFilter);
-        const stats = getSetupStatsFromOrders(allOrders), stCounts = getStationCountsFromOrders(orders);
+        const allOrders = getOrders(), shiftFilter = document.getElementById("purShiftFilterSelect") ? document.getElementById("purShiftFilterSelect").value : "ALL";
+        const visibleOrders = shiftFilter === "ALL" ? allOrders : allOrders.filter((o) => normalizeOrderShift(o) === shiftFilter);
+        const allStats = getSetupStatsFromOrders(allOrders), visStats = getSetupStatsFromOrders(visibleOrders), stCounts = getStationCountsFromOrders(visibleOrders);
         const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-        setT("purEveningSale", formatRs(stats.eveningSale)); setT("purEveningOrdersSub", `Evening Orders: ${stats.eveningCount}`);
-        setT("purNightSale", formatRs(stats.nightSale)); setT("purNightOrdersSub", `Night Orders: ${stats.nightCount}`);
-        setT("purTotalSale", formatRs(stats.totalSale)); setT("purTotalOrdersSub", `Total Orders: ${stats.totalOrders}`);
-        setT("purPaidSummaryVal", `Paid: ${formatRs(stats.paidSale)}`); setT("purUnpaidSummarySub", `Unpaid: ${formatRs(stats.unpaidSale)}`);
-        setT("purFamilySale", formatRs(stats.famSale)); setT("purFamilyOrdersSub", `Orders: ${stats.famCount}`);
-        setT("purCashSale", formatRs(stats.cashSale)); setT("purCashOrdersSub", `Orders: ${stats.cashCount}`);
-        setT("purOnlineSale", formatRs(stats.onlSale)); setT("purOnlineOrdersSub", `Orders: ${stats.onlCount}`);
+        setT("purEveningSale", formatRs(allStats.eveningSale)); setT("purEveningOrdersSub", `Evening Orders: ${allStats.eveningCount}`);
+        setT("purNightSale", formatRs(allStats.nightSale)); setT("purNightOrdersSub", `Night Orders: ${allStats.nightCount}`);
+        setT("purTotalSale", formatRs(visStats.totalSale)); setT("purTotalOrdersSub", `Total Orders: ${visStats.totalOrders}`);
+        setT("purPaidSummaryVal", `Paid: ${formatRs(visStats.paidSale)}`); setT("purUnpaidSummarySub", `Unpaid: ${formatRs(visStats.unpaidSale)} (${visStats.unpaidCount} ord)`);
+        setT("purFamilySale", formatRs(visStats.famSale)); setT("purFamilyOrdersSub", `Orders: ${visStats.famCount}`);
+        setT("purCashSale", formatRs(visStats.cashSale)); setT("purCashOrdersSub", `Orders: ${visStats.cashCount}`);
+        setT("purOnlineSale", formatRs(visStats.onlSale)); setT("purOnlineOrdersSub", `Orders: ${visStats.onlCount}`);
         setT("purFastFoodItemsCount", String(stCounts.fastFoodQty)); setT("purFastFoodSaleSub", `Sale: ${formatRs(stCounts.fastFoodSale)}`);
         setT("purBbqItemsCount", String(stCounts.bbqQty)); setT("purBbqSaleSub", `Sale: ${formatRs(stCounts.bbqSale)}`);
         setT("purFryItemsCount", String(stCounts.fryQty)); setT("purFrySaleSub", `Sale: ${formatRs(stCounts.frySale)}`);
         setT("purParathaItemsCount", String(stCounts.parathaQty)); setT("purParathaSaleSub", `Sale: ${formatRs(stCounts.parathaSale)}`);
 
-        const body = document.getElementById("purchaserOrdersBody");
-        body.innerHTML = orders.length ? orders.map((o) => {
+        const tbody = document.getElementById("purchaserOrdersBody");
+        tbody.innerHTML = visibleOrders.length ? visibleOrders.map((o) => {
           const paid = isOrderPaid(o), sh = normalizeOrderShift(o);
-          return `<tr><td><strong>${o.id}</strong></td><td>${o.businessDate || getOpenDayDate()}</td><td><span class="badge ${sh === "NIGHT" ? "b-night" : "b-new"}">${sh}</span></td><td>${o.time || "-"}</td><td>${escapeHtmlText(o.meta || o.setup)}</td><td><span class="badge ${paid ? "b-done" : "b-exp"}">${paid ? "PAID" : "UNPAID"}</span></td><td>${(o.items || []).map((i) => `${getUrduMenuDisplayName(i)} x${i.qty}`).join(", ")}</td><td><strong>${formatRs(o.total)}</strong></td><td><button type="button" class="${paid ? "btn-soft" : "btn-ok"} rm-btn toggle-pay-btn" data-id="${o.id}">${paid ? "Unpaid" : "Paid"}</button> <button type="button" class="btn-del rm-btn del-order-btn" data-id="${o.id}">Del</button></td></tr>`;
-        }).join("") : '<tr><td colspan="9" style="color:var(--muted);">Aaj ka koi order nahi hai.</td></tr>';
+          return `<tr><td><strong>${o.id}</strong></td><td>${o.businessDate || o.date || todayIso()}</td><td><span class="badge ${sh === "NIGHT" ? "b-night" : "b-new"}">${sh}</span></td><td>${o.time}</td><td>${o.meta}</td><td><span class="badge ${paid ? "b-done" : "b-exp"}">${paid ? "PAID" : "UNPAID"}</span></td><td>${(o.items || []).map((i) => `${getUrduMenuDisplayName(i)} x${i.qty}`).join(", ")}</td><td><strong>${formatRs(o.total)}</strong></td><td><button type="button" class="${paid ? "btn-soft" : "btn-ok"} rm-btn pur-pay-btn" data-id="${o.id}">${paid ? "Unpaid" : "Mark Paid"}</button> <button type="button" class="btn-del rm-btn pur-del-order-btn" data-id="${o.id}">Delete</button></td></tr>`;
+        }).join("") : '<tr><td colspan="9" style="color:var(--muted);">Is shift mein koi order nahi hai.</td></tr>';
 
-        const closings = getDayClosings(), monthVal = (document.getElementById("monthlyFilterInput") || {}).value || "";
-        const filteredClosings = monthVal ? closings.filter((c) => String(c.date || "").startsWith(monthVal)) : closings;
-        setT("mthClosedDaysCount", String(filteredClosings.length));
-        setT("mthClosedTotalSale", formatRs(filteredClosings.reduce((s, c) => s + Number(c.total || 0), 0)));
+        const closings = getDayClosings(), monthVal = document.getElementById("monthlyFilterInput").value, filteredClosings = monthVal ? closings.filter((c) => String(c.date || "").startsWith(monthVal)) : closings;
+        setT("mthClosedDaysCount", String(filteredClosings.length)); setT("mthClosedTotalSale", formatRs(filteredClosings.reduce((s, c) => s + Number(c.total || 0), 0)));
         setT("mthClosedTotalOrders", String(filteredClosings.reduce((s, c) => s + Number(c.ordersCount || 0), 0)));
         setT("mthClosedStationItems", `${filteredClosings.reduce((s, c) => s + Number(c.fastFoodItems || 0), 0)} / ${filteredClosings.reduce((s, c) => s + Number(c.bbqItems || 0), 0)}`);
-        const mBody = document.getElementById("monthlyDayClosingBody");
-        mBody.innerHTML = filteredClosings.length ? filteredClosings.map((c) => `<tr><td><strong>${c.date}</strong></td><td>${c.ordersCount || 0}</td><td>${formatRs(c.eveningSale || 0)}</td><td>${formatRs(c.nightSale || 0)}</td><td>${formatRs(c.family || 0)}</td><td>${formatRs(c.cash || 0)}</td><td>${formatRs(c.online || 0)}</td><td>${c.fastFoodItems || 0} / ${c.bbqItems || 0}</td><td><strong>${formatRs(c.total || 0)}</strong></td><td>${c.closedAt || "-"}</td><td><button type="button" class="btn-del rm-btn del-closing-btn" data-date="${c.date}">Del</button></td></tr>`).join("") : '<tr><td colspan="11" style="color:var(--muted);">Abhi koi day closing record nahi hai.</td></tr>';
+
+        document.getElementById("monthlyDayClosingBody").innerHTML = filteredClosings.length ? filteredClosings.map((c) => `<tr><td><strong>${c.date}</strong></td><td>${c.ordersCount || 0}</td><td>${c.eveningOrders || 0} ord • ${formatRs(c.eveningSale || 0)}</td><td>${c.nightOrders || 0} ord • ${formatRs(c.nightSale || 0)}</td><td>${c.familyOrders || 0} ord • ${formatRs(c.family || 0)}</td><td>${c.cashOrders || 0} ord • ${formatRs(c.cash || 0)}</td><td>${c.onlineOrders || 0} ord • ${formatRs(c.online || 0)}</td><td>${c.fastFoodItems || 0} / ${c.bbqItems || 0}</td><td><strong>${formatRs(c.total)}</strong></td><td>${c.closedAt || "-"}</td><td><button type="button" class="btn-del rm-btn del-closing-btn" data-date="${c.date}">Delete</button></td></tr>`).join("") : '<tr><td colspan="11" style="color:var(--muted);">Abhi koi Day Closing record save nahi hua.</td></tr>';
 
         const monthMap = {};
-        closings.forEach((c) => { const ym = String(c.date || "").slice(0, 7) || "Unknown"; if (!monthMap[ym]) monthMap[ym] = { month: ym, days: 0, orders: 0, total: 0 }; monthMap[ym].days += 1; monthMap[ym].orders += Number(c.ordersCount || 0); monthMap[ym].total += Number(c.total || 0); });
+        closings.forEach((c) => { const m = String(c.date || "").slice(0, 7) || "Unknown"; if (!monthMap[m]) monthMap[m] = { month: m, days: 0, orders: 0, total: 0 }; monthMap[m].days += 1; monthMap[m].orders += Number(c.ordersCount || 0); monthMap[m].total += Number(c.total || 0); });
+        const curMonthKey = String(getOpenDayDate() || "").slice(0, 7);
+        if (allStats.totalOrders > 0 || allStats.totalSale > 0) { if (!monthMap[curMonthKey]) monthMap[curMonthKey] = { month: curMonthKey, days: 0, orders: 0, total: 0 }; monthMap[curMonthKey].orders += Number(allStats.totalOrders || 0); monthMap[curMonthKey].total += Number(allStats.totalSale || 0); }
         const monthRows = Object.values(monthMap).sort((a, b) => b.month.localeCompare(a.month));
-        setT("earlyTotalSelling", formatRs(monthRows.reduce((s, m) => s + m.total, 0) + stats.totalSale));
-        setT("earlyTotalOrders", String(monthRows.reduce((s, m) => s + m.orders, 0) + stats.totalOrders));
-        setT("earlyMonthsCount", String(monthRows.length));
-        const eBody = document.getElementById("earlySellingBody");
-        eBody.innerHTML = monthRows.length ? monthRows.map((m) => `<tr><td><strong>${m.month}</strong></td><td>${m.days}</td><td>${m.orders}</td><td><strong>${formatRs(m.total)}</strong></td></tr>`).join("") : '<tr><td colspan="4" style="color:var(--muted);">Abhi koi closed month summary nahi hai.</td></tr>';
+        setT("earlyTotalSelling", formatRs(monthRows.reduce((s, r) => s + r.total, 0))); setT("earlyTotalOrders", String(monthRows.reduce((s, r) => s + r.orders, 0))); setT("earlyMonthsCount", String(monthRows.length));
+        document.getElementById("earlySellingBody").innerHTML = monthRows.length ? monthRows.map((r) => `<tr><td><strong>${r.month}</strong></td><td>${r.days}</td><td>${r.orders}</td><td><strong>${formatRs(r.total)}</strong></td></tr>`).join("") : '<tr><td colspan="4" style="color:var(--muted);">Abhi koi selling record nahi hai.</td></tr>';
 
-        const merged = { fastFoodUsage: {}, bbqUsage: {}, karahiUsage: {}, fryUsage: {}, recipeTotals: {}, groupedQty: {} };
-        orders.forEach((o) => {
-          const ex = explodeOrderItems(o.items || {});
-          [["fastFoodUsage", ex.fastFoodUsage], ["bbqUsage", ex.bbqUsage], ["karahiUsage", ex.karahiUsage], ["fryUsage", ex.fryUsage], ["recipeTotals", ex.recipeTotals]].forEach(([k, src]) => { Object.entries(src).forEach(([ing, val]) => { merged[k][ing] = (merged[k][ing] || 0) + Number(val || 0); }); });
-          Object.values(ex.groupedQty).forEach((g) => { if (!merged.groupedQty[g.name]) merged.groupedQty[g.name] = { name: g.name, qty: 0, revenue: 0 }; merged.groupedQty[g.name].qty += g.qty; merged.groupedQty[g.name].revenue += g.revenue; });
+        const totalRecipe = {}, ffRecipe = {}, bbqRecipe = {}, karahiRecipe = {}, fryRecipe = {}, groupedQty = {}, groupedRev = {}, menuList = getMenuItems();
+        visibleOrders.forEach((o) => {
+          const ex = explodeOrderItems(o.items || []);
+          Object.entries(ex.groupedQty).forEach(([k, v]) => { groupedQty[k] = (groupedQty[k] || 0) + v; });
+          Object.entries(ex.groupedRev).forEach(([k, v]) => { groupedRev[k] = (groupedRev[k] || 0) + v; });
+          Object.entries(ex.recipeTotals).forEach(([k, v]) => { totalRecipe[k] = (totalRecipe[k] || 0) + v; });
+          (o.items || []).forEach((it) => {
+            const m = menuList.find((x) => String(x.id) === String(it.id)) || it, qty = Number(it.qty || 1), cat = normalizeCategoryName(m.cat, m.id, m.name), rec = sanitizeRecipeObj(m.recipe);
+            const target = isFryCategory(cat) ? fryRecipe : (cat === "Karahi" ? karahiRecipe : ((m.station || "FAST_FOOD") === "BBQ" ? bbqRecipe : ffRecipe));
+            Object.entries(rec).forEach(([k, v]) => { target[k] = (target[k] || 0) + Number(v || 0) * qty; });
+          });
         });
 
-        const gFilter = String((document.getElementById("purGroupedFilter") || {}).value || "").trim().toLowerCase();
-        const gRows = Object.values(merged.groupedQty).filter((g) => g.qty > 0 && (!gFilter || g.name.toLowerCase().includes(gFilter))).sort((a, b) => b.qty - a.qty);
-        document.getElementById("purGroupedQtyBody").innerHTML = gRows.length ? gRows.map((g) => `<tr><td><strong>${escapeHtmlText(g.name)}</strong></td><td>${g.qty}</td><td>${formatRs(g.revenue)}</td></tr>`).join("") : '<tr><td colspan="3" style="color:var(--muted);">Koi grouped item nahi mila.</td></tr>';
+        const grpFilter = String(document.getElementById("purGroupedFilter").value || "").trim().toLowerCase();
+        const grpKeys = Object.keys(groupedQty).filter((k) => !grpFilter || k.toLowerCase().includes(grpFilter)).sort((a, b) => groupedQty[b] - groupedQty[a]);
+        document.getElementById("purGroupedQtyBody").innerHTML = grpKeys.length ? grpKeys.map((k) => `<tr><td><strong>${k}</strong></td><td>${groupedQty[k]}</td><td>${formatRs(groupedRev[k] || 0)}</td></tr>`).join("") : '<tr><td colspan="3" style="color:var(--muted);">Koi grouped item nahi mila.</td></tr>';
 
-        renderUsageTable("purFastFoodUsageBody", merged.fastFoodUsage);
-        renderUsageTable("purBbqUsageBody", merged.bbqUsage);
-        renderUsageTable("purKarahiUsageBody", merged.karahiUsage);
-        renderUsageTable("purFryUsageBody", merged.fryUsage);
-        renderUsageTable("purRecipeUsageBody", merged.recipeTotals);
+        const fillUsage = (id, map) => { const keys = Object.keys(map); document.getElementById(id).innerHTML = keys.length ? keys.map((k) => `<tr><td>${k}</td><td><strong>${map[k]}</strong></td></tr>`).join("") : '<tr><td colspan="2" style="color:var(--muted);">Abhi koi usage nahi hua.</td></tr>'; };
+        fillUsage("purFastFoodUsageBody", ffRecipe); fillUsage("purBbqUsageBody", bbqRecipe); fillUsage("purKarahiUsageBody", karahiRecipe); fillUsage("purFryUsageBody", fryRecipe); fillUsage("purRecipeUsageBody", totalRecipe);
       }
 
       function renderSellerAdmin() {
-        const activeCount = clients.filter((c) => !isBlocked(c)).length, mrr = clients.filter((c) => !isBlocked(c)).reduce((s, c) => s + Number(c.fee || 0), 0), lockedCount = clients.length - activeCount;
-        document.getElementById("kpiSellerActive").textContent = String(activeCount); document.getElementById("kpiSellerMrr").textContent = formatRs(mrr); document.getElementById("kpiSellerLocked").textContent = String(lockedCount);
+        const active = clients.filter((c) => !isBlocked(c)).length, locked = clients.length - active, mrr = clients.filter((c) => !isBlocked(c)).reduce((s, c) => s + Number(c.fee || 0), 0);
+        document.getElementById("kpiSellerActive").textContent = String(active); document.getElementById("kpiSellerMrr").textContent = formatRs(mrr); document.getElementById("kpiSellerLocked").textContent = String(locked);
         const body = document.getElementById("sellerClientsBody"); body.innerHTML = "";
         clients.forEach((c) => {
-          const blocked = isBlocked(c), clientUrl = buildAppUrl(c.id, "family"), tr = document.createElement("tr");
-          tr.innerHTML = `<td><strong>${escapeHtmlText(c.name)}</strong></td><td><code style="font-size:0.74rem;">${escapeHtmlText(clientUrl)}</code></td><td>${escapeHtmlText(c.plan)}</td><td>${formatRs(c.fee)}</td><td>${c.expiry}</td><td><span class="badge ${blocked ? "b-exp" : "b-done"}">${blocked ? "LOCKED" : "ACTIVE"}</span></td><td><button type="button" class="btn-soft rm-btn toggle-client-btn" data-id="${c.id}">${blocked ? "Unlock" : "Lock"}</button> <button type="button" class="btn-del rm-btn del-client-btn" data-id="${c.id}">Delete</button></td>`;
+          const blk = isBlocked(c), tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>${c.name}</strong></td><td><code style="font-size:0.72rem;">?client=${c.id}</code></td><td>${c.plan}</td><td>${formatRs(c.fee)}</td><td>${c.expiry}</td><td><span class="badge ${blk ? "b-exp" : "b-done"}">${blk ? "LOCKED" : "ACTIVE"}</span></td><td><button type="button" class="${blk ? "btn-ok" : "btn-warn"} rm-btn toggle-btn">${blk ? "Unlock" : "Lock"}</button> <button type="button" class="btn-soft rm-btn renew-btn">+30d</button> <button type="button" class="btn-del rm-btn del-client-btn">Delete</button></td>`;
+          tr.querySelector(".toggle-btn").addEventListener("click", () => { c.status = blk ? "ACTIVE" : "LOCKED"; pushBranchStateToCloud(true); renderClientSelect(); renderSellerAdmin(); applyPortalAccess(); });
+          tr.querySelector(".renew-btn").addEventListener("click", () => { const d = new Date(c.expiry || CURRENT_SYSTEM_DATE); d.setDate(d.getDate() + 30); c.expiry = d.toISOString().slice(0, 10); c.status = "ACTIVE"; pushBranchStateToCloud(true); renderClientSelect(); renderSellerAdmin(); applyPortalAccess(); });
+          tr.querySelector(".del-client-btn").addEventListener("click", () => deleteCustomerById(c.id));
           body.appendChild(tr);
         });
       }
 
-      function bindEvents() {
-        document.getElementById("btnToggleSideTables").addEventListener("click", () => { const p = document.getElementById("famTableBoxes"), a = document.getElementById("sideTablesArrow"); p.classList.toggle("hidden"); a.textContent = p.classList.contains("hidden") ? "▼" : "▲"; });
-        document.getElementById("btnToggleOnlineLedger").addEventListener("click", () => { const p = document.getElementById("onlineSidebarLedgerPanel"), a = document.getElementById("onlineLedgerArrow"); p.classList.toggle("hidden"); a.textContent = p.classList.contains("hidden") ? "▼" : "▲"; });
-        document.getElementById("famTableBoxes").addEventListener("click", (e) => { const btn = e.target.closest(".table-box-btn"); if (btn) selectFamilyTable(btn.dataset.table); });
-        document.getElementById("btnCancelAppendMode").addEventListener("click", cancelDirectAppendMode);
-        document.getElementById("portalSelect").addEventListener("change", (e) => { activePortal = e.target.value; syncUrlState(); applyPortalAccess(); });
-        document.getElementById("clientSelect").addEventListener("change", (e) => { activeClientId = e.target.value; saveClientsLocal(); syncUrlState(); applyPortalAccess(); pullBranchStateFromCloud(); subscribeRealtime(); });
-        document.getElementById("btnManualSync").addEventListener("click", () => pullBranchStateFromCloud());
+      document.getElementById("portalSelect").addEventListener("change", (e) => { activePortal = e.target.value; applyPortalAccess(); });
+      document.getElementById("clientSelect").addEventListener("change", (e) => {
+        activeClientId = e.target.value; saveClientsLocal(); famCart = []; cashCart = []; onlCart = []; cancelDirectAppendMode();
+        renderCart("FAM"); renderCart("CASH"); renderCart("ONL"); applyPortalAccess(); pullBranchStateFromCloud(); subscribeRealtime();
+      });
 
-        document.getElementById("btnOpenRegister").addEventListener("click", () => {
-          const openCash = prompt("Opening Cash Drawer balance (Rs.) darj karein:", localStorage.getItem(regOpeningCashKey()) || "0");
-          if (openCash === null) return;
-          localStorage.setItem(regOpeningCashKey(), String(Math.max(0, Number(openCash || 0))));
-          localStorage.setItem(regOpenKey(), "OPEN"); renderRegisterButtons();
-        });
-        document.getElementById("btnTopDayClose").addEventListener("click", async () => { if (!confirm(`Kya aap ${getOpenDayDate()} ka register close karna chahte hain?`)) return; await closeDayAndSaveLog(); });
-        document.getElementById("btnCloseDayNow").addEventListener("click", async () => { if (!confirm(`Kya aap ${getOpenDayDate()} ka day close karna chahte hain?`)) return; await closeDayAndSaveLog(); });
-        document.getElementById("btnSwitchShift").addEventListener("click", () => setActiveShift(getActiveShift() === "NIGHT" ? "EVENING" : "NIGHT"));
-        document.getElementById("purShiftFilterSelect").addEventListener("change", renderPurchaserAmounts);
-        document.getElementById("paymentFilterSelect").addEventListener("change", renderOrders);
-        document.getElementById("btnPurDeleteAllOrders").addEventListener("click", deleteAllOrdersForBranch);
-        document.getElementById("btnClearClosingHistory").addEventListener("click", clearAllDayClosingLogs);
-        document.getElementById("monthlyFilterInput").addEventListener("change", renderPurchaserAmounts);
-        document.getElementById("btnRefreshEarlySelling").addEventListener("click", renderPurchaserAmounts);
-        document.getElementById("purGroupedFilter").addEventListener("input", renderPurchaserAmounts);
-        document.getElementById("purMenuSearch").addEventListener("input", renderPurchaserMenuManager);
+      document.getElementById("btnToggleSideTables").addEventListener("click", () => {
+        const panel = document.getElementById("famTableBoxes"), arrow = document.getElementById("sideTablesArrow");
+        if (!panel) return; const isHidden = panel.classList.toggle("hidden"); if (arrow) arrow.textContent = isHidden ? "▼" : "▲";
+      });
+      document.getElementById("btnToggleOnlineLedger").addEventListener("click", () => {
+        const panel = document.getElementById("onlineSidebarLedgerPanel"), arrow = document.getElementById("onlineLedgerArrow");
+        if (!panel) return; const isHidden = panel.classList.toggle("hidden"); if (arrow) arrow.textContent = isHidden ? "▼" : "▲";
+      });
+      document.getElementById("famTableBoxes").addEventListener("click", (e) => { const btn = e.target.closest(".table-box-btn"); if (!btn) return; selectFamilyTable(btn.getAttribute("data-table")); });
+      document.getElementById("btnCancelAppendMode").addEventListener("click", cancelDirectAppendMode);
+      document.getElementById("btnOpenRegister").addEventListener("click", () => {
+        const opening = prompt("Opening Cash Drawer balance (Rs.) enter karein:", "0"); if (opening === null) return;
+        localStorage.setItem(regOpeningCashKey(), String(Math.max(0, Number(opening || 0)))); localStorage.setItem(regOpenKey(), "OPEN"); renderRegisterButtons();
+      });
+      document.getElementById("btnTopDayClose").addEventListener("click", async () => { if (!confirm(`Kya aap ${getOpenDayDate()} ka Day Close karna chahte hain?`)) return; await closeDayAndSaveLog(); });
+      document.getElementById("btnManualSync").addEventListener("click", async () => { setSyncStatus("Sync: Refreshing..."); await pullBranchStateFromCloud(); });
+      document.getElementById("btnQuickAddCustomer").addEventListener("click", () => { if (activePortal !== "SELLER") return; document.getElementById("quickCustomerSection").classList.toggle("hidden"); document.getElementById("quickCustExpiry").value = "2027-02-05"; });
+      document.getElementById("btnCloseQuickCustomer").addEventListener("click", () => { document.getElementById("quickCustomerSection").classList.add("hidden"); });
+      document.getElementById("btnQuickDelCustomer").addEventListener("click", () => { if (activePortal === "SELLER") deleteCustomerById(activeClientId); });
+      document.getElementById("quickAddCustomerForm").addEventListener("submit", (e) => {
+        e.preventDefault(); if (activePortal !== "SELLER") return;
+        createCustomerRecord(document.getElementById("quickCustName").value, document.getElementById("quickCustPlan").value, document.getElementById("quickCustFee").value, document.getElementById("quickCustExpiry").value, "ACTIVE");
+        e.target.reset(); document.getElementById("quickCustomerSection").classList.add("hidden");
+      });
 
-        document.getElementById("btnAddNewTable").addEventListener("click", () => {
-          const inp = document.getElementById("newTableNameInput"), name = String(inp.value || "").trim(); if (!name) return;
-          const list = getTablesList(); if (!list.includes(name)) { list.push(name); setTablesList(list); }
-          inp.value = ""; initTables(); renderTableBoxes();
-        });
-        document.getElementById("purTablesList").addEventListener("click", (e) => {
-          const btn = e.target.closest(".del-table-btn"); if (!btn) return;
-          const next = getTablesList().filter((t) => t !== btn.dataset.table); if (next.length) { setTablesList(next); initTables(); renderTableBoxes(); }
-        });
+      document.getElementById("addStockInForm").addEventListener("submit", (e) => {
+        e.preventDefault(); const mat = document.getElementById("stockMatSelect").value, qty = Number(document.getElementById("stockInQtyInput").value || 0), note = document.getElementById("stockInNoteInput").value.trim();
+        if (qty <= 0) return; const entries = getStockInEntries();
+        entries.unshift({ id: "SIN-" + Date.now().toString().slice(-6), date: getOpenDayDate(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), material: mat, qty, note });
+        setStockInEntriesLocal(entries); document.getElementById("stockInQtyInput").value = ""; document.getElementById("stockInNoteInput").value = ""; renderStockPortal();
+      });
+      document.getElementById("dailyStockSummaryBody").addEventListener("click", (e) => { const btn = e.target.closest(".clear-prev-btn"); if (!btn) return; clearSinglePrevPending(btn.getAttribute("data-mat")); });
+      document.getElementById("btnResetAllPrevPending").addEventListener("click", resetAllPrevPending);
+      document.getElementById("todayStockInBody").addEventListener("click", (e) => { const btn = e.target.closest(".del-stock-in-btn"); if (!btn) return; setStockInEntriesLocal(getStockInEntries().filter((x) => x.id !== btn.getAttribute("data-id"))); renderStockPortal(); });
+      document.getElementById("btnClearTodayStockIn").addEventListener("click", () => { if (!confirm("Aaj ki saari stock aamad entries clear karni hain?")) return; setStockInEntriesLocal([]); renderStockPortal(); });
+      document.getElementById("stockHistoryBody").addEventListener("click", (e) => { const btn = e.target.closest(".del-stock-hist-btn"); if (!btn) return; deleteSingleStockHistory(Number(btn.getAttribute("data-idx"))); });
+      document.getElementById("btnClearStockHistory").addEventListener("click", () => { if (!confirm("Saari stock history delete karni hai?")) return; setStockHistoryLocal([]); renderStockPortal(); });
+      document.getElementById("btnStockDayClose").addEventListener("click", async () => { if (!confirm(`Kya aap ${getOpenDayDate()} ka Stock Day Close karna chahte hain?`)) return; await closeDayAndSaveLog(); });
 
-        document.getElementById("purAddMenuForm").addEventListener("submit", (e) => {
-          e.preventDefault();
-          addMenuItemFromPurchaser(document.getElementById("purNewItemName").value, document.getElementById("purNewItemCat").value, document.getElementById("purNewItemStation").value, document.getElementById("purNewItemPrice").value, document.getElementById("purNewItemChicken").value, document.getElementById("purNewItemCheeseQty").value);
-          e.target.reset();
-        });
-        document.getElementById("btnResetDefaultMenu").addEventListener("click", () => {
-          if (!confirm("Kya aap menu ko default items par reset karna chahte hain?")) return;
-          setMenuItemsLocal(DEFAULT_MENU_ITEMS); pushBranchStateToCloud(true); refreshAllMenus(); renderPurchaserMenuManager();
-        });
-        document.getElementById("purMenuManageBody").addEventListener("click", (e) => {
-          const saveBtn = e.target.closest(".save-menu-edit-btn"), delBtn = e.target.closest(".del-menu-item-btn");
-          if (saveBtn) saveMenuItemInlineEdit(saveBtn.dataset.id);
-          if (delBtn) deleteMenuItemById(delBtn.dataset.id);
-        });
+      document.getElementById("famTableSelect").addEventListener("change", () => { updateFamMeta(); renderTableBoxes(); renderOrders(); });
+      document.getElementById("famWaiterInput").addEventListener("input", updateFamMeta);
+      document.getElementById("cashCustomerInput").addEventListener("input", updateCashMeta);
+      document.getElementById("cashStaffInput").addEventListener("input", updateCashMeta);
+      document.getElementById("onlinePhoneInput").addEventListener("input", () => { handleOnlinePhoneLookup(false); updateOnlMeta(); });
+      document.getElementById("onlinePhoneInput").addEventListener("change", () => { handleOnlinePhoneLookup(true); updateOnlMeta(); });
+      document.getElementById("onlineDeliveryInput").addEventListener("input", () => { updateOnlMeta(); renderCart("ONL"); });
+      document.getElementById("onlWaiterInput").addEventListener("input", updateOnlMeta);
+      document.getElementById("onlinePortalSearch").addEventListener("input", renderOnlineCustomersPortal);
+      document.getElementById("onlineEditPhoneSelect").addEventListener("change", () => {
+        const phone = document.getElementById("onlineEditPhoneSelect").value, found = getOnlineCust().find((c) => c.phone === phone);
+        document.getElementById("onlineEditAddrInput").value = found ? (found.address || "") : "";
+        const mapA = document.getElementById("onlineEditMapLink"), href = found ? buildMapHref(found.mapLink, found.address) : "";
+        if (href) { mapA.href = href; mapA.classList.remove("hidden"); } else mapA.classList.add("hidden");
+      });
+      document.getElementById("btnSaveSelectedOnlineLoc").addEventListener("click", () => {
+        const phone = document.getElementById("onlineEditPhoneSelect").value, newAddr = document.getElementById("onlineEditAddrInput").value.trim(); if (!phone) return;
+        const list = getOnlineCust(), idx = list.findIndex((c) => c.phone === phone); if (idx === -1) return;
+        list[idx] = { ...list[idx], address: newAddr }; setOnlineCustLocal(list); pushBranchStateToCloud(); renderOnlineCustomersPortal(); alert(`Location save ho gayi: ${phone}`);
+      });
+      document.getElementById("btnUseGpsLoc").addEventListener("click", () => {
+        if (!navigator.geolocation) { alert("Is device par GPS available nahi hai."); return; }
+        navigator.geolocation.getCurrentPosition((pos) => {
+          const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6), link = `https://www.google.com/maps?q=${lat},${lng}`;
+          document.getElementById("onlineMapLinkInput").value = link;
+          const addrInp = document.getElementById("onlineAddressInput"); if (!addrInp.value.trim()) addrInp.value = `GPS Pin (${lat}, ${lng})`;
+        }, () => { alert("GPS permission deny hui ya signal nahi mila."); });
+      });
 
-        document.getElementById("btnQuickAddCustomer").addEventListener("click", () => { if (activePortal === "SELLER") document.getElementById("quickCustomerSection").classList.toggle("hidden"); });
-        document.getElementById("btnCloseQuickCustomer").addEventListener("click", () => document.getElementById("quickCustomerSection").classList.add("hidden"));
-        document.getElementById("quickAddCustomerForm").addEventListener("submit", (e) => {
-          e.preventDefault();
-          createCustomerRecord(document.getElementById("quickCustName").value, document.getElementById("quickCustPlan").value, document.getElementById("quickCustFee").value, document.getElementById("quickCustExpiry").value, "ACTIVE");
-          e.target.reset(); document.getElementById("quickCustomerSection").classList.add("hidden");
-        });
-        document.getElementById("btnQuickDelCustomer").addEventListener("click", () => { if (activePortal === "SELLER") deleteCustomerById(activeClientId); });
+      document.getElementById("paymentFilterSelect").addEventListener("change", renderOrders);
+      document.getElementById("btnFamPlaceOrder").addEventListener("click", () => placeOrder("FAM"));
+      document.getElementById("btnFamPrintFastFood").addEventListener("click", () => printFamilySingleStationSlip("FAST_FOOD"));
+      document.getElementById("btnFamPrintBbq").addEventListener("click", () => printFamilySingleStationSlip("BBQ"));
+      document.getElementById("btnFamClearCart").addEventListener("click", () => { famCart = []; renderCart("FAM"); });
+      document.getElementById("btnCashPlaceOrder").addEventListener("click", () => placeOrder("CASH"));
+      document.getElementById("btnCashClearCart").addEventListener("click", () => { cashCart = []; renderCart("CASH"); });
+      document.getElementById("btnOnlPlaceOrder").addEventListener("click", () => placeOrder("ONL"));
+      document.getElementById("btnOnlClearCart").addEventListener("click", () => { onlCart = []; renderCart("ONL"); });
 
-        ["famWaiterInput", "famOrderNoteInput"].forEach((id) => document.getElementById(id).addEventListener("input", updateFamMeta));
-        ["cashCustomerInput", "cashStaffInput", "cashOrderNoteInput"].forEach((id) => document.getElementById(id).addEventListener("input", updateCashMeta));
-        ["onlinePhoneInput", "onlineAddressInput", "onlineDeliveryInput", "onlineMapLinkInput", "onlWaiterInput", "onlOrderNoteInput"].forEach((id) => {
-          document.getElementById(id).addEventListener("input", () => { updateOnlMeta(); if (id === "onlinePhoneInput") handleOnlinePhoneLookup(true); });
-        });
-        document.getElementById("btnUseGpsLoc").addEventListener("click", () => {
-          if (!navigator.geolocation) { alert("GPS support nahi hai."); return; }
-          navigator.geolocation.getCurrentPosition((pos) => { const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6); document.getElementById("onlineMapLinkInput").value = `https://www.google.com/maps?q=${lat},${lng}`; updateOnlMeta(); }, () => alert("GPS location nahi mil saki."));
-        });
-        document.getElementById("onlinePortalSearch").addEventListener("input", renderOnlineCustomersPortal);
-        document.getElementById("onlineEditPhoneSelect").addEventListener("change", () => {
-          const phone = document.getElementById("onlineEditPhoneSelect").value, found = getOnlineCust().find((c) => c.phone === phone);
-          document.getElementById("onlineEditAddrInput").value = found ? (found.address || "") : "";
-        });
-        document.getElementById("btnSaveSelectedOnlineLoc").addEventListener("click", () => {
-          const phone = document.getElementById("onlineEditPhoneSelect").value, addr = document.getElementById("onlineEditAddrInput").value.trim();
-          if (!phone) return;
-          const list = getOnlineCust(), idx = list.findIndex((c) => c.phone === phone);
-          if (idx !== -1) { list[idx].address = addr; setOnlineCustLocal(list); pushBranchStateToCloud(); renderOnlineCustomersPortal(); alert("Location save ho gayi!"); }
-        });
+      document.getElementById("btnAddNewTable").addEventListener("click", () => {
+        const inp = document.getElementById("newTableNameInput"), name = String(inp.value || "").trim(); if (!name) return;
+        const list = getTablesList(); if (!list.includes(name)) { list.push(name); setTablesList(list); }
+        inp.value = ""; populateTableSelect(); renderPurchaserTables(); renderTableBoxes();
+      });
+      document.getElementById("purTablesList").addEventListener("click", (e) => {
+        const btn = e.target.closest(".del-table-btn"); if (!btn) return;
+        const tName = btn.getAttribute("data-table"), list = getTablesList().filter((x) => x !== tName);
+        if (!list.length) return; setTablesList(list); populateTableSelect(); renderPurchaserTables(); renderTableBoxes();
+      });
 
-        document.addEventListener("click", (e) => {
-          const addBtn = e.target.closest(".add-item-btn"); if (addBtn) { addToCart(addBtn.dataset.id, addBtn.dataset.bucket); return; }
-          const qtyBtn = e.target.closest(".qty-btn"); if (qtyBtn) { changeQty(qtyBtn.dataset.id, Number(qtyBtn.dataset.qty), qtyBtn.dataset.bucket); return; }
-          const rmBtn = e.target.closest(".remove-cart-btn"); if (rmBtn) { removeCartItem(rmBtn.dataset.id, rmBtn.dataset.bucket); return; }
-          const payBtn = e.target.closest(".toggle-pay-btn"); if (payBtn) { toggleOrderPaymentStatus(payBtn.dataset.id); return; }
-          const appBtn = e.target.closest(".append-item-btn"); if (appBtn) { startDirectAppendToOrder(appBtn.dataset.id); return; }
-          const repBtn = e.target.closest(".reprint-order-btn"); if (repBtn) { const o = getOrders().find((x) => String(x.id) === String(repBtn.dataset.id)); if (o) { if (normalizeOrderSetup(o) === "FAMILY") printFamilySeparateSlips(o); else printMergeAndCustomerSlips(o); } return; }
-          const delBtn = e.target.closest(".del-order-btn"); if (delBtn) { deleteSingleOrder(delBtn.dataset.id); return; }
-          const clsBtn = e.target.closest(".del-closing-btn"); if (clsBtn) { deleteDayClosingLog(clsBtn.dataset.date); return; }
-          const copyBtn = e.target.closest(".copy-link-btn"); if (copyBtn) { const codeEl = document.getElementById(copyBtn.dataset.target); if (codeEl && navigator.clipboard) navigator.clipboard.writeText(codeEl.textContent).catch(() => {}); return; }
-        });
+      document.getElementById("purAddMenuForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        addMenuItemFromPurchaser(document.getElementById("purNewItemName").value, document.getElementById("purNewItemCat").value, document.getElementById("purNewItemStation").value, document.getElementById("purNewItemPrice").value, document.getElementById("purNewItemChicken").value, document.getElementById("purNewItemCheeseQty").value);
+        e.target.reset(); document.getElementById("purNewItemChicken").value = "0"; document.getElementById("purNewItemCheeseQty").value = "0";
+      });
+      document.getElementById("purMenuSearch").addEventListener("input", renderPurchaserMenuManager);
+      document.getElementById("purMenuManageBody").addEventListener("click", (e) => {
+        const saveBtn = e.target.closest(".save-menu-edit-btn"); if (saveBtn) { saveMenuItemInlineEdit(saveBtn.getAttribute("data-id")); return; }
+        const delBtn = e.target.closest(".del-menu-item-btn"); if (delBtn) deleteMenuItemById(delBtn.getAttribute("data-id"));
+      });
+      document.getElementById("btnResetDefaultMenu").addEventListener("click", () => { if (!confirm("Kya aap default menu restore karna chahte hain?")) return; setMenuItemsLocal(DEFAULT_MENU_ITEMS); pushBranchStateToCloud(); refreshAllMenus(); renderPurchaserMenuManager(); });
+      document.getElementById("btnSwitchShift").addEventListener("click", () => { setActiveShift(getActiveShift() === "NIGHT" ? "EVENING" : "NIGHT"); renderPurchaserAmounts(); });
+      document.getElementById("purShiftFilterSelect").addEventListener("change", renderPurchaserAmounts);
+      document.getElementById("btnCloseDayNow").addEventListener("click", async () => { if (!confirm(`Kya aap ${getOpenDayDate()} ka Day Close karna chahte hain?`)) return; await closeDayAndSaveLog(); });
+      document.getElementById("btnPurDeleteAllOrders").addEventListener("click", deleteAllOrdersForBranch);
+      document.getElementById("monthlyFilterInput").addEventListener("change", renderPurchaserAmounts);
+      document.getElementById("btnClearClosingHistory").addEventListener("click", clearAllDayClosingLogs);
+      document.getElementById("monthlyDayClosingBody").addEventListener("click", (e) => { const btn = e.target.closest(".del-closing-btn"); if (!btn) return; deleteDayClosingLog(btn.getAttribute("data-date")); });
+      document.getElementById("btnRefreshEarlySelling").addEventListener("click", renderPurchaserAmounts);
+      document.getElementById("purGroupedFilter").addEventListener("input", renderPurchaserAmounts);
+      document.getElementById("purchaserOrdersBody").addEventListener("click", (e) => {
+        const payBtn = e.target.closest(".pur-pay-btn"); if (payBtn) { toggleOrderPaymentStatus(payBtn.getAttribute("data-id")); return; }
+        const delBtn = e.target.closest(".pur-del-order-btn"); if (delBtn) deleteSingleOrder(delBtn.getAttribute("data-id"));
+      });
 
-        document.getElementById("btnFamPlaceOrder").addEventListener("click", () => placeOrder("FAM"));
-        document.getElementById("btnFamPrintFastFood").addEventListener("click", () => printFamilySingleStationSlip("FAST_FOOD"));
-        document.getElementById("btnFamPrintBbq").addEventListener("click", () => printFamilySingleStationSlip("BBQ"));
-        document.getElementById("btnFamClearCart").addEventListener("click", () => { famCart = []; renderCart("FAM"); });
-        document.getElementById("btnCashPlaceOrder").addEventListener("click", () => placeOrder("CASH"));
-        document.getElementById("btnCashClearCart").addEventListener("click", () => { cashCart = []; renderCart("CASH"); });
-        document.getElementById("btnOnlPlaceOrder").addEventListener("click", () => placeOrder("ONL"));
-        document.getElementById("btnOnlClearCart").addEventListener("click", () => { onlCart = []; renderCart("ONL"); });
+      document.getElementById("addClientForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        createCustomerRecord(document.getElementById("newClientName").value, document.getElementById("newClientPlan").value, document.getElementById("newClientFee").value, document.getElementById("newClientExpiry").value, document.getElementById("newClientStatus").value);
+        e.target.reset();
+      });
+      document.getElementById("btnWipeActiveBranchData").addEventListener("click", deleteAllOrdersForBranch);
+      document.querySelectorAll(".copy-link-btn").forEach((btn) => { btn.addEventListener("click", () => { const txt = document.getElementById(btn.getAttribute("data-target")).textContent; navigator.clipboard?.writeText(txt); btn.textContent = "Copied"; setTimeout(() => { btn.textContent = "Copy"; }, 1200); }); });
 
-        document.getElementById("addStockInForm").addEventListener("submit", (e) => {
-          e.preventDefault();
-          const mat = normalizeIngredientKey(document.getElementById("stockMatSelect").value), qty = Number(document.getElementById("stockInQtyInput").value || 0), note = document.getElementById("stockInNoteInput").value.trim();
-          if (!mat || qty <= 0) return;
-          const entries = getStockInEntries();
-          entries.unshift({ id: "SI-" + Date.now().toString().slice(-6), date: getOpenDayDate(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), material: mat, qty, note });
-          setStockInEntriesLocal(entries); document.getElementById("stockInQtyInput").value = ""; document.getElementById("stockInNoteInput").value = ""; renderStockPortal();
-        });
-        document.getElementById("btnStockDayClose").addEventListener("click", async () => { if (!confirm(`Kya aap ${getOpenDayDate()} ka stock day close karna chahte hain?`)) return; await closeDayAndSaveLog(); });
-        document.getElementById("btnResetAllPrevPending").addEventListener("click", resetAllPrevPending);
-        document.getElementById("btnClearTodayStockIn").addEventListener("click", () => { if (!confirm("Aaj ki stock aamad entries clear karni hain?")) return; setStockInEntriesLocal([]); renderStockPortal(); });
-        document.getElementById("btnClearStockHistory").addEventListener("click", () => { if (!confirm("Stock history clear karni hai?")) return; setStockHistoryLocal([]); renderStockPortal(); });
-        document.getElementById("dailyStockSummaryBody").addEventListener("click", (e) => { const btn = e.target.closest(".clear-prev-btn"); if (btn) clearSinglePrevPending(btn.dataset.mat); });
-        document.getElementById("todayStockInBody").addEventListener("click", (e) => { const btn = e.target.closest(".del-stock-in-btn"); if (btn) { setStockInEntriesLocal(getStockInEntries().filter((x) => String(x.id) !== String(btn.dataset.id))); renderStockPortal(); } });
-        document.getElementById("stockHistoryBody").addEventListener("click", (e) => { const btn = e.target.closest(".del-stock-hist-btn"); if (btn) deleteSingleStockHistory(Number(btn.dataset.idx)); });
+      function populateTableSelect() { const sel = document.getElementById("famTableSelect"), prev = sel.value; sel.innerHTML = getTablesList().map((t) => `<option value="${t}">${t}</option>`).join(""); if (prev && Array.from(sel.options).some((o) => o.value === prev)) sel.value = prev; }
 
-        document.getElementById("addClientForm").addEventListener("submit", (e) => {
-          e.preventDefault();
-          createCustomerRecord(document.getElementById("newClientName").value, document.getElementById("newClientPlan").value, document.getElementById("newClientFee").value, document.getElementById("newClientExpiry").value, document.getElementById("newClientStatus").value);
-          e.target.reset();
-        });
-        document.getElementById("sellerClientsBody").addEventListener("click", (e) => {
-          const tBtn = e.target.closest(".toggle-client-btn"), dBtn = e.target.closest(".del-client-btn");
-          if (tBtn) { const c = clients.find((x) => x.id === tBtn.dataset.id); if (c) { c.status = isBlocked(c) ? "ACTIVE" : "LOCKED"; saveClientsLocal(); pushBranchStateToCloud(true); renderClientSelect(); renderSellerAdmin(); applyPortalAccess(); } }
-          if (dBtn) deleteCustomerById(dBtn.dataset.id);
-        });
-        document.getElementById("btnWipeActiveBranchData").addEventListener("click", async () => {
-          if (!confirm(`Kya aap "${getActiveClient().name}" ka data ZERO karna chahte hain?`)) return;
-          addDeletedOrderIds(getOrders().map((o) => o.id));
-          setOrdersClearedAt(Date.now());
-          setOnlineCustLocal([]); setDayClosingsLocal([]); setStockCarryLocal({}); setStockInEntriesLocal([]); setStockHistoryLocal([]);
-          await hardClearOrdersInCloud(getActiveClient().id, []);
-          renderOrders(); renderTableBoxes(); renderCounterSetupSummary(); renderPurchaserAmounts(); renderStockPortal(); renderOnlineCustomersPortal();
-        });
-      }
-
-      function init() {
-        renderClientSelect(); initTables(); renderTopCategories(); refreshAllMenus(); renderCart("FAM"); renderCart("CASH"); renderCart("ONL");
-        updateFamMeta(); updateCashMeta(); updateOnlMeta(); syncUrlState(); applyPortalAccess(); bindEvents();
-        pullBranchStateFromCloud(); subscribeRealtime();
-      }
-      init();
+      populateTableSelect(); renderClientSelect(); renderCategoryNav(); updateFamMeta(); updateCashMeta(); updateOnlMeta();
+      renderCart("FAM"); renderCart("CASH"); renderCart("ONL"); applyPortalAccess(); pullBranchStateFromCloud(); subscribeRealtime();
     })();
   </script>
 </body>
