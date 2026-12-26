@@ -746,6 +746,123 @@
       }
     }
   </style>
+
+/* BFC counter-screen layout: based on the supplied desktop POS photos */
+<style id="bfc-counter-screen-overrides">
+@media (min-width: 1101px) {
+  :root { --sidebar-w: 205px; --right-w: 315px; }
+  .app-shell { grid-template-columns: var(--sidebar-w) minmax(0,1fr); }
+  .left-sidebar { padding: 10px 8px; gap: 8px; }
+  .main-content { min-width: 0; padding: 12px 14px; }
+  .pos-workspace { grid-template-columns: minmax(0,1fr) var(--right-w); gap: 10px; }
+  .menu-grid { grid-template-columns: repeat(3,minmax(135px,1fr)); gap: 10px; }
+  .item-card { min-height: 112px; padding: 12px 10px; border-radius: 9px; box-shadow: 0 1px 4px rgba(15,23,42,.06); text-align:center; align-items:center; }
+  .item-name { font-size: .86rem; }
+  .item-price { color:#b91c1c; font-size:.88rem; }
+  .right-panel { position:sticky; top:10px; }
+}
+@media (min-width: 1450px) { .menu-grid { grid-template-columns: repeat(4,minmax(135px,1fr)); } }
+@media (max-width: 1100px) and (min-width: 701px) {
+  .pos-workspace { grid-template-columns:minmax(0,1fr) 300px; }
+  .right-panel { position:sticky; top:8px; }
+  .menu-grid { grid-template-columns:repeat(3,minmax(120px,1fr)); }
+}
+@media (max-width: 700px) {
+  .pos-workspace { grid-template-columns:1fr; }
+  .menu-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+.item-card { transition:transform .12s ease, box-shadow .12s ease; cursor:pointer; }
+.item-card:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(15,23,42,.10); }
+.right-panel .card { border-radius:10px; }
+#order-receipt { font-family:Arial,sans-serif; }
+</style>
+
+
+<style id="bfc-clean-counter-finish">
+:root {
+  --bg:#f5f6f8;
+  --line:#e7e9ed;
+}
+body { background:#f5f6f8; color:#20242b; }
+.left-sidebar {
+  background:#fff;
+  border-right:1px solid #e8e9ec;
+  padding:12px 10px;
+  gap:7px;
+}
+.side-block { padding:7px 4px; }
+.main-content { background:#f5f6f8; padding:14px 16px; }
+.register-top-strip {
+  background:#fff;
+  border:1px solid #e8e9ec;
+  border-radius:12px;
+  padding:12px 14px;
+  margin-bottom:14px;
+  box-shadow:0 1px 2px rgba(20,25,35,.03);
+}
+.pos-workspace {
+  gap:14px;
+  align-items:start;
+}
+.menu-grid {
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:12px;
+  align-content:start;
+}
+.item-card {
+  min-height:112px;
+  padding:12px;
+  border:1px solid #e8e9ec;
+  border-radius:12px;
+  background:#fff;
+  box-shadow:0 1px 2px rgba(20,25,35,.035);
+  gap:7px;
+}
+.item-card:hover {
+  transform:translateY(-1px);
+  box-shadow:0 5px 14px rgba(20,25,35,.08);
+  border-color:#dedfe3;
+}
+.item-name { font-size:.9rem; line-height:1.35; }
+.item-price { color:#bd252b; font-size:.9rem; }
+.right-panel {
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+.right-panel .card {
+  background:#fff;
+  border:1px solid #e8e9ec;
+  border-radius:12px;
+  box-shadow:0 1px 3px rgba(20,25,35,.04);
+  padding:14px;
+}
+button, .btn, input, select, textarea { border-radius:9px; }
+button { box-shadow:none; }
+.category-btn, .side-nav button { margin:2px 0; }
+@media (min-width:1101px) {
+  :root { --sidebar-w:190px; --right-w:300px; }
+  .app-shell { grid-template-columns:190px minmax(0,1fr); }
+  .main-content { min-width:0; padding:14px 16px; }
+  .pos-workspace { grid-template-columns:minmax(0,1fr) 300px; gap:14px; }
+  .menu-grid { grid-template-columns:repeat(3,minmax(125px,1fr)); gap:12px; }
+}
+@media (min-width:1450px) {
+  .menu-grid { grid-template-columns:repeat(4,minmax(125px,1fr)); }
+}
+@media (max-width:1100px) and (min-width:701px) {
+  .pos-workspace { grid-template-columns:minmax(0,1fr) 285px; gap:12px; }
+  .menu-grid { grid-template-columns:repeat(3,minmax(110px,1fr)); gap:9px; }
+}
+@media (max-width:700px) {
+  .main-content { padding:9px; }
+  .left-sidebar { padding:8px; }
+  .pos-workspace { grid-template-columns:1fr; gap:10px; }
+  .menu-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .item-card { min-height:100px; padding:10px; }
+}
+</style>
+
 </head>
 <body>
   <div class="app-shell">
@@ -3368,6 +3485,44 @@
       document.querySelectorAll(".copy-link-btn").forEach((btn) => { btn.addEventListener("click", () => { const txt = document.getElementById(btn.getAttribute("data-target")).textContent; navigator.clipboard?.writeText(txt); btn.textContent = "Copied"; setTimeout(() => { btn.textContent = "Copy"; }, 1200); }); });
 
       function populateTableSelect() { const sel = document.getElementById("famTableSelect"), prev = sel.value; sel.innerHTML = getTablesList().map((t) => `<option value="${t}">${t}</option>`).join(""); if (prev && Array.from(sel.options).some((o) => o.value === prev)) sel.value = prev; }
+
+      // BFC portal PIN gate (trial-stage client-side gate; production security requires Supabase Auth + RLS)
+      const BFC_PORTAL_PINS = { FAMILY: "1111", CASH: "2222", ONLINE: "3333", STOCK: "4444", PURCHASER: "5555", SELLER: "9999" };
+      const BFC_PORTAL_NAMES = { FAMILY: "Family", CASH: "Cash Counter", ONLINE: "Online", STOCK: "Stock / Owner", PURCHASER: "Purchaser Admin", SELLER: "Master Admin" };
+      function bfcAskPortalPin(portal, allowAdmin) {
+        const entered = window.prompt(`${BFC_PORTAL_NAMES[portal] || portal} portal PIN enter karein:`);
+        if (entered === null) return false;
+        if (entered === BFC_PORTAL_PINS[portal]) return true;
+        if (allowAdmin && entered === BFC_PORTAL_PINS.SELLER) return true;
+        alert("PIN ghalat hai. Portal access nahi mila.");
+        return false;
+      }
+      // Require a PIN for the portal selected by the existing URL, without changing its URL structure.
+      if (!bfcAskPortalPin(activePortal, activePortal !== "SELLER")) {
+        activePortal = "FAMILY";
+        const u = new URL(window.location.href); u.searchParams.set("portal", "family"); history.replaceState({}, "", u.toString());
+        if (!bfcAskPortalPin("FAMILY", false)) { document.body.innerHTML = '<main style="font:16px system-ui;padding:28px">BFC portal locked. Reload and enter the correct PIN.</main>'; throw new Error("BFC portal PIN required"); }
+      }
+      // Admin-only portal switch button; keeps the existing portal URL pattern intact.
+      const bfcAdminSwitch = document.createElement("button");
+      bfcAdminSwitch.type = "button"; bfcAdminSwitch.textContent = "Admin: Switch Portal";
+      bfcAdminSwitch.style.cssText = "position:fixed;right:10px;bottom:12px;z-index:99999;background:#991b1b;color:#fff;border:0;border-radius:9px;padding:10px 12px;font-weight:700;box-shadow:0 3px 12px #0003";
+      bfcAdminSwitch.addEventListener("click", function () {
+        const pin = prompt("Admin PIN enter karein:"); if (pin !== BFC_PORTAL_PINS.SELLER) { if (pin !== null) alert("Admin PIN ghalat hai."); return; }
+        const choice = prompt("Portal choose karein: FAMILY, CASH, ONLINE, STOCK, PURCHASER, SELLER", activePortal); if (!choice) return;
+        const key = choice.trim().toUpperCase(); if (!BFC_PORTAL_PINS[key]) { alert("Portal name ghalat hai."); return; }
+        const u = new URL(window.location.href); u.searchParams.set("portal", key.toLowerCase()); window.location.href = u.toString();
+      });
+      document.body.appendChild(bfcAdminSwitch);
+      // The admin PIN may switch into any portal from the portal selector. Normal operators need that portal PIN.
+      const portalSelectEl = document.getElementById("portalSelect");
+      portalSelectEl.addEventListener("change", function (ev) {
+        const target = ev.target.value;
+        if (!bfcAskPortalPin(target, target !== "SELLER")) {
+          ev.stopImmediatePropagation();
+          ev.target.value = activePortal;
+        }
+      }, true);
 
       populateTableSelect(); renderClientSelect(); renderCategoryNav(); updateFamMeta(); updateCashMeta(); updateOnlMeta();
       renderCart("FAM"); renderCart("CASH"); renderCart("ONL"); applyPortalAccess(); pullBranchStateFromCloud(); subscribeRealtime();
